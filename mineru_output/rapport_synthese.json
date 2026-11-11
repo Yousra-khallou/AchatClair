@@ -1,0 +1,56 @@
+[
+  {
+    "filename": "bon-reception1.jpg",
+    "elapsed_seconds": 10.93,
+    "pages": 1,
+    "total_blocks": 1,
+    "markdown_file": "mineru_output\\bon-reception1.md",
+    "json_file": "mineru_output\\bon-reception1.json",
+    "markdown_preview": "<table><tr><td colspan=6>BON DE RÉCEPTION N* 612 (exemplaire CLIENT)</td></tr><tr><td colspan=6>BON DE LIVRAISON N° 612 (exemplaire FOURNISSEUR)SPORT DIFFUSIONGrossiste en vétements de sport                      À La Garde, le 15 avril NCarrefour des 4 chemins - Zi Toulon-Est83130 LA GARDEVÉTISPORTC"
+  },
+  {
+    "filename": "bon-reception2.jpg",
+    "elapsed_seconds": 5.4,
+    "pages": 1,
+    "total_blocks": 21,
+    "markdown_file": "mineru_output\\bon-reception2.md",
+    "json_file": "mineru_output\\bon-reception2.json",
+    "markdown_preview": "## Mon Entreprise  22, Avenue Voltaire 13000 Marseille, France Téléphone : +33 4 92 99 99 99  | Bon de livraison N° : | 123 | | --- | --- | | Date : | 21.9.2020 | | Lieu : | Marseille | | Numéro de commande : | 543 | | Numéro de client : | 456 | | Contact client : | Michael Acheteur | | Émis par : |"
+  },
+  {
+    "filename": "bon_commande1.png",
+    "elapsed_seconds": 4.19,
+    "pages": 1,
+    "total_blocks": 11,
+    "markdown_file": "mineru_output\\bon_commande1.md",
+    "json_file": "mineru_output\\bon_commande1.json",
+    "markdown_preview": "Vendeur : FIDELI 32 Rue du commerce 75022 Paris CEDEX, France Numéro TVA FR123456789 fideli@fideli.co T: 01 67 76 77 67, 06 78 51 23 75  Acheteur : M. & Mme Dupont 13 rue du Paradis 75014 Paris, France  <table><tr><td>N°</td><td>Désignation</td><td>Qté</td><td>PU HT</td><td>Total HT</td><td>TVA</td>"
+  },
+  {
+    "filename": "bon_commande2.jpg",
+    "elapsed_seconds": 5.46,
+    "pages": 1,
+    "total_blocks": 23,
+    "markdown_file": "mineru_output\\bon_commande2.md",
+    "json_file": "mineru_output\\bon_commande2.json",
+    "markdown_preview": "## BON DE COMMANDE  ## Numéro de Bon de Commande : BC-12345  ## Entreprise XYZ  •Numéro SIREN: 123 456 789  ● Forme Juridique: SARL  • Siège Social : 123 Rue ABC, Ville, Code Postal, Pays  ●Numéro RCS: RCS 123456  • Téléphone: 01 23 45 67 89  •Courriel:info@entrepriseXYZ.com  ## PRÉPARÉ POUR  ## Cli"
+  },
+  {
+    "filename": "facture1.png",
+    "elapsed_seconds": 4.49,
+    "pages": 1,
+    "total_blocks": 15,
+    "markdown_file": "mineru_output\\facture1.md",
+    "json_file": "mineru_output\\facture1.json",
+    "markdown_preview": "# FACTURE  Facture n\\*12345  ![](data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wAARCAA2ADUDASIAAhEBAxEB/8QAHwAA"
+  },
+  {
+    "filename": "facture2.png",
+    "elapsed_seconds": 6.28,
+    "pages": 1,
+    "total_blocks": 11,
+    "markdown_file": "mineru_output\\facture2.md",
+    "json_file": "mineru_output\\facture2.json",
+    "markdown_preview": "OFFICE SOULEYMEN BECHAR 12 rue Moussa Ben Noussair. Casablanca, 20450, Maroc Téléphone : +212 624896318  |  | | --- | | 72 rue | | MAROC |  Web : https://scpmeisteretpelletier.siteE-mail: officesouleymenbechar@email.com  NIF:26144936  ## ETAT DES FRAIS (en euros)  <table><tr><td colspan=\"2\">Descript"
+  }
+]

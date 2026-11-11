@@ -1,0 +1,234 @@
+{
+  "metadata": {
+    "file_suffix": "pdf",
+    "producer": {
+      "name": "mineru",
+      "version": "4.2.0"
+    },
+    "document": {}
+  },
+  "extensions": {
+    "mineru": {
+      "tier": "basic",
+      "parse_mode": "ocr"
+    },
+    "docvortex_layout": {
+      "version": 1,
+      "pages": [
+        {
+          "page_idx": 0,
+          "width_pt": 235.8000030517578,
+          "height_pt": 313.55999755859375
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "page_idx": 0,
+      "blocks": [
+        {
+          "type": "header",
+          "index": 0,
+          "bbox": [
+            0.075,
+            0.059,
+            0.258,
+            0.144
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "☆ NOTAIRES DU MAROC"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "index": 1,
+          "bbox": [
+            0.479,
+            0.061,
+            0.959,
+            0.127
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "FACTURE D'ACOMPTE N° Date de création Lieu de création FA-1403-002 02/11/2023 Casablanca"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 2,
+          "bbox": [
+            0.053,
+            0.153,
+            0.256,
+            0.207
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "OFFICE SOULEYMEN BECHAR 12 rue Moussa Ben Noussair. Casablanca, 20450, Maroc Téléphone : +212 624896318"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "index": 3,
+          "bbox": [
+            0.479,
+            0.14,
+            0.957,
+            0.192
+          ],
+          "content": [
+            {
+              "type": "table_body",
+              "index": 3,
+              "bbox": [
+                0.479,
+                0.14,
+                0.957,
+                0.192
+              ],
+              "content": "<table><tr><td></td></tr><tr><td>72 rue</td></tr><tr><td>MAROC</td></tr></table>"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 4,
+          "bbox": [
+            0.053,
+            0.216,
+            0.345,
+            0.245
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Web : https://scpmeisteretpelletier.siteE-mail: officesouleymenbechar@email.com"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 5,
+          "bbox": [
+            0.055,
+            0.253,
+            0.162,
+            0.269
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "NIF:26144936"
+            }
+          ]
+        },
+        {
+          "type": "paragraph_title",
+          "index": 6,
+          "bbox": [
+            0.338,
+            0.325,
+            0.666,
+            0.347
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "ETAT DES FRAIS (en euros)"
+            }
+          ],
+          "level": 2
+        },
+        {
+          "type": "table",
+          "index": 7,
+          "bbox": [
+            0.056,
+            0.405,
+            0.959,
+            0.667
+          ],
+          "content": [
+            {
+              "type": "table_body",
+              "index": 7,
+              "bbox": [
+                0.056,
+                0.405,
+                0.959,
+                0.667
+              ],
+              "content": "<table><tr><td colspan=\"2\">Descriptif.</td><td>Base de calcul.</td><td>Qte.</td><td>Montant.</td></tr><tr><td colspan=\"2\">Consultation juridique Rédaction de contrats</td><td>2000,00 3 000.00</td><td></td><td>2000.00 3 000.00</td></tr><tr><td colspan=\"2\">Certification de documents</td><td>1 500,00</td><td>1,00</td><td>1 500,00</td></tr><tr><td colspan=\"2\">Succession et héritage</td><td>4000,00</td><td></td><td>4000,00</td></tr><tr><td colspan=\"2\">Autres services</td><td>2000.00</td><td></td><td>2 000.00</td></tr><tr><td colspan=\"2\">Frais de dépôt</td><td>500.00</td><td>1.00</td><td>500.00</td></tr><tr><td colspan=\"2\">Frais de recherche</td><td>500,00</td><td>1,00</td><td>500,00</td></tr><tr><td colspan=\"2\">Déboursés</td><td>Honoraires</td><td></td><td>500,00</td></tr><tr><td colspan=\"2\" rowspan=\"3\"></td><td>Emoluments de formalités</td><td></td><td></td></tr><tr><td>Total H. T</td><td></td><td>1000,00</td></tr><tr><td>TVA 20.00 % de 15 000,00</td><td></td><td>15000,00</td></tr><tr><td colspan=\"2\"></td><td colspan=\"2\"></td><td>18 000,00</td></tr></table>"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "index": 8,
+          "bbox": [
+            0.067,
+            0.707,
+            0.803,
+            0.801
+          ],
+          "content": [
+            {
+              "type": "table_body",
+              "index": 8,
+              "bbox": [
+                0.067,
+                0.707,
+                0.803,
+                0.801
+              ],
+              "content": "<table><tr><td colspan=2>Date limite de règlementA réception</td><td colspan=2>Mode de règlementVirement</td><td></td></tr><tr><td>BanqueCREDIT MUTUEL</td><td colspan=2>BICCMCIFR2A</td><td colspan=2>IBANFR76 1027 8027 1700 0424 5900 152</td></tr></table>"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 9,
+          "bbox": [
+            0.117,
+            0.873,
+            0.294,
+            0.909
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "OFFICE SOULEYMEN BECHAR 12 rue Moussa Ben Noussair Casablanca, 2045U.MAROC"
+            }
+          ]
+        },
+        {
+          "type": "footer",
+          "index": 10,
+          "bbox": [
+            0.675,
+            0.906,
+            0.89,
+            0.954
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "+212624896318 https://scpmeisteretpelletier.siteofficesouleymenbechar@emai.comNIF:26144936"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "is_full_document": true,
+  "schema": "docvortex.middle",
+  "schema_version": "2.0"
+}

@@ -1,0 +1,291 @@
+{
+  "metadata": {
+    "file_suffix": "pdf",
+    "producer": {
+      "name": "mineru",
+      "version": "4.2.0"
+    },
+    "document": {}
+  },
+  "extensions": {
+    "mineru": {
+      "tier": "basic",
+      "parse_mode": "ocr"
+    },
+    "docvortex_layout": {
+      "version": 1,
+      "pages": [
+        {
+          "page_idx": 0,
+          "width_pt": 189.0,
+          "height_pt": 263.5199890136719
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "page_idx": 0,
+      "blocks": [
+        {
+          "type": "doc_title",
+          "index": 0,
+          "bbox": [
+            0.109,
+            0.083,
+            0.583,
+            0.158
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "FACTURE"
+            }
+          ],
+          "level": 1
+        },
+        {
+          "type": "text",
+          "index": 1,
+          "bbox": [
+            0.128,
+            0.171,
+            0.316,
+            0.199
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Facture n*12345"
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "index": 2,
+          "bbox": [
+            0.811,
+            0.086,
+            0.909,
+            0.158
+          ],
+          "content": [
+            {
+              "type": "image_body",
+              "index": 2,
+              "bbox": [
+                0.811,
+                0.086,
+                0.909,
+                0.158
+              ],
+              "content": ""
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 3,
+          "bbox": [
+            0.364,
+            0.171,
+            0.478,
+            0.199
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "06/01/25"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 4,
+          "bbox": [
+            0.101,
+            0.254,
+            0.259,
+            0.279
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "CÉLIA NAUDIN"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 5,
+          "bbox": [
+            0.099,
+            0.281,
+            0.375,
+            0.37
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "123-456-7890 hello@reallygreatsite.com reallygreatsite.com t23 Anywhere St., Any City"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 6,
+          "bbox": [
+            0.709,
+            0.253,
+            0.909,
+            0.279
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "À L'ATTENTION DE"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 7,
+          "bbox": [
+            0.678,
+            0.283,
+            0.912,
+            0.35
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "123-456 Anywhere St., Any City"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "index": 8,
+          "bbox": [
+            0.105,
+            0.393,
+            0.907,
+            0.689
+          ],
+          "content": [
+            {
+              "type": "table_body",
+              "index": 8,
+              "bbox": [
+                0.105,
+                0.393,
+                0.907,
+                0.689
+              ],
+              "content": "<table><tr><td colspan=2>DESCRIPTION       PRIX</td><td>QUANTITE</td><td>TOTAL</td></tr><tr><td>Création de logo</td><td>900 €</td><td>01</td><td>900 €</td></tr><tr><td>Conception d&#x27;un filyer</td><td>300 €</td><td>01</td><td>300 €</td></tr><tr><td>Carte de visite</td><td>300 €</td><td>03</td><td>900 €</td></tr><tr><td>lustration personnalisée</td><td>200€</td><td>04</td><td>800€</td></tr><tr><td>Refonte du site web</td><td>1500 €</td><td>01</td><td>1500 €</td></tr><tr><td>Bannière publicitaire</td><td>250 €</td><td>01</td><td>250 €</td></tr></table>"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 9,
+          "bbox": [
+            0.6,
+            0.709,
+            0.888,
+            0.735
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Sous total: 4 650 €"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 10,
+          "bbox": [
+            0.608,
+            0.736,
+            0.867,
+            0.764
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "TVA (20%): 930 €"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 11,
+          "bbox": [
+            0.653,
+            0.775,
+            0.884,
+            0.802
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "TOTAL: 5 580 €"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 12,
+          "bbox": [
+            0.101,
+            0.862,
+            0.444,
+            0.904
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Palement à l'ordre de Celia Naudin N° de compte 0123 4567 8901 2345"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 13,
+          "bbox": [
+            0.678,
+            0.862,
+            0.91,
+            0.904
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Conditions de palement Palement sous 30 jours"
+            }
+          ]
+        },
+        {
+          "type": "footer",
+          "index": 14,
+          "bbox": [
+            0.352,
+            0.923,
+            0.659,
+            0.947
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "MERCI DE VOTRE CONFIANCE"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "is_full_document": true,
+  "schema": "docvortex.middle",
+  "schema_version": "2.0"
+}

@@ -1,0 +1,59 @@
+{
+  "metadata": {
+    "file_suffix": "pdf",
+    "producer": {
+      "name": "mineru",
+      "version": "4.2.0"
+    },
+    "document": {}
+  },
+  "extensions": {
+    "mineru": {
+      "tier": "basic",
+      "parse_mode": "ocr"
+    },
+    "docvortex_layout": {
+      "version": 1,
+      "pages": [
+        {
+          "page_idx": 0,
+          "width_pt": 211.67999267578125,
+          "height_pt": 122.4000015258789
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "page_idx": 0,
+      "blocks": [
+        {
+          "type": "table",
+          "index": 0,
+          "bbox": [
+            0.005,
+            0.006,
+            0.964,
+            0.988
+          ],
+          "content": [
+            {
+              "type": "table_body",
+              "index": 0,
+              "bbox": [
+                0.005,
+                0.006,
+                0.964,
+                0.988
+              ],
+              "content": "<table><tr><td colspan=6>BON DE RÉCEPTION N* 612 (exemplaire CLIENT)</td></tr><tr><td colspan=6>BON DE LIVRAISON N° 612 (exemplaire FOURNISSEUR)SPORT DIFFUSIONGrossiste en vétements de sport                      À La Garde, le 15 avril NCarrefour des 4 chemins - Zi Toulon-Est83130 LA GARDEVÉTISPORTCommande n&quot; 421 du 28 Mars N                   150 avenue de l&#x27;Université83160 LA VALETTE-DU-VAR</td></tr><tr><td>Codes</td><td>Désignations</td><td>Quantitéscommandées</td><td>Quantitéslivrées</td><td>Quantitésrestant à livrer</td><td>Observations</td></tr><tr><td>TPLV</td><td>Polo tennis ML taille L vert</td><td>50</td><td>50</td><td>0</td><td></td></tr><tr><td>TPLR</td><td>Polo tennis ML taille L rouge</td><td>100</td><td>100</td><td>0</td><td></td></tr><tr><td>TPMR</td><td>Polo tennis ML taille M rouge</td><td>100</td><td>100</td><td>0</td><td></td></tr><tr><td>TPLN</td><td>Polo tennis ML taille L noir</td><td>120</td><td>100</td><td>20</td><td>Livraison prévue le 30/04</td></tr><tr><td colspan=5>Visa du client et observations éventuelles</td><td>Visa du fournisseur</td></tr><tr><td colspan=5>Reçu le                  Réserves sur la livraison</td><td>Livré le</td></tr></table>"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "is_full_document": true,
+  "schema": "docvortex.middle",
+  "schema_version": "2.0"
+}

@@ -1,0 +1,392 @@
+{
+  "metadata": {
+    "file_suffix": "pdf",
+    "producer": {
+      "name": "mineru",
+      "version": "4.2.0"
+    },
+    "document": {}
+  },
+  "extensions": {
+    "mineru": {
+      "tier": "basic",
+      "parse_mode": "ocr"
+    },
+    "docvortex_layout": {
+      "version": 1,
+      "pages": [
+        {
+          "page_idx": 0,
+          "width_pt": 254.52000427246094,
+          "height_pt": 360.0
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "page_idx": 0,
+      "blocks": [
+        {
+          "type": "header",
+          "index": 0,
+          "bbox": [
+            0.059,
+            0.055,
+            0.661,
+            0.108
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Bon de livraison"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "index": 1,
+          "bbox": [
+            0.815,
+            0.04,
+            0.948,
+            0.133
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Logo"
+            }
+          ]
+        },
+        {
+          "type": "paragraph_title",
+          "index": 2,
+          "bbox": [
+            0.058,
+            0.214,
+            0.212,
+            0.233
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Mon Entreprise"
+            }
+          ],
+          "level": 2
+        },
+        {
+          "type": "text",
+          "index": 3,
+          "bbox": [
+            0.058,
+            0.236,
+            0.297,
+            0.287
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "22, Avenue Voltaire 13000 Marseille, France Téléphone : +33 4 92 99 99 99"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "index": 4,
+          "bbox": [
+            0.076,
+            0.328,
+            0.548,
+            0.486
+          ],
+          "content": [
+            {
+              "type": "table_body",
+              "index": 4,
+              "bbox": [
+                0.076,
+                0.328,
+                0.548,
+                0.486
+              ],
+              "content": "<table><tr><td>Bon de livraison N° :</td><td>123</td></tr><tr><td>Date :</td><td>21.9.2020</td></tr><tr><td>Lieu :</td><td>Marseille</td></tr><tr><td>Numéro de commande :</td><td>543</td></tr><tr><td>Numéro de client :</td><td>456</td></tr><tr><td>Contact client :</td><td>Michael Acheteur</td></tr><tr><td>Émis par :</td><td>Pierre Foumisseur</td></tr></table>"
+            }
+          ]
+        },
+        {
+          "type": "paragraph_title",
+          "index": 5,
+          "bbox": [
+            0.677,
+            0.321,
+            0.792,
+            0.34
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Destinataire"
+            }
+          ],
+          "level": 2
+        },
+        {
+          "type": "text",
+          "index": 6,
+          "bbox": [
+            0.675,
+            0.343,
+            0.862,
+            0.427
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Acheteur SA Michel Acheteur 31, rue de la Forêt 13100 Aix-en-Provence France"
+            }
+          ]
+        },
+        {
+          "type": "paragraph_title",
+          "index": 7,
+          "bbox": [
+            0.056,
+            0.54,
+            0.285,
+            0.557
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Informations additionnelles"
+            }
+          ],
+          "level": 2
+        },
+        {
+          "type": "text",
+          "index": 8,
+          "bbox": [
+            0.056,
+            0.557,
+            0.466,
+            0.591
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Merci d'avoir choisi Mon Entreprise pour nos services. Service après-vente - Garantie : 1 an"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "index": 9,
+          "bbox": [
+            0.059,
+            0.615,
+            0.942,
+            0.728
+          ],
+          "content": [
+            {
+              "type": "table_body",
+              "index": 9,
+              "bbox": [
+                0.059,
+                0.615,
+                0.942,
+                0.728
+              ],
+              "content": "<table><tr><td>Réf. produit</td><td>Description</td><td>Quantités comandées</td><td>Unité</td></tr><tr><td>Main-d&#x27;ceuvre</td><td>Main-d&#x27;œeuvre</td><td>5</td><td></td></tr><tr><td>Produit</td><td>Produit</td><td>10</td><td></td></tr></table>"
+            }
+          ]
+        },
+        {
+          "type": "paragraph_title",
+          "index": 10,
+          "bbox": [
+            0.058,
+            0.761,
+            0.174,
+            0.778
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Visa du client"
+            }
+          ],
+          "level": 2
+        },
+        {
+          "type": "text",
+          "index": 11,
+          "bbox": [
+            0.058,
+            0.794,
+            0.131,
+            0.812
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Reçu le :"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 12,
+          "bbox": [
+            0.058,
+            0.827,
+            0.347,
+            0.846
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Signature :"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 13,
+          "bbox": [
+            0.556,
+            0.761,
+            0.722,
+            0.778
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Visa du fournisseur"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 14,
+          "bbox": [
+            0.556,
+            0.794,
+            0.627,
+            0.811
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Livré le :"
+            }
+          ]
+        },
+        {
+          "type": "paragraph_title",
+          "index": 15,
+          "bbox": [
+            0.056,
+            0.875,
+            0.143,
+            0.89
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Siège social"
+            }
+          ],
+          "level": 2
+        },
+        {
+          "type": "text",
+          "index": 16,
+          "bbox": [
+            0.056,
+            0.893,
+            0.263,
+            0.963
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "22, Avenue Voltaire 13000 Marseille, France N° Siren ou Siret : xxoox N° TVA intra. : FRXX 999999999"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 17,
+          "bbox": [
+            0.39,
+            0.875,
+            0.484,
+            0.89
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Coordonnées"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 18,
+          "bbox": [
+            0.39,
+            0.892,
+            0.595,
+            0.949
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Pierre Fournisseur Phone : +43 30 12345678 E-mail : Pierre@macompagnie.fr www.macompagnie.fr"
+            }
+          ]
+        },
+        {
+          "type": "paragraph_title",
+          "index": 19,
+          "bbox": [
+            0.715,
+            0.875,
+            0.832,
+            0.89
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Détails bancaires"
+            }
+          ],
+          "level": 2
+        },
+        {
+          "type": "text",
+          "index": 20,
+          "bbox": [
+            0.713,
+            0.892,
+            0.929,
+            0.963
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Banque NP Paribas Code banque 10000000 N° de compte 12345678 IBAN FR2341124098234 SWIFT/BIC FRHHCXX1001"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "is_full_document": true,
+  "schema": "docvortex.middle",
+  "schema_version": "2.0"
+}

@@ -1,0 +1,13 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.env.local
+output/
+# mineru_output/   # décommenté pour inclure les résultats OCR dans le dépôt
+test_results/
+.cache/
+magic-pdf.json
+
