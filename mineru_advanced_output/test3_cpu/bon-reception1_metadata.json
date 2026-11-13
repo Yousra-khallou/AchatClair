@@ -1,0 +1,9 @@
+{
+  "filename": "bon-reception1.jpg",
+  "model_tier": "advanced",
+  "parse_mode": "ocr",
+  "execution_time_seconds": 575.52,
+  "timestamp": "2026-11-13T11:38:28.421389",
+  "text_length": 1126,
+  "status": "success"
+}

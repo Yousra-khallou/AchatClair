@@ -10,4 +10,6 @@ output/
 test_results/
 .cache/
 magic-pdf.json
-
+/mineru_advanced_output/*
+!/mineru_advanced_output/test2
+!/mineru_advanced_output/test3_cpu
