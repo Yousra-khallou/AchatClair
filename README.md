@@ -32,8 +32,15 @@ AchatClair/
 │   ├── *.md                 # Texte structuré en Markdown
 │   ├── *.json               # Blocs, coordonnées et métadonnées JSON
 │   └── rapport_synthese.json # Rapport récapitulatif
-├── requirements.txt         # Dépendances du projet
-├── test_mineru_ocr.py       # Script d'exécution et de test du moteur OCR
+├── docling_output/          # Résultats extraits par Docling (IBM)
+│   ├── *.md                 # Texte et tableaux structurés en Markdown
+│   ├── *.json               # Export JSON Docling complet
+│   ├── *.csv                # Tables extraites directement en DataFrames CSV
+│   └── rapport_synthese_docling.json # Rapport récapitulatif Docling
+├── requirements.txt         # Dépendances du projet (mineru, docling, pandas, etc.)
+├── test_mineru_ocr.py       # Script d'exécution et de test du moteur MinerU
+├── test_docling_ocr.py      # Script d'exécution et de test du moteur Docling
+├── compare_ocr_engines.py   # Script de benchmark comparatif MinerU vs Docling
 └── README.md
 ```
 
@@ -67,7 +74,45 @@ python test_mineru_ocr.py --help
 
 ---
 
-## 📊 Résultats des tests d'extraction — Tier `basic` (SLANet+)
+### Lancement du test Docling OCR (IBM)
+
+Docling extrait le texte, reconstruit la structure des tableaux avec TableFormer et exporte nativement en Markdown, JSON et DataFrames CSV.
+
+1. Installer Docling dans votre environnement :
+```powershell
+pip install -r requirements.txt
+```
+
+2. Exécuter le test Docling sur `image_test/` :
+```powershell
+python test_docling_ocr.py
+```
+
+Options disponibles pour Docling :
+```powershell
+python test_docling_ocr.py --help
+# Options :
+#   -i, --input-dir     Dossier des documents (défaut : image_test)
+#   -o, --output-dir    Dossier de sortie (défaut : docling_output)
+#   --ocr-engine        Moteur OCR (rapidocr, easyocr, tesseract)
+#   --fast-tables       Mode rapide pour les tableaux (défaut : accurate)
+#   -v, --verbose       Mode verbeux / debug
+```
+
+---
+
+### Lancement du Benchmark Comparatif (MinerU vs Docling)
+
+Pour comparer automatiquement les performances des deux moteurs (temps d'exécution, tableaux détectés, structure) :
+```powershell
+python compare_ocr_engines.py
+```
+
+Le script génère également le rapport complet dans `comparatif_mineru_vs_docling.md`.
+
+---
+
+## 📊 Résultats des tests d'extraction — MinerU vs Docling
 
 > [!TIP] Le tier **`basic`** est le meilleur compromis pour vos documents d'achats : il active les modèles ONNX `SLANet+` + `PP-LCNet` dédiés aux tableaux, tourne entièrement en local sur CPU, et génère de vrais `<table>` HTML avec cellules séparées — contrairement à `flash` qui produit du texte brut.
 

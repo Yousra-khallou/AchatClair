@@ -1,0 +1,8 @@
+﻿0,1,2,3,4,5,6,7
+Nº,Désignation,Qté,PU HT,Total HT,TVA,Montant TVA,Total TTC
+,Service 1 Description du Service 1,2h,"50,00","100,00",10%,"10,00","110,00"
+2,Service 2 Description du Service 2,2h,"35,00","70,00",10%,"7,00","77,00"
+,,,Total:,"170,00",,"17,00","187,00"
+,,,,,Total HT,Total HT,"170,00 €"
+,,,,,Montant TVA,Montant TVA,"17,00 €"
+,,,,,Total TTC,Total TTC,"187,00 €"

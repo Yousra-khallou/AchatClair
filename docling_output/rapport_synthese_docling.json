@@ -1,0 +1,159 @@
+[
+  {
+    "filename": "bon-reception1.jpg",
+    "elapsed_seconds": 15.88,
+    "pages": 1,
+    "tables_count": 1,
+    "tables": [
+      {
+        "table_index": 1,
+        "rows": 6,
+        "columns": 6,
+        "column_names": [
+          "Codes",
+          "Désignations",
+          "Quantités commandées",
+          "Quantités livrées",
+          "Quantités restant à livrer",
+          "Observations"
+        ],
+        "csv_file": "bon-reception1_table_1.csv"
+      }
+    ],
+    "markdown_file": "docling_output\\bon-reception1.md",
+    "json_file": "docling_output\\bon-reception1.json",
+    "markdown_preview": "## BON DE RÉCEPTION N* 612 (exemplaire CUENT)  ## BON DE LIVRAISON N° 612 (exemplaire FOURNISSEUR)  ## SPORT DIFFUSION  Grossisteen vétementsde sport Carrefour des 4 chemins-Zi Toulon-Est 83130 LA GARDE  Commande n° 421 du 28 Mars N  À La Garde, le 15 avril N  VÉTISPORT  150 avenue del'Université 83"
+  },
+  {
+    "filename": "bon-reception2.jpg",
+    "elapsed_seconds": 26.35,
+    "pages": 1,
+    "tables_count": 1,
+    "tables": [
+      {
+        "table_index": 1,
+        "rows": 2,
+        "columns": 4,
+        "column_names": [
+          "Réf.produit",
+          "Description",
+          "Quantités comandées",
+          "Unité"
+        ],
+        "csv_file": "bon-reception2_table_1.csv"
+      }
+    ],
+    "markdown_file": "docling_output\\bon-reception2.md",
+    "json_file": "docling_output\\bon-reception2.json",
+    "markdown_preview": "## Mon Entreprise  22, Avenue Voltaire  13000Marseille, France Téléphone : +33492 999999  Bon delivraison N° :  123  Date :  21.9.2020  Lieu :  Marseille  Numéro de commande :  543  Numéro de client :  456  Contactclient :  Michael Acheteur  Émis par :  Pierre Foumisseur  ## Informations additionnel"
+  },
+  {
+    "filename": "bon_commande1.png",
+    "elapsed_seconds": 12.21,
+    "pages": 1,
+    "tables_count": 1,
+    "tables": [
+      {
+        "table_index": 1,
+        "rows": 7,
+        "columns": 8,
+        "column_names": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "csv_file": "bon_commande1_table_1.csv"
+      }
+    ],
+    "markdown_file": "docling_output\\bon_commande1.md",
+    "json_file": "docling_output\\bon_commande1.json",
+    "markdown_preview": "<!-- image -->  ## TIDE  Vendeur : FIDELI 32 Rue du commerce 75022 Paris CEDEX, France Numéro TVA FR123456789 fideli@fideli.co  T:01 67 76 77 67,06 78 51 23 75  Acheteur : M. &amp; Mme Dupont 13 rue du Paradis 75014 Paris, France  |   Nº | Désignation                        | Qté   | PU HT   | Total"
+  },
+  {
+    "filename": "bon_commande2.jpg",
+    "elapsed_seconds": 18.73,
+    "pages": 1,
+    "tables_count": 1,
+    "tables": [
+      {
+        "table_index": 1,
+        "rows": 3,
+        "columns": 6,
+        "column_names": [
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+        ],
+        "csv_file": "bon_commande2_table_1.csv"
+      }
+    ],
+    "markdown_file": "docling_output\\bon_commande2.md",
+    "json_file": "docling_output\\bon_commande2.json",
+    "markdown_preview": "## BON N DE COMMANDE  ## Numéro de Bon de Commande : BC-12345  ## Entreprise XYZ  - Numéro SIREN : 123 456 789 - Forme Juridique : SARL  Siège Social : 123 Rue ABC, Ville, Code Postal, Pays  - Numéro RCS : RCS 123456  Téléphone : 01 23 4567 89  Courriel : info@entrepriseXYZcom  ## PRÉPARÉ POUR  ## C"
+  },
+  {
+    "filename": "facture1.png",
+    "elapsed_seconds": 9.03,
+    "pages": 1,
+    "tables_count": 1,
+    "tables": [
+      {
+        "table_index": 1,
+        "rows": 6,
+        "columns": 4,
+        "column_names": [
+          "DESCRIPTION",
+          "PRIX",
+          "QUANTITE",
+          "TOTAL"
+        ],
+        "csv_file": "facture1_table_1.csv"
+      }
+    ],
+    "markdown_file": "docling_output\\facture1.md",
+    "json_file": "docling_output\\facture1.json",
+    "markdown_preview": "## FACTURE  Facture n*12345  06/01/25  CÉLIA NAUDIN  123-456-7890 hello@reallygreatsite.com reallygreatsite.com 123 Anywhere St., Any City À L'ATTENTION DE Concordia 123-456-7890 Anywhere St., Any City  <!-- image -->  | DESCRIPTION               | PRIX   |   QUANTITE | TOTAL   | |------------------"
+  },
+  {
+    "filename": "facture2.png",
+    "elapsed_seconds": 16.71,
+    "pages": 1,
+    "tables_count": 2,
+    "tables": [
+      {
+        "table_index": 1,
+        "rows": 11,
+        "columns": 4,
+        "column_names": [
+          "Descriptif.",
+          "Base de calcul.",
+          "Qte.",
+          "Montant."
+        ],
+        "csv_file": "facture2_table_1.csv"
+      },
+      {
+        "table_index": 2,
+        "rows": 2,
+        "columns": 3,
+        "column_names": [
+          "FACTURE D'ACOMPTE",
+          "FACTURE D'ACOMPTE",
+          "FACTURE D'ACOMPTE"
+        ],
+        "csv_file": "facture2_table_2.csv"
+      }
+    ],
+    "markdown_file": "docling_output\\facture2.md",
+    "json_file": "docling_output\\facture2.json",
+    "markdown_preview": "<!-- image -->  ## ETAT DES FRAIS (en euros)  | Descriptif.                | Base de calcul.          | Qte.   | Montant.   | |----------------------------|--------------------------|--------|------------| | Consultation juridique     | 2000,00                  |        | 2000,00    | | Rédaction de"
+  }
+]
