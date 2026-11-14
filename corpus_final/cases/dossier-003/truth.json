@@ -1,0 +1,255 @@
+{
+  "case_id": "dossier-003",
+  "scenario": "S03_qte_facturee_sup_recue",
+  "split": "dev",
+  "seed": 2029,
+  "currency": "MAD",
+  "rounding_rule": "ROUND_HALF_UP, 2 decimales, par ligne",
+  "supplier": {
+    "name": "PAPETERIE DU CENTRE SARL",
+    "ice": "002134567000034",
+    "if": "25489012",
+    "rc": "RC Rabat 198450"
+  },
+  "buyer": {
+    "name": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012"
+  },
+  "documents": [
+    {
+      "document_id": "doc-001",
+      "type_document": "bon_commande",
+      "numero": "BC-2026-003",
+      "date": "2026-10-08",
+      "reference_commande": "BC-2026-003",
+      "file": "bc.pdf",
+      "template": "bc_tpl_standard",
+      "lignes": [
+        {
+          "reference_produit": "PAP-RAM-A4",
+          "designation": "Rame de papier A4 80g (500 feuilles)",
+          "quantite": "50",
+          "unite": "rame",
+          "prix_unitaire_ht": "48.50",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "2425.00",
+          "page_source": 1
+        },
+        {
+          "reference_produit": "PAP-STYL-BL",
+          "designation": "Boîte de 50 stylos à bille bleu",
+          "quantite": "10",
+          "unite": "boite",
+          "prix_unitaire_ht": "75.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "750.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "3175.00",
+        "total_tva": "635.00",
+        "total_ttc": "3810.00"
+      },
+      "version": "original"
+    },
+    {
+      "document_id": "doc-002",
+      "type_document": "bon_reception",
+      "numero": "BR-2026-003",
+      "date": "2026-10-11",
+      "reference_commande": "BC-2026-003",
+      "file": "br.pdf",
+      "template": "br_tpl_warehouse",
+      "lignes": [
+        {
+          "reference_produit": "PAP-RAM-A4",
+          "designation": "Rame de papier A4 80g (500 feuilles)",
+          "quantite_commandee": "50",
+          "quantite_recue": "40",
+          "quantite_acceptee": "40",
+          "restant_a_livrer": "10",
+          "unite": "rame",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        },
+        {
+          "reference_produit": "PAP-STYL-BL",
+          "designation": "Boîte de 50 stylos à bille bleu",
+          "quantite_commandee": "10",
+          "quantite_recue": "10",
+          "quantite_acceptee": "10",
+          "restant_a_livrer": "0",
+          "unite": "boite",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        }
+      ],
+      "totaux": null,
+      "version": "scan_medium"
+    },
+    {
+      "document_id": "doc-003",
+      "type_document": "facture",
+      "numero": "FA-2026-0003",
+      "date": "2026-10-15",
+      "reference_commande": "BC-2026-003",
+      "file": "facture.pdf",
+      "template": "facture_tpl_classic",
+      "lignes": [
+        {
+          "reference_produit": "PAP-RAM-A4",
+          "designation": "Rame de papier A4 80g (500 feuilles)",
+          "quantite": "50",
+          "unite": "rame",
+          "prix_unitaire_ht": "48.50",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "2425.00",
+          "page_source": 1
+        },
+        {
+          "reference_produit": "PAP-STYL-BL",
+          "designation": "Boîte de 50 stylos à bille bleu",
+          "quantite": "10",
+          "unite": "boite",
+          "prix_unitaire_ht": "75.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "750.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "3175.00",
+        "total_tva": "635.00",
+        "total_ttc": "3810.00"
+      },
+      "version": "mixed"
+    }
+  ],
+  "expected_alerts": [
+    {
+      "rule": "R02",
+      "line_ref": "PAP-RAM-A4",
+      "values": {
+        "reception": "40",
+        "facture": "50"
+      },
+      "delta": "10",
+      "unit": "rame",
+      "documents": [
+        "doc-002",
+        "doc-003"
+      ],
+      "pages": [
+        1,
+        1
+      ],
+      "note": "Quantite facturee superieure a la quantite receptionnee"
+    }
+  ],
+  "expected_status": "ecart_detecte",
+  "hand_traces": [
+    {
+      "trace_id": "trace-001",
+      "document_id": "doc-002",
+      "file": "br.pdf",
+      "type": "note",
+      "page": 1,
+      "text": "Réserve : 2 cartons abîmés à l'arrivée",
+      "ink": "red",
+      "bbox_format": "x0_y0_x1_y1",
+      "bbox_norm": [
+        0.586,
+        0.375,
+        0.964,
+        0.392
+      ],
+      "matched_rect_norm": [
+        0.505,
+        0.41,
+        0.65,
+        0.42
+      ],
+      "effect": "reserve_note",
+      "version": "scan_medium"
+    },
+    {
+      "trace_id": "trace-002",
+      "document_id": "doc-002",
+      "file": "br.pdf",
+      "type": "signature",
+      "page": 1,
+      "text": null,
+      "ink": "blue",
+      "bbox_format": "x0_y0_x1_y1",
+      "bbox_norm": [
+        0.6,
+        0.441,
+        0.641,
+        0.46
+      ],
+      "matched_rect_norm": [
+        0.505,
+        0.41,
+        0.65,
+        0.42
+      ],
+      "effect": "none",
+      "version": "scan_medium"
+    },
+    {
+      "trace_id": "trace-001",
+      "document_id": "doc-003",
+      "file": "facture.pdf",
+      "type": "stamp",
+      "page": 1,
+      "text": "BON À PAYER\nCOMPTABILITÉ",
+      "ink": "blue",
+      "bbox_format": "x0_y0_x1_y1",
+      "bbox_norm": [
+        0.438,
+        0.395,
+        0.584,
+        0.432
+      ],
+      "matched_rect_norm": [
+        0.59,
+        0.401,
+        0.668,
+        0.408
+      ],
+      "effect": "none",
+      "version": "mixed"
+    },
+    {
+      "trace_id": "trace-002",
+      "document_id": "doc-003",
+      "file": "facture.pdf",
+      "type": "signature",
+      "page": 1,
+      "text": null,
+      "ink": "blue",
+      "bbox_format": "x0_y0_x1_y1",
+      "bbox_norm": [
+        0.209,
+        0.389,
+        0.249,
+        0.407
+      ],
+      "matched_rect_norm": [
+        0.084,
+        0.358,
+        0.302,
+        0.366
+      ],
+      "effect": "none",
+      "version": "mixed"
+    }
+  ]
+}

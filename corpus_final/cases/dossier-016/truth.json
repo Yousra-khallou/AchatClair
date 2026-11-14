@@ -1,0 +1,124 @@
+{
+  "case_id": "dossier-016",
+  "scenario": "S03_qte_facturee_sup_recue",
+  "split": "dev",
+  "seed": 2042,
+  "currency": "MAD",
+  "rounding_rule": "ROUND_HALF_UP, 2 decimales, par ligne",
+  "supplier": {
+    "name": "TELECOM & RESEAUX SOLUTIONS SARL",
+    "ice": "002876543000021",
+    "if": "52147890",
+    "rc": "RC Casablanca 489120"
+  },
+  "buyer": {
+    "name": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012"
+  },
+  "documents": [
+    {
+      "document_id": "doc-001",
+      "type_document": "bon_commande",
+      "numero": "BC-2026-016",
+      "date": "2026-10-06",
+      "reference_commande": "BC-2026-016",
+      "file": "bc.pdf",
+      "template": "bc_tpl_minimal",
+      "lignes": [
+        {
+          "reference_produit": "RES-CAB-CAT6",
+          "designation": "Bobine câble réseau RJ45 Cat6 UTP 305m",
+          "quantite": "4",
+          "unite": "rouleau",
+          "prix_unitaire_ht": "890.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "3560.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "3560.00",
+        "total_tva": "712.00",
+        "total_ttc": "4272.00"
+      },
+      "version": "original"
+    },
+    {
+      "document_id": "doc-002",
+      "type_document": "bon_reception",
+      "numero": "BR-2026-016",
+      "date": "2026-10-09",
+      "reference_commande": "BC-2026-016",
+      "file": "br.pdf",
+      "template": "br_tpl_logistics",
+      "lignes": [
+        {
+          "reference_produit": "RES-CAB-CAT6",
+          "designation": "Bobine câble réseau RJ45 Cat6 UTP 305m",
+          "quantite_commandee": "4",
+          "quantite_recue": "3",
+          "quantite_acceptee": null,
+          "restant_a_livrer": null,
+          "unite": "rouleau",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        }
+      ],
+      "totaux": null,
+      "version": "original"
+    },
+    {
+      "document_id": "doc-003",
+      "type_document": "facture",
+      "numero": "FA-2026-0016",
+      "date": "2026-10-13",
+      "reference_commande": "BC-2026-016",
+      "file": "facture.pdf",
+      "template": "facture_tpl_modern",
+      "lignes": [
+        {
+          "reference_produit": "RES-CAB-CAT6",
+          "designation": "Bobine câble réseau RJ45 Cat6 UTP 305m",
+          "quantite": "4",
+          "unite": "rouleau",
+          "prix_unitaire_ht": "890.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "3560.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "3560.00",
+        "total_tva": "712.00",
+        "total_ttc": "4272.00"
+      },
+      "version": "original"
+    }
+  ],
+  "expected_alerts": [
+    {
+      "rule": "R02",
+      "line_ref": "RES-CAB-CAT6",
+      "values": {
+        "reception": "3",
+        "facture": "4"
+      },
+      "delta": "1",
+      "unit": "rouleau",
+      "documents": [
+        "doc-002",
+        "doc-003"
+      ],
+      "pages": [
+        1,
+        1
+      ],
+      "note": "Quantite facturee superieure a la quantite receptionnee"
+    }
+  ],
+  "expected_status": "ecart_detecte",
+  "hand_traces": []
+}

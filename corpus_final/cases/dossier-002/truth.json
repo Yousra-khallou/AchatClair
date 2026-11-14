@@ -1,0 +1,281 @@
+{
+  "case_id": "dossier-002",
+  "scenario": "S02_prix",
+  "split": "dev",
+  "seed": 2028,
+  "currency": "MAD",
+  "rounding_rule": "ROUND_HALF_UP, 2 decimales, par ligne",
+  "supplier": {
+    "name": "MAGHREB DATA SYSTEMS SARL",
+    "ice": "001892345000078",
+    "if": "31289045",
+    "rc": "RC Casablanca 329841"
+  },
+  "buyer": {
+    "name": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012"
+  },
+  "documents": [
+    {
+      "document_id": "doc-001",
+      "type_document": "bon_commande",
+      "numero": "BC-2026-002",
+      "date": "2026-10-07",
+      "reference_commande": "BC-2026-002",
+      "file": "bc.pdf",
+      "template": "bc_tpl_minimal",
+      "lignes": [
+        {
+          "reference_produit": "INF-CLAV-01",
+          "designation": "Clavier USB standard",
+          "quantite": "10",
+          "unite": "piece",
+          "prix_unitaire_ht": "120.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1200.00",
+          "page_source": 1
+        },
+        {
+          "reference_produit": "INF-SOUR-02",
+          "designation": "Souris sans fil ergonomique",
+          "quantite": "8",
+          "unite": "piece",
+          "prix_unitaire_ht": "180.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1440.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "2640.00",
+        "total_tva": "528.00",
+        "total_ttc": "3168.00"
+      },
+      "version": "original"
+    },
+    {
+      "document_id": "doc-002",
+      "type_document": "bon_reception",
+      "numero": "BR-2026-002",
+      "date": "2026-10-10",
+      "reference_commande": "BC-2026-002",
+      "file": "br.pdf",
+      "template": "br_tpl_logistics",
+      "lignes": [
+        {
+          "reference_produit": "INF-CLAV-01",
+          "designation": "Clavier USB standard",
+          "quantite_commandee": "10",
+          "quantite_recue": "10",
+          "quantite_acceptee": null,
+          "restant_a_livrer": null,
+          "unite": "piece",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        },
+        {
+          "reference_produit": "INF-SOUR-02",
+          "designation": "Souris sans fil ergonomique",
+          "quantite_commandee": "8",
+          "quantite_recue": "8",
+          "quantite_acceptee": null,
+          "restant_a_livrer": null,
+          "unite": "piece",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        }
+      ],
+      "totaux": null,
+      "version": "scan_light"
+    },
+    {
+      "document_id": "doc-003",
+      "type_document": "facture",
+      "numero": "FA-2026-0002",
+      "date": "2026-10-14",
+      "reference_commande": "BC-2026-002",
+      "file": "facture.pdf",
+      "template": "facture_tpl_modern",
+      "lignes": [
+        {
+          "reference_produit": "INF-CLAV-01",
+          "designation": "Clavier USB standard",
+          "quantite": "10",
+          "unite": "piece",
+          "prix_unitaire_ht": "140.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1400.00",
+          "page_source": 1
+        },
+        {
+          "reference_produit": "INF-SOUR-02",
+          "designation": "Souris sans fil ergonomique",
+          "quantite": "8",
+          "unite": "piece",
+          "prix_unitaire_ht": "180.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1440.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "2840.00",
+        "total_tva": "568.00",
+        "total_ttc": "3408.00"
+      },
+      "version": "photo_hard"
+    }
+  ],
+  "expected_alerts": [
+    {
+      "rule": "R01",
+      "line_ref": "INF-CLAV-01",
+      "values": {
+        "bc": "120.00",
+        "facture": "140.00"
+      },
+      "delta": "20.00",
+      "unit": "MAD par unite",
+      "documents": [
+        "doc-001",
+        "doc-003"
+      ],
+      "pages": [
+        1,
+        1
+      ],
+      "note": "Ecart de prix unitaire HT ; ne pas additionner avec R02"
+    }
+  ],
+  "expected_status": "ecart_detecte",
+  "hand_traces": [
+    {
+      "trace_id": "trace-001",
+      "document_id": "doc-002",
+      "file": "br.pdf",
+      "type": "date_fill",
+      "page": 1,
+      "text": "12/10/2026",
+      "ink": "blue",
+      "bbox_format": "x0_y0_x1_y1",
+      "bbox_norm": [
+        0.567,
+        0.38,
+        0.676,
+        0.392
+      ],
+      "matched_rect_norm": [
+        0.568,
+        0.382,
+        0.676,
+        0.392
+      ],
+      "effect": "proof_of_receipt",
+      "target": "____/____/2026",
+      "version": "scan_light"
+    },
+    {
+      "trace_id": "trace-002",
+      "document_id": "doc-002",
+      "file": "br.pdf",
+      "type": "checkbox",
+      "page": 1,
+      "text": null,
+      "ink": "blue",
+      "bbox_format": "x0_y0_x1_y1",
+      "bbox_norm": [
+        0.589,
+        0.397,
+        0.597,
+        0.403
+      ],
+      "matched_rect_norm": [
+        0.601,
+        0.396,
+        0.625,
+        0.404
+      ],
+      "effect": "proof_of_receipt",
+      "target": "OUI",
+      "version": "scan_light"
+    },
+    {
+      "trace_id": "trace-003",
+      "document_id": "doc-002",
+      "file": "br.pdf",
+      "type": "signature",
+      "page": 1,
+      "text": null,
+      "ink": "blue",
+      "bbox_format": "x0_y0_x1_y1",
+      "bbox_norm": [
+        0.601,
+        0.441,
+        0.642,
+        0.455
+      ],
+      "matched_rect_norm": [
+        0.505,
+        0.41,
+        0.65,
+        0.42
+      ],
+      "effect": "none",
+      "version": "scan_light"
+    },
+    {
+      "trace_id": "trace-001",
+      "document_id": "doc-003",
+      "file": "facture.pdf",
+      "type": "stamp",
+      "page": 1,
+      "text": "BON À PAYER\nCOMPTABILITÉ",
+      "ink": "blue",
+      "bbox_format": "x0_y0_x1_y1",
+      "bbox_norm": [
+        0.436,
+        0.395,
+        0.583,
+        0.433
+      ],
+      "matched_rect_norm": [
+        0.59,
+        0.401,
+        0.668,
+        0.408
+      ],
+      "effect": "none",
+      "version": "photo_hard"
+    },
+    {
+      "trace_id": "trace-002",
+      "document_id": "doc-003",
+      "file": "facture.pdf",
+      "type": "signature",
+      "page": 1,
+      "text": null,
+      "ink": "blue",
+      "bbox_format": "x0_y0_x1_y1",
+      "bbox_norm": [
+        0.206,
+        0.39,
+        0.247,
+        0.404
+      ],
+      "matched_rect_norm": [
+        0.084,
+        0.358,
+        0.302,
+        0.366
+      ],
+      "effect": "none",
+      "version": "photo_hard"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "case_id": "dossier-018",
+  "scenario": "S06_facture_manquante",
+  "split": "dev",
+  "seed": 2044,
+  "currency": "MAD",
+  "rounding_rule": "ROUND_HALF_UP, 2 decimales, par ligne",
+  "supplier": {
+    "name": "PAPETERIE DU CENTRE SARL",
+    "ice": "002134567000034",
+    "if": "25489012",
+    "rc": "RC Rabat 198450"
+  },
+  "buyer": {
+    "name": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012"
+  },
+  "documents": [
+    {
+      "document_id": "doc-001",
+      "type_document": "bon_commande",
+      "numero": "BC-2026-018",
+      "date": "2026-10-08",
+      "reference_commande": "BC-2026-018",
+      "file": "bc.pdf",
+      "template": "bc_tpl_standard",
+      "lignes": [
+        {
+          "reference_produit": "PAP-CLAR-01",
+          "designation": "Classeur à levier dos 80mm A4",
+          "quantite": "40",
+          "unite": "piece",
+          "prix_unitaire_ht": "28.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1120.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "1120.00",
+        "total_tva": "224.00",
+        "total_ttc": "1344.00"
+      },
+      "version": "original"
+    },
+    {
+      "document_id": "doc-002",
+      "type_document": "bon_reception",
+      "numero": "BR-2026-018",
+      "date": "2026-10-11",
+      "reference_commande": "BC-2026-018",
+      "file": "br.pdf",
+      "template": "br_tpl_warehouse",
+      "lignes": [
+        {
+          "reference_produit": "PAP-CLAR-01",
+          "designation": "Classeur à levier dos 80mm A4",
+          "quantite_commandee": "40",
+          "quantite_recue": "40",
+          "quantite_acceptee": "40",
+          "restant_a_livrer": "0",
+          "unite": "piece",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        }
+      ],
+      "totaux": null,
+      "version": "original"
+    }
+  ],
+  "expected_alerts": [
+    {
+      "rule": "R07",
+      "line_ref": null,
+      "values": {
+        "bc": "present",
+        "br": "present",
+        "facture": "absent"
+      },
+      "delta": "Piece obligatoire manquante (facture)",
+      "unit": "document",
+      "documents": [
+        "doc-001",
+        "doc-002"
+      ],
+      "pages": [
+        1,
+        1
+      ],
+      "note": "Facture manquante pour le dossier de commande et reception"
+    }
+  ],
+  "expected_status": "pieces_manquantes",
+  "hand_traces": []
+}

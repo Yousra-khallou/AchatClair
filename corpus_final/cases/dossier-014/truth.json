@@ -1,0 +1,122 @@
+{
+  "case_id": "dossier-014",
+  "scenario": "S13_reference_manquante",
+  "split": "dev",
+  "seed": 2040,
+  "currency": "MAD",
+  "rounding_rule": "ROUND_HALF_UP, 2 decimales, par ligne",
+  "supplier": {
+    "name": "MAGHREB DATA SYSTEMS SARL",
+    "ice": "001892345000078",
+    "if": "31289045",
+    "rc": "RC Casablanca 329841"
+  },
+  "buyer": {
+    "name": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012"
+  },
+  "documents": [
+    {
+      "document_id": "doc-001",
+      "type_document": "bon_commande",
+      "numero": "BC-2026-014",
+      "date": "2026-10-19",
+      "reference_commande": "BC-2026-014",
+      "file": "bc.pdf",
+      "template": "bc_tpl_standard",
+      "lignes": [
+        {
+          "reference_produit": "INF-CLAV-01",
+          "designation": "Clavier USB standard",
+          "quantite": "5",
+          "unite": "piece",
+          "prix_unitaire_ht": "120.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "600.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "600.00",
+        "total_tva": "120.00",
+        "total_ttc": "720.00"
+      },
+      "version": "original"
+    },
+    {
+      "document_id": "doc-002",
+      "type_document": "bon_reception",
+      "numero": "BR-2026-014",
+      "date": "2026-10-22",
+      "reference_commande": "BC-2026-014",
+      "file": "br.pdf",
+      "template": "br_tpl_warehouse",
+      "lignes": [
+        {
+          "reference_produit": "INF-CLAV-01",
+          "designation": "Clavier USB standard",
+          "quantite_commandee": "5",
+          "quantite_recue": "5",
+          "quantite_acceptee": "5",
+          "restant_a_livrer": "0",
+          "unite": "piece",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        }
+      ],
+      "totaux": null,
+      "version": "original"
+    },
+    {
+      "document_id": "doc-003",
+      "type_document": "facture",
+      "numero": "FA-2026-0014",
+      "date": "2026-10-26",
+      "reference_commande": null,
+      "file": "facture.pdf",
+      "template": "facture_tpl_classic",
+      "lignes": [
+        {
+          "reference_produit": "INF-CLAV-01",
+          "designation": "Clavier USB standard",
+          "quantite": "5",
+          "unite": "piece",
+          "prix_unitaire_ht": "120.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "600.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "600.00",
+        "total_tva": "120.00",
+        "total_ttc": "720.00"
+      },
+      "version": "original"
+    }
+  ],
+  "expected_alerts": [
+    {
+      "rule": "F06",
+      "line_ref": null,
+      "values": {
+        "bc": "BC-2026-014",
+        "facture": null
+      },
+      "delta": "Reference de commande absente sur la facture",
+      "unit": "champ_documentaire",
+      "documents": [
+        "doc-003"
+      ],
+      "pages": [
+        1
+      ],
+      "note": "Rapprochement contextuel par fournisseur et produits ; confirmation requise"
+    }
+  ],
+  "expected_status": "extraction_a_verifier",
+  "hand_traces": []
+}

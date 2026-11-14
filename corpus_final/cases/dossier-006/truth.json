@@ -1,0 +1,122 @@
+{
+  "case_id": "dossier-006",
+  "scenario": "S05_br_manquant",
+  "split": "dev",
+  "seed": 2032,
+  "currency": "MAD",
+  "rounding_rule": "ROUND_HALF_UP, 2 decimales, par ligne",
+  "supplier": {
+    "name": "GLOBAL HYGIENE & SERVICES SARL",
+    "ice": "003012456000089",
+    "if": "18904567",
+    "rc": "RC Tanger 84512"
+  },
+  "buyer": {
+    "name": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012"
+  },
+  "documents": [
+    {
+      "document_id": "doc-001",
+      "type_document": "bon_commande",
+      "numero": "BC-2026-006",
+      "date": "2026-10-11",
+      "reference_commande": "BC-2026-006",
+      "file": "bc.pdf",
+      "template": "bc_tpl_standard",
+      "lignes": [
+        {
+          "reference_produit": "HYG-GEL-5L",
+          "designation": "Bidon gel nettoyant désinfectant 5L",
+          "quantite": "15",
+          "unite": "bidon",
+          "prix_unitaire_ht": "115.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1725.00",
+          "page_source": 1
+        },
+        {
+          "reference_produit": "HYG-ESS-BL",
+          "designation": "Bobine essuie-tout ouate blanche 450 formats",
+          "quantite": "20",
+          "unite": "bobine",
+          "prix_unitaire_ht": "42.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "840.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "2565.00",
+        "total_tva": "513.00",
+        "total_ttc": "3078.00"
+      },
+      "version": "original"
+    },
+    {
+      "document_id": "doc-003",
+      "type_document": "facture",
+      "numero": "FA-2026-0006",
+      "date": "2026-10-18",
+      "reference_commande": "BC-2026-006",
+      "file": "facture.pdf",
+      "template": "facture_tpl_compact",
+      "lignes": [
+        {
+          "reference_produit": "HYG-GEL-5L",
+          "designation": "Bidon gel nettoyant désinfectant 5L",
+          "quantite": "15",
+          "unite": "bidon",
+          "prix_unitaire_ht": "115.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1725.00",
+          "page_source": 1
+        },
+        {
+          "reference_produit": "HYG-ESS-BL",
+          "designation": "Bobine essuie-tout ouate blanche 450 formats",
+          "quantite": "20",
+          "unite": "bobine",
+          "prix_unitaire_ht": "42.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "840.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "2565.00",
+        "total_tva": "513.00",
+        "total_ttc": "3078.00"
+      },
+      "version": "original"
+    }
+  ],
+  "expected_alerts": [
+    {
+      "rule": "R07",
+      "line_ref": null,
+      "values": {
+        "bc": "present",
+        "br": "absent",
+        "facture": "present"
+      },
+      "delta": "Piece obligatoire manquante (bon de reception)",
+      "unit": "document",
+      "documents": [
+        "doc-001",
+        "doc-003"
+      ],
+      "pages": [
+        1,
+        1
+      ],
+      "note": "Rapprochement 3-way matching incomplet : bon de reception absent"
+    }
+  ],
+  "expected_status": "pieces_manquantes",
+  "hand_traces": []
+}

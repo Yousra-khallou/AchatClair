@@ -1,0 +1,141 @@
+# =============================================================================
+# Architecture Multi-Conteneurs AchatClair (Docker Compose)
+# Conforme au Cahier des Charges Version 1.0 (§ 4 et § 5)
+# =============================================================================
+
+services:
+
+  # ---------------------------------------------------------------------------
+  # 1. Base de Données Relationnelle : PostgreSQL 16
+  # Tables normalisées, JSONB d'extraction et journal d'audit
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: achatclair-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-achatclair}
+      POSTGRES_USER: ${POSTGRES_USER:-achatclair_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-achatclair_secret_pass}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-achatclair_user} -d ${POSTGRES_DB:-achatclair}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - achatclair-network
+
+  # ---------------------------------------------------------------------------
+  # 2. Stockage Objet S3 : MinIO
+  # Buckets : achats-raw, achats-processed, achats-reports (§ 4.1)
+  # ---------------------------------------------------------------------------
+  minio:
+    image: minio/minio:RELEASE.2024-05-10T01-41-38Z
+    container_name: achatclair-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    ports:
+      - "${MINIO_PORT:-9000}:9000"          # API S3
+      - "${MINIO_CONSOLE_PORT:-9001}:9001"  # Console Web MinIO
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - achatclair-network
+
+  # ---------------------------------------------------------------------------
+  # 3. Initialiseur des Buckets MinIO (Service One-Shot)
+  # ---------------------------------------------------------------------------
+  minio-init:
+    image: minio/mc:RELEASE.2024-05-09T17-04-24Z
+    container_name: achatclair-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_BUCKET_RAW: ${MINIO_BUCKET_RAW:-achats-raw}
+      MINIO_BUCKET_PROCESSED: ${MINIO_BUCKET_PROCESSED:-achats-processed}
+      MINIO_BUCKET_REPORTS: ${MINIO_BUCKET_REPORTS:-achats-reports}
+    volumes:
+      - ./docker/minio/create-buckets.sh:/create-buckets.sh:ro
+    entrypoint: ["/bin/sh", "/create-buckets.sh"]
+    networks:
+      - achatclair-network
+
+  # ---------------------------------------------------------------------------
+  # 4. API Backend & Moteur de Contrôle (FastAPI / Python 3.11)
+  # Traitement documentaire, extraction et 3-way matching
+  # ---------------------------------------------------------------------------
+  api:
+    build:
+      context: .
+      dockerfile: ./docker/app/Dockerfile
+    container_name: achatclair-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+    env_file:
+      - .env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - .:/app
+    networks:
+      - achatclair-network
+
+  # ---------------------------------------------------------------------------
+  # 5. Interface Utilisateur Web : Streamlit
+  # Examen côte-à-côte des pièces, alertes et validation humaine
+  # ---------------------------------------------------------------------------
+  streamlit:
+    build:
+      context: .
+      dockerfile: ./docker/streamlit/Dockerfile
+    container_name: achatclair-streamlit
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+    env_file:
+      - .env
+    ports:
+      - "${STREAMLIT_PORT:-8501}:8501"
+    volumes:
+      - .:/app
+    networks:
+      - achatclair-network
+
+# =============================================================================
+# VOLUMES PERSISTANTS & RÉSEAU DÉDIÉ
+# =============================================================================
+volumes:
+  postgres_data:
+    driver: local
+    name: achatclair_postgres_data
+  minio_data:
+    driver: local
+    name: achatclair_minio_data
+
+networks:
+  achatclair-network:
+    driver: bridge
+    name: achatclair_network

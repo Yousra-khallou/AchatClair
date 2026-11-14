@@ -1,0 +1,156 @@
+{
+  "case_id": "dossier-010",
+  "scenario": "S09_erreur_calcul",
+  "split": "dev",
+  "seed": 2036,
+  "currency": "MAD",
+  "rounding_rule": "ROUND_HALF_UP, 2 decimales, par ligne",
+  "supplier": {
+    "name": "MAGHREB DATA SYSTEMS SARL",
+    "ice": "001892345000078",
+    "if": "31289045",
+    "rc": "RC Casablanca 329841"
+  },
+  "buyer": {
+    "name": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012"
+  },
+  "documents": [
+    {
+      "document_id": "doc-001",
+      "type_document": "bon_commande",
+      "numero": "BC-2026-010",
+      "date": "2026-10-15",
+      "reference_commande": "BC-2026-010",
+      "file": "bc.pdf",
+      "template": "bc_tpl_standard",
+      "lignes": [
+        {
+          "reference_produit": "INF-ECR-27",
+          "designation": "Écran IPS 27 pouces 4K",
+          "quantite": "3",
+          "unite": "piece",
+          "prix_unitaire_ht": "2850.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "8550.00",
+          "page_source": 1
+        },
+        {
+          "reference_produit": "INF-SOUR-02",
+          "designation": "Souris sans fil ergonomique",
+          "quantite": "5",
+          "unite": "piece",
+          "prix_unitaire_ht": "180.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "900.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "9450.00",
+        "total_tva": "1890.00",
+        "total_ttc": "11340.00"
+      },
+      "version": "original"
+    },
+    {
+      "document_id": "doc-002",
+      "type_document": "bon_reception",
+      "numero": "BR-2026-010",
+      "date": "2026-10-18",
+      "reference_commande": "BC-2026-010",
+      "file": "br.pdf",
+      "template": "br_tpl_warehouse",
+      "lignes": [
+        {
+          "reference_produit": "INF-ECR-27",
+          "designation": "Écran IPS 27 pouces 4K",
+          "quantite_commandee": "3",
+          "quantite_recue": "3",
+          "quantite_acceptee": "3",
+          "restant_a_livrer": "0",
+          "unite": "piece",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        },
+        {
+          "reference_produit": "INF-SOUR-02",
+          "designation": "Souris sans fil ergonomique",
+          "quantite_commandee": "5",
+          "quantite_recue": "5",
+          "quantite_acceptee": "5",
+          "restant_a_livrer": "0",
+          "unite": "piece",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        }
+      ],
+      "totaux": null,
+      "version": "original"
+    },
+    {
+      "document_id": "doc-003",
+      "type_document": "facture",
+      "numero": "FA-2026-0010",
+      "date": "2026-10-22",
+      "reference_commande": "BC-2026-010",
+      "file": "facture.pdf",
+      "template": "facture_tpl_compact",
+      "lignes": [
+        {
+          "reference_produit": "INF-ECR-27",
+          "designation": "Écran IPS 27 pouces 4K",
+          "quantite": "3",
+          "unite": "piece",
+          "prix_unitaire_ht": "2850.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "8550.00",
+          "page_source": 1
+        },
+        {
+          "reference_produit": "INF-SOUR-02",
+          "designation": "Souris sans fil ergonomique",
+          "quantite": "5",
+          "unite": "piece",
+          "prix_unitaire_ht": "180.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "900.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "9450.00",
+        "total_tva": "1890.00",
+        "total_ttc": "12340.00"
+      },
+      "version": "original"
+    }
+  ],
+  "expected_alerts": [
+    {
+      "rule": "R05",
+      "line_ref": null,
+      "values": {
+        "ht_plus_tva": "11340.00",
+        "ttc_affiche": "12340.00"
+      },
+      "delta": "1000.00",
+      "unit": "MAD",
+      "documents": [
+        "doc-003"
+      ],
+      "pages": [
+        1
+      ],
+      "note": "Incohérence interne facture : Total HT + TVA != Total TTC"
+    }
+  ],
+  "expected_status": "ecart_detecte",
+  "hand_traces": []
+}

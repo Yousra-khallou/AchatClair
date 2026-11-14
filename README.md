@@ -134,3 +134,29 @@ Le script génère également le rapport complet dans `comparatif_mineru_vs_docl
 | Modèles supplémentaires | Aucun | SLANet+, PP-LCNet, UNet |
 | Recommandé pour AchatClair | ❌ | ✅ |
 
+
+
+---
+
+## 🐳 Architecture Conteneurisée (Docker Compose)
+
+Le projet s'exécute avec une architecture multi-conteneurs conforme au cahier des charges (§ 4) :
+
+```powershell
+# 1. Vérifier le fichier d'environnement
+# (Pré-configuré dans .env)
+
+# 2. Démarrer tous les services conteneurisés
+docker compose up -d
+
+# 3. Vérifier les services actifs
+docker compose ps
+```
+
+| Service | Port Local | Rôle |
+|---|---|---|
+| **Streamlit UI** | `8501` | Interface utilisateur de rapprochement et validation humaine |
+| **API FastAPI** | `8000` | Moteur de contrôle, extraction et endpoints de rapprochement |
+| **PostgreSQL 16** | `5432` | Base de données relationnelle et audit |
+| **MinIO Console** | `9001` | Console web du stockage objet S3 (`achats-raw`, `achats-processed`, `achats-reports`) |
+| **MinIO API** | `9000` | Endpoint S3 |

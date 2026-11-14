@@ -1,0 +1,133 @@
+{
+  "case_id": "dossier-026",
+  "scenario": "S08_produit_non_commande",
+  "split": "eval_final",
+  "seed": 2052,
+  "currency": "MAD",
+  "rounding_rule": "ROUND_HALF_UP, 2 decimales, par ligne",
+  "supplier": {
+    "name": "MAGHREB DATA SYSTEMS SARL",
+    "ice": "001892345000078",
+    "if": "31289045",
+    "rc": "RC Casablanca 329841"
+  },
+  "buyer": {
+    "name": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012"
+  },
+  "documents": [
+    {
+      "document_id": "doc-001",
+      "type_document": "bon_commande",
+      "numero": "BC-2026-026",
+      "date": "2026-10-16",
+      "reference_commande": "BC-2026-026",
+      "file": "bc.pdf",
+      "template": "bc_tpl_standard",
+      "lignes": [
+        {
+          "reference_produit": "INF-CLAV-02",
+          "designation": "Clavier USB sans fil",
+          "quantite": "6",
+          "unite": "piece",
+          "prix_unitaire_ht": "250.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1500.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "1500.00",
+        "total_tva": "300.00",
+        "total_ttc": "1800.00"
+      },
+      "version": "original"
+    },
+    {
+      "document_id": "doc-002",
+      "type_document": "bon_reception",
+      "numero": "BR-2026-026",
+      "date": "2026-10-19",
+      "reference_commande": "BC-2026-026",
+      "file": "br.pdf",
+      "template": "br_tpl_inspection",
+      "lignes": [
+        {
+          "reference_produit": "INF-CLAV-02",
+          "designation": "Clavier USB sans fil",
+          "quantite_commandee": "6",
+          "quantite_recue": "6",
+          "quantite_acceptee": "6",
+          "restant_a_livrer": null,
+          "unite": "piece",
+          "prix_unitaire_ht": null,
+          "montant_ligne_ht": null,
+          "page_source": 1
+        }
+      ],
+      "totaux": null,
+      "version": "original"
+    },
+    {
+      "document_id": "doc-003",
+      "type_document": "facture",
+      "numero": "FA-2026-0026",
+      "date": "2026-10-23",
+      "reference_commande": "BC-2026-026",
+      "file": "facture.pdf",
+      "template": "facture_tpl_bilingual",
+      "lignes": [
+        {
+          "reference_produit": "INF-CLAV-02",
+          "designation": "Clavier USB sans fil",
+          "quantite": "6",
+          "unite": "piece",
+          "prix_unitaire_ht": "250.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1500.00",
+          "page_source": 1
+        },
+        {
+          "reference_produit": "INF-SOUR-02",
+          "designation": "Souris sans fil ergonomique",
+          "quantite": "6",
+          "unite": "piece",
+          "prix_unitaire_ht": "180.00",
+          "remise_pct": null,
+          "taux_tva": "20",
+          "montant_ligne_ht": "1080.00",
+          "page_source": 1
+        }
+      ],
+      "totaux": {
+        "total_ht": "2580.00",
+        "total_tva": "516.00",
+        "total_ttc": "3096.00"
+      },
+      "version": "original"
+    }
+  ],
+  "expected_alerts": [
+    {
+      "rule": "R04",
+      "line_ref": "INF-SOUR-02",
+      "values": {
+        "bc": null,
+        "facture": "1080.00"
+      },
+      "delta": "1080.00",
+      "unit": "MAD",
+      "documents": [
+        "doc-003"
+      ],
+      "pages": [
+        1
+      ],
+      "note": "Ligne facturée sans bon de commande correspondant"
+    }
+  ],
+  "expected_status": "ecart_detecte",
+  "hand_traces": []
+}
