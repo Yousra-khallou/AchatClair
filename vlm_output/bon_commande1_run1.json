@@ -1,0 +1,8 @@
+{
+  "image": "image_test\\bon_commande1.png",
+  "model": "qwen3-vl:2b-instruct",
+  "elapsed_seconds": 75.68,
+  "result_file": "bon_commande1_vlm.json",
+  "processor": "GPU+CPU",
+  "gpu_vram_bytes": 100663296
+}

@@ -1,0 +1,6 @@
+{
+  "image": "image_test\\facture1.png",
+  "model": "qwen3-vl:2b-instruct",
+  "elapsed_seconds": 105.86,
+  "result_file": "facture1_vlm.json"
+}

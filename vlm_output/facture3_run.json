@@ -1,0 +1,8 @@
+{
+  "image": "image_test\\facture3.jpg",
+  "model": "qwen3-vl:2b-instruct",
+  "elapsed_seconds": 334.24,
+  "result_file": "facture3_vlm.txt",
+  "processor": "GPU+CPU",
+  "gpu_vram_bytes": 100663296
+}

@@ -1,0 +1,57 @@
+{
+  "document_type": "invoice",
+  "invoice_number": "12345",
+  "invoice_date": "06/01/25",
+  "supplier": null,
+  "customer": {
+    "name": "CÉLIA NAUDIN",
+    "address": "123 Anywhere St, Any City",
+    "phone": "123-456-7890",
+    "email": "hello@realllygreatsite.com",
+    "website": "realllygreatsite.com"
+  },
+  "currency": "€",
+  "subtotal_ht": "4 650",
+  "tax_amount": "930",
+  "total_ttc": "5 580",
+  "line_items": [
+    {
+      "description": "Création de logo",
+      "quantity": "01",
+      "unit_price": "900",
+      "amount": "900"
+    },
+    {
+      "description": "Conception d'un flyer",
+      "quantity": "01",
+      "unit_price": "300",
+      "amount": "300"
+    },
+    {
+      "description": "Carte de visite",
+      "quantity": "03",
+      "unit_price": "300",
+      "amount": "900"
+    },
+    {
+      "description": "Illustration personnalisée",
+      "quantity": "04",
+      "unit_price": "200",
+      "amount": "800"
+    },
+    {
+      "description": "Refonte du site web",
+      "quantity": "01",
+      "unit_price": "1500",
+      "amount": "1500"
+    },
+    {
+      "description": "Bannière publicitaire",
+      "quantity": "01",
+      "unit_price": "250",
+      "amount": "250"
+    }
+  ],
+  "handwritten_text": [],
+  "uncertain_fields": []
+}

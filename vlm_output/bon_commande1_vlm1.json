@@ -1,0 +1,29 @@
+{
+  "document_type": "invoice",
+  "invoice_number": "BC/0001",
+  "invoice_date": "12/02/2020",
+  "supplier": "FIDELI",
+  "customer": "M. & Mme Dupont",
+  "currency": "€",
+  "subtotal_ht": 170.0,
+  "tax_amount": 17.0,
+  "total_ttc": 187.0,
+  "line_items": [
+    {
+      "description": "Service 1",
+      "quantity": "2 h",
+      "unit": "h",
+      "unit_price": 50.0,
+      "amount": 100.0
+    },
+    {
+      "description": "Service 2",
+      "quantity": "2 h",
+      "unit": "h",
+      "unit_price": 35.0,
+      "amount": 70.0
+    }
+  ],
+  "handwritten_text": [],
+  "uncertain_fields": []
+}

@@ -1,0 +1,102 @@
+{
+  "document_type": "invoice",
+  "invoice_number": "FA-1403-002",
+  "invoice_date": "02/11/2023",
+  "supplier": "OFFICE SOULEYMEN BECHAR",
+  "customer": "Francine GUNTER",
+  "currency": "EUR",
+  "subtotal_ht": "15000.00",
+  "tax_amount": "18000.00",
+  "total_ttc": "33000.00",
+  "line_items": [
+    {
+      "description": "Consultation juridique",
+      "quantity": "2000.00",
+      "unit": "2000.00",
+      "unit_price": "2000.00",
+      "amount": "2000.00"
+    },
+    {
+      "description": "Rédaction de contrats",
+      "quantity": "3000.00",
+      "unit": "3000.00",
+      "unit_price": "3000.00",
+      "amount": "3000.00"
+    },
+    {
+      "description": "Certification de documents",
+      "quantity": "1500.00",
+      "unit": "1500.00",
+      "unit_price": "1500.00",
+      "amount": "1500.00"
+    },
+    {
+      "description": "Succession et héritage",
+      "quantity": "4000.00",
+      "unit": "4000.00",
+      "unit_price": "4000.00",
+      "amount": "4000.00"
+    },
+    {
+      "description": "Autres services",
+      "quantity": "2000.00",
+      "unit": "2000.00",
+      "unit_price": "2000.00",
+      "amount": "2000.00"
+    },
+    {
+      "description": "Frais de dépôt",
+      "quantity": "500.00",
+      "unit": "500.00",
+      "unit_price": "500.00",
+      "amount": "500.00"
+    },
+    {
+      "description": "Frais de recherche",
+      "quantity": "500.00",
+      "unit": "500.00",
+      "unit_price": "500.00",
+      "amount": "500.00"
+    },
+    {
+      "description": "Déboursés",
+      "quantity": "500.00",
+      "unit": "500.00",
+      "unit_price": "500.00",
+      "amount": "500.00"
+    },
+    {
+      "description": "Emoluments de formalités",
+      "quantity": "1000.00",
+      "unit": "1000.00",
+      "unit_price": "1000.00",
+      "amount": "1000.00"
+    },
+    {
+      "description": "Total H.T",
+      "quantity": "15000.00",
+      "unit": "15000.00",
+      "unit_price": "15000.00",
+      "amount": "15000.00"
+    },
+    {
+      "description": "TVA 20.00 % de 15 000.00",
+      "quantity": "18000.00",
+      "unit": "18000.00",
+      "unit_price": "18000.00",
+      "amount": "18000.00"
+    }
+  ],
+  "handwritten_text": [
+    "Date limite de règlement",
+    "Mode de règlement",
+    "IBAN",
+    "FR76 1027 8027 1700 0424 5900 152"
+  ],
+  "uncertain_fields": [
+    "Date limite de règlement",
+    "Mode de règlement",
+    "IBAN",
+    "FR76 1027 8027 1700 0424 5900 152"
+  ]
+}
