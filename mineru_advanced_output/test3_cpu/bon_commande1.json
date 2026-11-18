@@ -1,0 +1,421 @@
+{
+  "metadata": {
+    "file_suffix": "pdf",
+    "producer": {
+      "name": "mineru",
+      "version": "4.2.2"
+    },
+    "document": {}
+  },
+  "extensions": {
+    "mineru": {
+      "tier": "advanced",
+      "parse_mode": "ocr"
+    },
+    "docvortex_layout": {
+      "version": 1,
+      "pages": [
+        {
+          "page_idx": 0,
+          "width_pt": 281.1600036621094,
+          "height_pt": 272.1600036621094
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "page_idx": 0,
+      "blocks": [
+        {
+          "type": "header",
+          "index": 0,
+          "bbox": [
+            0.034,
+            0.068,
+            0.211,
+            0.116
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "FIDELI"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "index": 1,
+          "bbox": [
+            0.537,
+            0.042,
+            0.969,
+            0.074
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Bon de Commande N° BC/0001"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "index": 2,
+          "bbox": [
+            0.746,
+            0.084,
+            0.97,
+            0.105
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Date de création : 12/02/2020"
+            }
+          ]
+        },
+        {
+          "type": "header",
+          "index": 3,
+          "bbox": [
+            0.711,
+            0.108,
+            0.97,
+            0.129
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Date limite de validité : 12/03/2020"
+            }
+          ]
+        },
+        {
+          "type": "paragraph_title",
+          "index": 4,
+          "bbox": [
+            0.023,
+            0.222,
+            0.106,
+            0.243
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Vendeur :"
+            }
+          ],
+          "level": 2
+        },
+        {
+          "type": "text",
+          "index": 5,
+          "bbox": [
+            0.025,
+            0.246,
+            0.081,
+            0.266
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "FIDELI"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 6,
+          "bbox": [
+            0.025,
+            0.271,
+            0.189,
+            0.29
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "32 Rue du commerce"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 7,
+          "bbox": [
+            0.025,
+            0.293,
+            0.241,
+            0.314
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "75022 Paris CEDEX, France"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 8,
+          "bbox": [
+            0.025,
+            0.317,
+            0.233,
+            0.337
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Numéro TVA FR123456789"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 9,
+          "bbox": [
+            0.025,
+            0.341,
+            0.136,
+            0.363
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "fideli@fideli.co"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 10,
+          "bbox": [
+            0.025,
+            0.365,
+            0.284,
+            0.386
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "T : 01 67 76 77 67, 06 78 51 23 75"
+            }
+          ]
+        },
+        {
+          "type": "paragraph_title",
+          "index": 11,
+          "bbox": [
+            0.543,
+            0.222,
+            0.63,
+            0.243
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Acheteur :"
+            }
+          ],
+          "level": 2
+        },
+        {
+          "type": "text",
+          "index": 12,
+          "bbox": [
+            0.543,
+            0.246,
+            0.683,
+            0.268
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "M. & Mme Dupont"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 13,
+          "bbox": [
+            0.543,
+            0.27,
+            0.679,
+            0.29
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "13 rue du Paradis"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 14,
+          "bbox": [
+            0.543,
+            0.293,
+            0.697,
+            0.315
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "75014 Paris, France"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "index": 15,
+          "bbox": [
+            0.024,
+            0.422,
+            0.974,
+            0.694
+          ],
+          "content": [
+            {
+              "type": "table_body",
+              "index": 15,
+              "bbox": [
+                0.024,
+                0.422,
+                0.974,
+                0.694
+              ],
+              "content": "<table><tr><td>N°</td><td>Désignation</td><td>Qté</td><td>PU HT</td><td>Total HT</td><td>TVA</td><td>Montant TVA</td><td>Total TTC</td></tr><tr><td>1</td><td>Service 1Description du Service 1</td><td>2 h</td><td>50,00</td><td>100,00</td><td>10%</td><td>10,00</td><td>110,00</td></tr><tr><td>2</td><td>Service 2Description du Service 2</td><td>2 h</td><td>35,00</td><td>70,00</td><td>10%</td><td>7,00</td><td>77,00</td></tr><tr><td colspan=\"3\"></td><td>Total:</td><td>170,00</td><td></td><td>17,00</td><td>187,00</td></tr><tr><td rowspan=\"3\" colspan=\"3\"></td><td rowspan=\"3\" colspan=\"3\"></td><td>Total HT</td><td>170,00 €</td></tr><tr><td>Montant TVA</td><td>17,00 €</td></tr><tr><td>Total TTC</td><td>187,00 €</td></tr></table>"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 16,
+          "bbox": [
+            0.023,
+            0.695,
+            0.187,
+            0.72
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "À payer : 187,00 €"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 17,
+          "bbox": [
+            0.023,
+            0.722,
+            0.404,
+            0.744
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "En lettres : cent quatre-vingt-sept € zéro centimes"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 18,
+          "bbox": [
+            0.023,
+            0.746,
+            0.498,
+            0.768
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Informations spécifiques : Informations spécifiques à indiquer"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 19,
+          "bbox": [
+            0.567,
+            0.792,
+            0.9,
+            0.812
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Date et signature du client précédée de la"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 20,
+          "bbox": [
+            0.626,
+            0.814,
+            0.84,
+            0.833
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "mention 'Bon pour accord'"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 21,
+          "bbox": [
+            0.626,
+            0.833,
+            0.839,
+            0.854
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Bon pour accord 12/02/2020"
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "index": 22,
+          "bbox": [
+            0.618,
+            0.89,
+            0.836,
+            0.959
+          ],
+          "content": [
+            {
+              "type": "image_body",
+              "index": 22,
+              "bbox": [
+                0.618,
+                0.89,
+                0.836,
+                0.959
+              ],
+              "content": "Simple line drawing of a sine wave with no text or symbols"
+            }
+          ],
+          "sub_type": "natural_image"
+        }
+      ]
+    }
+  ],
+  "is_full_document": true,
+  "schema": "docvortex.middle",
+  "schema_version": "2.0"
+}
