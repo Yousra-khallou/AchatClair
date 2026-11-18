@@ -1,0 +1,430 @@
+{
+  "schema_version": "1.0",
+  "description": "Références saisies manuellement à partir des images de image_test. Les chaînes originales sont conservées quand une normalisation serait ambiguë.",
+  "documents": [
+    {
+      "image": "bon_commande1.png",
+      "document_type": "bon_de_commande",
+      "document_number": "BC/0001",
+      "document_date_raw": "12/02/2020",
+      "document_date_iso": "2020-02-12",
+      "valid_until_raw": "12/03/2020",
+      "valid_until_iso": "2020-03-12",
+      "supplier": {
+        "name": "FIDELI",
+        "address": "32 Rue du commerce, 75022 Paris CEDEX, France",
+        "tax_number": "FR123456789",
+        "email": "fideli@fideli.co",
+        "phone": "01 67 76 77 67, 06 78 51 23 75"
+      },
+      "customer": {
+        "name": "M. & Mme Dupont",
+        "address": "13 rue du Paradis, 75014 Paris, France"
+      },
+      "currency": "EUR",
+      "related_order_number": null,
+      "line_items": [
+        {
+          "line_number": 1,
+          "designation": "Service 1",
+          "description": "Description du Service 1",
+          "quantity": 2,
+          "unit": "h",
+          "unit_price_ht": 50.00,
+          "amount_ht": 100.00,
+          "vat_rate_percent": 10,
+          "vat_amount": 10.00,
+          "amount_ttc": 110.00
+        },
+        {
+          "line_number": 2,
+          "designation": "Service 2",
+          "description": "Description du Service 2",
+          "quantity": 2,
+          "unit": "h",
+          "unit_price_ht": 35.00,
+          "amount_ht": 70.00,
+          "vat_rate_percent": 10,
+          "vat_amount": 7.00,
+          "amount_ttc": 77.00
+        }
+      ],
+      "totals": {
+        "subtotal_ht": 170.00,
+        "vat_amount": 17.00,
+        "total_ttc": 187.00,
+        "amount_due": 187.00
+      },
+      "payment_terms": null,
+      "signature_present": true,
+      "handwritten_text": [],
+      "fields_not_scored": [],
+      "annotation_notes": [
+        "La mention imprimée « Bon pour accord 12/02/2020 » est visible; une signature manuscrite est présente, sans texte manuscrit lisible."
+      ]
+    },
+    {
+      "image": "bon_commande2.jpg",
+      "document_type": "bon_de_commande",
+      "document_number": "BC-12345",
+      "document_date_raw": "10/10/2023",
+      "document_date_iso": "2023-10-10",
+      "valid_until_raw": null,
+      "valid_until_iso": null,
+      "supplier": {
+        "name": "Entreprise XYZ",
+        "legal_form": "SARL",
+        "address": "123 Rue ABC, Ville, Code Postal, Pays",
+        "siren": "123 456 789",
+        "rcs": "RCS 123456",
+        "email": "info@entrepriseXYZ.com",
+        "phone": "01 23 45 67 89"
+      },
+      "customer": {
+        "name": "Monsieur Dupont",
+        "address": "456 Rue DEF, Ville, Code Postal, Pays",
+        "siren": null,
+        "siren_note": "N/A",
+        "legal_form": null,
+        "legal_form_note": "N/A"
+      },
+      "currency": "EUR",
+      "related_order_number": null,
+      "line_items": [
+        {
+          "line_number": 1,
+          "designation": "Produit A",
+          "description": null,
+          "quantity": 5,
+          "unit": null,
+          "unit_price_ht": 100.00,
+          "amount_ht": 500.00,
+          "vat_rate_percent": 20,
+          "vat_amount": null,
+          "amount_ttc": 600.00
+        },
+        {
+          "line_number": 2,
+          "designation": "Produit B",
+          "description": null,
+          "quantity": 3,
+          "unit": null,
+          "unit_price_ht": 200.00,
+          "amount_ht": 600.00,
+          "vat_rate_percent": 20,
+          "vat_amount": null,
+          "amount_ttc": 720.00
+        }
+      ],
+      "totals": {
+        "quantity_total": 8,
+        "subtotal_ht": 1100.00,
+        "shipping_ttc": 20.00,
+        "vat_amount": null,
+        "total_ttc": 1320.00,
+        "amount_due": null
+      },
+      "payment_terms": "Virement bancaire; paiement à 30 jours après réception de la facture; aucun acompte demandé.",
+      "signature_present": false,
+      "handwritten_text": [],
+      "fields_not_scored": [],
+      "annotation_notes": [
+        "Le document affiche 20 EUR TTC de frais de livraison et un total TTC de 1 320 EUR, égal à la somme des deux lignes; conserver les valeurs telles qu'imprimées et ne pas recalculer."
+      ]
+    },
+    {
+      "image": "bon-reception1.jpg",
+      "document_type": "bon_de_reception",
+      "document_number": "612",
+      "document_date_raw": "À La Garde, le 15 avril N",
+      "document_date_iso": null,
+      "valid_until_raw": null,
+      "valid_until_iso": null,
+      "supplier": {
+        "name": "VÉTISPORT",
+        "address": "150 avenue de l'Université, 83160 La Valette-du-Var"
+      },
+      "customer": {
+        "name": "SPORT DIFFUSION",
+        "description": "Grossiste en vêtements de sport",
+        "address": "Carrefour des 4 chemins - ZI Toulon-Est, 83130 La Garde"
+      },
+      "currency": null,
+      "related_order_number": "421",
+      "related_order_date_raw": "28 mars N",
+      "line_items": [
+        {
+          "line_number": 1,
+          "reference": "TPLV",
+          "designation": "Polo tennis ML taille L vert",
+          "quantity_ordered": 50,
+          "quantity_delivered": 50,
+          "quantity_remaining": 0,
+          "unit": null,
+          "observation": null
+        },
+        {
+          "line_number": 2,
+          "reference": "TPLR",
+          "designation": "Polo tennis ML taille L rouge",
+          "quantity_ordered": 100,
+          "quantity_delivered": 100,
+          "quantity_remaining": 0,
+          "unit": null,
+          "observation": null
+        },
+        {
+          "line_number": 3,
+          "reference": "TPMR",
+          "designation": "Polo tennis ML taille M rouge",
+          "quantity_ordered": 100,
+          "quantity_delivered": 100,
+          "quantity_remaining": 0,
+          "unit": null,
+          "observation": null
+        },
+        {
+          "line_number": 4,
+          "reference": "TPLN",
+          "designation": "Polo tennis ML taille L noir",
+          "quantity_ordered": 120,
+          "quantity_delivered": 100,
+          "quantity_remaining": 20,
+          "unit": null,
+          "observation": "Livraison prévue le 30/04"
+        }
+      ],
+      "totals": null,
+      "payment_terms": null,
+      "signature_present": false,
+      "handwritten_text": [],
+      "fields_not_scored": ["document_date_iso"],
+      "annotation_notes": [
+        "L'image porte à la fois les titres Bon de Réception (exemplaire client) et Bon de Livraison (exemplaire fournisseur); classée comme bon de réception. L'année indiquée par N n'est pas résolue dans l'image.",
+        "Les visas et champs Reçu le/Livré le sont vierges."
+      ]
+    },
+    {
+      "image": "bon-reception2.jpg",
+      "document_type": "bon_de_livraison",
+      "document_number": "123",
+      "document_date_raw": "21.9.2020",
+      "document_date_iso": "2020-09-21",
+      "valid_until_raw": null,
+      "valid_until_iso": null,
+      "supplier": {
+        "name": "Mon Entreprise",
+        "address": "22, Avenue Voltaire, 13000 Marseille, France",
+        "phone": "+33 4 92 99 99 99"
+      },
+      "customer": {
+        "name": "Acheteur SA",
+        "contact": "Michel Acheteur",
+        "address": "31, rue de la Forêt, 13100 Aix-en-Provence, France",
+        "customer_number": "456"
+      },
+      "currency": null,
+      "related_order_number": "543",
+      "issued_by": "Pierre Fournisseur",
+      "line_items": [
+        {
+          "line_number": 1,
+          "reference": "Main-d'œuvre",
+          "designation": "Main-d'œuvre",
+          "quantity_ordered": 5,
+          "unit": null,
+          "quantity_delivered": null
+        },
+        {
+          "line_number": 2,
+          "reference": "Produit",
+          "designation": "Produit",
+          "quantity_ordered": 10,
+          "unit": null,
+          "quantity_delivered": null
+        }
+      ],
+      "totals": null,
+      "payment_terms": null,
+      "signature_present": false,
+      "handwritten_text": [],
+      "fields_not_scored": [],
+      "annotation_notes": [
+        "Le titre visible est Bon de livraison, pas Bon de réception. Les zones de visa, reçu le et livré le ne sont pas remplies.",
+        "Garantie après-vente indiquée : 1 an."
+      ]
+    },
+    {
+      "image": "facture1.png",
+      "document_type": "facture",
+      "document_number": "12345",
+      "document_date_raw": "06/01/25",
+      "document_date_iso": null,
+      "valid_until_raw": null,
+      "valid_until_iso": null,
+      "supplier": {
+        "name": "CÉLIA NAUDIN",
+        "address": "123 Anywhere St., Any City",
+        "phone": "123-456-7890",
+        "email": "hello@reallygreatsite.com",
+        "website": "reallygreatsite.com"
+      },
+      "customer": {
+        "name": "Concordia",
+        "address": "123-456 Anywhere St., Any City"
+      },
+      "currency": "EUR",
+      "related_order_number": null,
+      "line_items": [
+        {
+          "line_number": 1,
+          "designation": "Création de logo",
+          "quantity": 1,
+          "unit": null,
+          "unit_price": 900.00,
+          "amount": 900.00
+        },
+        {
+          "line_number": 2,
+          "designation": "Conception d'un flyer",
+          "quantity": 1,
+          "unit": null,
+          "unit_price": 300.00,
+          "amount": 300.00
+        },
+        {
+          "line_number": 3,
+          "designation": "Carte de visite",
+          "quantity": 3,
+          "unit": null,
+          "unit_price": 300.00,
+          "amount": 900.00
+        },
+        {
+          "line_number": 4,
+          "designation": "Illustration personnalisée",
+          "quantity": 4,
+          "unit": null,
+          "unit_price": 200.00,
+          "amount": 800.00
+        },
+        {
+          "line_number": 5,
+          "designation": "Refonte du site web",
+          "quantity": 1,
+          "unit": null,
+          "unit_price": 1500.00,
+          "amount": 1500.00
+        },
+        {
+          "line_number": 6,
+          "designation": "Bannière publicitaire",
+          "quantity": 1,
+          "unit": null,
+          "unit_price": 250.00,
+          "amount": 250.00
+        }
+      ],
+      "totals": {
+        "subtotal": 4650.00,
+        "vat_rate_percent": 20,
+        "vat_amount": 930.00,
+        "total_ttc": 5580.00,
+        "amount_due": 5580.00
+      },
+      "payment_terms": "Paiement sous 30 jours.",
+      "bank_account_raw": "0123 4567 8901 2345",
+      "signature_present": false,
+      "handwritten_text": [],
+      "fields_not_scored": ["document_date_iso"],
+      "annotation_notes": [
+        "La date 06/01/25 est conservée telle qu'imprimée car le format jour/mois n'est pas explicitement défini.",
+        "Le client est introduit par la mention À l'attention de."
+      ]
+    },
+    {
+      "image": "facture2.png",
+      "document_type": "facture_acompte",
+      "document_number": "FA-1403-002",
+      "document_date_raw": "02/11/2023",
+      "document_date_iso": null,
+      "place_of_issue": "Casablanca",
+      "supplier": {
+        "name": "OFFICE SOULEYMEN BECHAR",
+        "address": "12 rue Moussa Ben Noussair, Casablanca, 20450, Maroc",
+        "phone": "+212 624896318",
+        "email": "officesouleymenbechar@email.com",
+        "website": "https://scpmeisteretpelletier.site",
+        "tax_number": "26144936"
+      },
+      "customer": {
+        "name": "Francine GUNTER",
+        "address": "72 rue Mohamed El Beqal, Marrakech, Maroc"
+      },
+      "currency": "EUR",
+      "related_order_number": null,
+      "line_items": [
+        {"designation": "Consultation juridique", "quantity": null, "unit": null, "unit_price": null, "amount": 2000.00},
+        {"designation": "Rédaction de contrats", "quantity": null, "unit": null, "unit_price": null, "amount": 3000.00},
+        {"designation": "Certification de documents", "quantity": 1, "unit": null, "unit_price": null, "amount": 1500.00},
+        {"designation": "Succession et héritage", "quantity": null, "unit": null, "unit_price": null, "amount": 4000.00},
+        {"designation": "Autres services", "quantity": null, "unit": null, "unit_price": null, "amount": 2000.00},
+        {"designation": "Frais de dépôt", "quantity": 1, "unit": null, "unit_price": null, "amount": 500.00},
+        {"designation": "Frais de recherche", "quantity": 1, "unit": null, "unit_price": null, "amount": 500.00},
+        {"designation": "Déboursés - Honoraires", "quantity": null, "unit": null, "unit_price": null, "amount": 500.00},
+        {"designation": "Émoluments de formalités", "quantity": null, "unit": null, "unit_price": null, "amount": 1000.00}
+      ],
+      "totals": {
+        "subtotal_ht": 15000.00,
+        "vat_rate_percent": 20,
+        "vat_amount": null,
+        "total_ttc": null,
+        "amount_due": null,
+        "displayed_amount_on_vat_line": 18000.00
+      },
+      "payment_terms": "Date limite de règlement : à réception; mode de règlement : virement.",
+      "bank_details": {
+        "bank": "CREDIT MUTUEL",
+        "bic": "CMCIFR2A",
+        "iban": "FR76 1027 8027 1700 0424 5900 152"
+      },
+      "signature_present": true,
+      "handwritten_text": [],
+      "fields_not_scored": ["document_date_iso", "vat_amount", "total_ttc"],
+      "annotation_notes": [
+        "La dernière ligne porte le libellé TVA 20,00 % de 15 000,00, mais le montant affiché dans la colonne Montant est 18 000,00. Ce montant est conservé comme valeur affichée sans le requalifier en TVA ou total TTC.",
+        "Un cachet et une signature sont visibles en bas de page; aucun texte manuscrit n'est transcrit."
+      ]
+    },
+    {
+      "image": "facture3.jpg",
+      "document_type": "devis",
+      "document_number": null,
+      "document_date_raw": "Paris, [jour manuscrit peu lisible] juillet 1913",
+      "document_date_iso": null,
+      "supplier": {
+        "name": "L. JALLOT",
+        "business_description": "Meubles modernes; décoration; objets d'art"
+      },
+      "customer": {
+        "name": "Monsieur Rieu",
+        "address": "42, Rue Notre Dame des Champs"
+      },
+      "currency": null,
+      "related_order_number": null,
+      "line_items": null,
+      "totals": null,
+      "payment_terms": null,
+      "signature_present": false,
+      "handwritten_text": [
+        "Monsieur Rieu",
+        "42, Rue Notre Dame des Champs",
+        "Paris, [jour manuscrit peu lisible] juillet 1913"
+      ],
+      "fields_not_scored": ["document_number", "document_date_iso", "currency", "line_items", "totals"],
+      "annotation_notes": [
+        "Il s'agit d'un devis manuscrit ancien, pas d'une facture. L'écriture cursive du tableau est trop difficile à transcrire avec assez de certitude sur cette image; les lignes et montants sont volontairement exclus du score plutôt que devinés."
+      ]
+    }
+  ]
+}

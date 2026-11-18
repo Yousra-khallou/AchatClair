@@ -4,10 +4,13 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.env
+.env
 .env.local
 output/
 # mineru_output/   # décommenté pour inclure les résultats OCR dans le dépôt
 test_results/
+# vlm_output/
+benchmark_output/
 .cache/
 magic-pdf.json
 /mineru_advanced_output/*

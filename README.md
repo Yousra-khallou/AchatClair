@@ -48,6 +48,36 @@ AchatClair/
 
 ## 🛠️ Utilisation
 
+### Essai VLM local sur une facture image
+
+Le script `test_vlm.py` envoie directement l’image à un modèle vision-langage local via Ollama ; aucune clé API n’est nécessaire. Le modèle est configurable dans `.env` (ne pas committer ce fichier). Par défaut, l’essai utilise `qwen3-vl:2b-instruct`, modèle à poids ouverts sous Apache 2.0 (environ 1,9 Go dans Ollama). Cette version du modèle nécessite Ollama 0.12.7 ou plus récent.
+
+1. Installer ou lancer Ollama, puis télécharger le modèle une seule fois :
+   ```powershell
+   ollama pull qwen3-vl:2b-instruct
+   ```
+2. Le fichier `.env` local est déjà préparé ; s’il manque, copier `.env.example` vers `.env`. Modifier `VLM_MODEL` si besoin.
+3. Lancer une image déjà présente dans `image_test/` :
+   ```powershell
+   python test_vlm.py image_test/facture1.png
+   ```
+   Pour essayer une autre image (PNG/JPG/WEBP), la placer dans `image_test/` et passer son chemin au script.
+
+Les résultats sont écrits dans `vlm_output/` (JSON si la réponse est un JSON valide, sinon TXT), avec un fichier de métadonnées indiquant le modèle et le temps. Comparez les valeurs avec l’image à la main, surtout les montants, et notez séparément les lectures imprimées et manuscrites. Le modèle peut se tromper ; ne traitez pas sa sortie comme une validation comptable.
+
+### Benchmark VLM sur toutes les images référencées
+
+Lancer dans le terminal du projet :
+```powershell
+python benchmark_vlm.py
+```
+
+Le script utilise le même prompt que `test_vlm.py`, traite séquentiellement toutes les images de `ground_truth/ground_truth.json` et sauvegarde sa progression après chaque image. Il crée `benchmark_output/benchmark_results.json` (réponses et comparaisons détaillées), `comparison.csv` (présence de chaque valeur de référence dans la sortie) et `summary.md` (temps, types reconnus et valeurs absentes). Le traitement peut prendre plusieurs minutes.
+
+La sortie actuelle du VLM est une transcription libre. Le pourcentage du résumé signifie donc « valeur de référence repérée quelque part dans la transcription », et ne garantit pas que la valeur est associée au bon champ ou à la bonne ligne. Le script ne détecte pas automatiquement les valeurs inventées; relisez les réponses, surtout les nombres et les lignes de tableau, avant de conclure.
+
+Une image d’exemple de facture avec annotations manuscrites est disponible sur [la page de démonstration Rillion](https://www.rillion.com/finance-tools/automated-invoice-scanning-ocr-tool/). Téléchargez-la depuis votre navigateur et enregistrez-la dans `image_test/` avant le test. Vérifiez les conditions de réutilisation de l’image si vous la publiez dans le dépôt.
+
 ### Activation de l'environnement virtuel
 
 Dans un terminal PowerShell :
