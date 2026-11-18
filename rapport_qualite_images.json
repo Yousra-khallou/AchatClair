@@ -1,0 +1,248 @@
+[
+  {
+    "filename": "bon-reception1.jpg",
+    "classification": "DOCUMENT COMPLEXE / DÉGRADÉ",
+    "recommandation_routage": "🔴 ROUTAGE DIRECT VLM (Ollama Qwen-VL) recommandé",
+    "est_complexe": true,
+    "defauts_detectes": [
+      "Résolution trop faible"
+    ],
+    "details_tests": {
+      "resolution": {
+        "dimensions": "588x340",
+        "megapixels": 0.2,
+        "dpi": "Non spécifié",
+        "verdict_resolution": "CRITIQUE (Trop petite pour OCR fin)",
+        "resolution_suffisante": false
+      },
+      "flou": {
+        "score_variance_laplacien": 4318.61,
+        "seuil_utilise": 100.0,
+        "est_net": true,
+        "verdict_flou": "TRÈS NET ✅ (Contours nets, parfait pour OCR)"
+      },
+      "inclinaison": {
+        "angle_inclinaison_degres": -0.0,
+        "est_droit": true,
+        "verdict_inclinaison": "PARFAITEMENT DROIT ✅ (Angle < 1.5°)"
+      },
+      "contraste": {
+        "luminosite_moyenne": 234.8,
+        "ecart_type_contraste": 38.0,
+        "bon_contraste": true,
+        "verdict_contraste": "BON CONTRASTE ✅ (Texte bien détaché du fond)"
+      }
+    }
+  },
+  {
+    "filename": "bon-reception2.jpg",
+    "classification": "DOCUMENT COMPLEXE / DÉGRADÉ",
+    "recommandation_routage": "🔴 ROUTAGE DIRECT VLM (Ollama Qwen-VL) recommandé",
+    "est_complexe": true,
+    "defauts_detectes": [
+      "Résolution trop faible"
+    ],
+    "details_tests": {
+      "resolution": {
+        "dimensions": "707x1000",
+        "megapixels": 0.71,
+        "dpi": "Non spécifié",
+        "verdict_resolution": "CRITIQUE (Trop petite pour OCR fin)",
+        "resolution_suffisante": false
+      },
+      "flou": {
+        "score_variance_laplacien": 2291.15,
+        "seuil_utilise": 100.0,
+        "est_net": true,
+        "verdict_flou": "TRÈS NET ✅ (Contours nets, parfait pour OCR)"
+      },
+      "inclinaison": {
+        "angle_inclinaison_degres": -0.0,
+        "est_droit": true,
+        "verdict_inclinaison": "PARFAITEMENT DROIT ✅ (Angle < 1.5°)"
+      },
+      "contraste": {
+        "luminosite_moyenne": 245.8,
+        "ecart_type_contraste": 31.1,
+        "bon_contraste": true,
+        "verdict_contraste": "BON CONTRASTE ✅ (Texte bien détaché du fond)"
+      }
+    }
+  },
+  {
+    "filename": "bon_commande1.png",
+    "classification": "DOCUMENT COMPLEXE / DÉGRADÉ",
+    "recommandation_routage": "🔴 ROUTAGE DIRECT VLM (Ollama Qwen-VL) recommandé",
+    "est_complexe": true,
+    "defauts_detectes": [
+      "Résolution trop faible"
+    ],
+    "details_tests": {
+      "resolution": {
+        "dimensions": "781x756",
+        "megapixels": 0.59,
+        "dpi": 143,
+        "verdict_resolution": "CRITIQUE (Trop petite pour OCR fin)",
+        "resolution_suffisante": false
+      },
+      "flou": {
+        "score_variance_laplacien": 3323.86,
+        "seuil_utilise": 100.0,
+        "est_net": true,
+        "verdict_flou": "TRÈS NET ✅ (Contours nets, parfait pour OCR)"
+      },
+      "inclinaison": {
+        "angle_inclinaison_degres": -0.0,
+        "est_droit": true,
+        "verdict_inclinaison": "PARFAITEMENT DROIT ✅ (Angle < 1.5°)"
+      },
+      "contraste": {
+        "luminosite_moyenne": 243.7,
+        "ecart_type_contraste": 35.9,
+        "bon_contraste": true,
+        "verdict_contraste": "BON CONTRASTE ✅ (Texte bien détaché du fond)"
+      }
+    }
+  },
+  {
+    "filename": "bon_commande2.jpg",
+    "classification": "DOCUMENT SIMPLE / NET",
+    "recommandation_routage": "🟢 OCR LOCAL DIRECT (Docling / MinerU) - Coût = 0 MAD",
+    "est_complexe": false,
+    "defauts_detectes": [
+      "Aucun (Image saine)"
+    ],
+    "details_tests": {
+      "resolution": {
+        "dimensions": "900x1165",
+        "megapixels": 1.05,
+        "dpi": "Non spécifié",
+        "verdict_resolution": "MOYEN (Risque sur les petites polices)",
+        "resolution_suffisante": true
+      },
+      "flou": {
+        "score_variance_laplacien": 1440.3,
+        "seuil_utilise": 100.0,
+        "est_net": true,
+        "verdict_flou": "TRÈS NET ✅ (Contours nets, parfait pour OCR)"
+      },
+      "inclinaison": {
+        "angle_inclinaison_degres": -0.0,
+        "est_droit": true,
+        "verdict_inclinaison": "PARFAITEMENT DROIT ✅ (Angle < 1.5°)"
+      },
+      "contraste": {
+        "luminosite_moyenne": 232.9,
+        "ecart_type_contraste": 58.1,
+        "bon_contraste": true,
+        "verdict_contraste": "BON CONTRASTE ✅ (Texte bien détaché du fond)"
+      }
+    }
+  },
+  {
+    "filename": "facture1.png",
+    "classification": "DOCUMENT COMPLEXE / DÉGRADÉ",
+    "recommandation_routage": "🔴 ROUTAGE DIRECT VLM (Ollama Qwen-VL) recommandé",
+    "est_complexe": true,
+    "defauts_detectes": [
+      "Résolution trop faible"
+    ],
+    "details_tests": {
+      "resolution": {
+        "dimensions": "525x732",
+        "megapixels": 0.38,
+        "dpi": 143,
+        "verdict_resolution": "CRITIQUE (Trop petite pour OCR fin)",
+        "resolution_suffisante": false
+      },
+      "flou": {
+        "score_variance_laplacien": 524.63,
+        "seuil_utilise": 100.0,
+        "est_net": true,
+        "verdict_flou": "TRÈS NET ✅ (Contours nets, parfait pour OCR)"
+      },
+      "inclinaison": {
+        "angle_inclinaison_degres": -0.0,
+        "est_droit": true,
+        "verdict_inclinaison": "PARFAITEMENT DROIT ✅ (Angle < 1.5°)"
+      },
+      "contraste": {
+        "luminosite_moyenne": 220.8,
+        "ecart_type_contraste": 61.1,
+        "bon_contraste": true,
+        "verdict_contraste": "BON CONTRASTE ✅ (Texte bien détaché du fond)"
+      }
+    }
+  },
+  {
+    "filename": "facture2.png",
+    "classification": "DOCUMENT COMPLEXE / DÉGRADÉ",
+    "recommandation_routage": "🔴 ROUTAGE DIRECT VLM (Ollama Qwen-VL) recommandé",
+    "est_complexe": true,
+    "defauts_detectes": [
+      "Résolution trop faible"
+    ],
+    "details_tests": {
+      "resolution": {
+        "dimensions": "655x871",
+        "megapixels": 0.57,
+        "dpi": 143,
+        "verdict_resolution": "CRITIQUE (Trop petite pour OCR fin)",
+        "resolution_suffisante": false
+      },
+      "flou": {
+        "score_variance_laplacien": 4394.26,
+        "seuil_utilise": 100.0,
+        "est_net": true,
+        "verdict_flou": "TRÈS NET ✅ (Contours nets, parfait pour OCR)"
+      },
+      "inclinaison": {
+        "angle_inclinaison_degres": -0.0,
+        "est_droit": true,
+        "verdict_inclinaison": "PARFAITEMENT DROIT ✅ (Angle < 1.5°)"
+      },
+      "contraste": {
+        "luminosite_moyenne": 242.6,
+        "ecart_type_contraste": 38.5,
+        "bon_contraste": true,
+        "verdict_contraste": "BON CONTRASTE ✅ (Texte bien détaché du fond)"
+      }
+    }
+  },
+  {
+    "filename": "facture3.jpg",
+    "classification": "DOCUMENT COMPLEXE / DÉGRADÉ",
+    "recommandation_routage": "🔴 ROUTAGE DIRECT VLM (Ollama Qwen-VL) recommandé",
+    "est_complexe": true,
+    "defauts_detectes": [
+      "Résolution trop faible",
+      "Contraste insuffisant"
+    ],
+    "details_tests": {
+      "resolution": {
+        "dimensions": "392x500",
+        "megapixels": 0.2,
+        "dpi": 96,
+        "verdict_resolution": "CRITIQUE (Trop petite pour OCR fin)",
+        "resolution_suffisante": false
+      },
+      "flou": {
+        "score_variance_laplacien": 945.02,
+        "seuil_utilise": 100.0,
+        "est_net": true,
+        "verdict_flou": "TRÈS NET ✅ (Contours nets, parfait pour OCR)"
+      },
+      "inclinaison": {
+        "angle_inclinaison_degres": -0.0,
+        "est_droit": true,
+        "verdict_inclinaison": "PARFAITEMENT DROIT ✅ (Angle < 1.5°)"
+      },
+      "contraste": {
+        "luminosite_moyenne": 186.0,
+        "ecart_type_contraste": 18.3,
+        "bon_contraste": false,
+        "verdict_contraste": "CONTRASTE FAIBLE ⚠️ (Document gris ou délavé)"
+      }
+    }
+  }
+]
