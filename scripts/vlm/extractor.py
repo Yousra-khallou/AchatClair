@@ -11,7 +11,9 @@ from pathlib import Path
 from typing import Optional, Dict, Any, List
 
 from google import genai
+# pyrefly: ignore[missing-import]
 from google.genai import types
+# pyrefly: ignore[missing-import]
 from dotenv import load_dotenv
 
 from .schemas import ExtractedDocument
