@@ -1,19 +1,20 @@
 filename,document_type,engine,tp,fp,fn,precision,recall,f1_score,headers_accuracy,items_accuracy,totals_accuracy,latency_seconds,notes
-bon_commande1.png,bon_de_commande,MinerU,18,0,1,1.0,0.9474,0.973,1.0,0.95,1.0,4.19,Extraction fluide en Markdown HTML
-bon_commande1.png,bon_de_commande,Docling,21,0,0,1.0,1.0,1.0,1.0,1.0,1.0,12.21,Tableau CSV parfaitement conforme
-bon_commande1.png,bon_de_commande,VLM,16,2,2,0.8889,0.8889,0.8889,0.75,0.95,1.0,64.14,Qwen3-VL local via Ollama
-bon_commande2.jpg,bon_de_commande,MinerU,16,1,1,0.9412,0.9412,0.9412,0.9,0.95,1.0,5.46,Tableau HTML 6 colonnes
-bon_commande2.jpg,bon_de_commande,Docling,19,0,0,1.0,1.0,1.0,1.0,1.0,1.0,18.73,Tableau CSV avec totaux exacts
-bon_commande2.jpg,bon_de_commande,VLM,0,0,18,0.0,0.0,0.0,0.0,0.0,0.0,,En attente lot P1
-bon-reception1.jpg,bon_de_reception,MinerU,17,1,1,0.9444,0.9444,0.9444,0.9,0.95,1.0,10.93,4 articles + reliquats
-bon-reception1.jpg,bon_de_reception,Docling,22,0,0,1.0,1.0,1.0,1.0,1.0,1.0,15.88,Tableau CSV 6 colonnes complet
-bon-reception1.jpg,bon_de_reception,VLM,0,0,18,0.0,0.0,0.0,0.0,0.0,0.0,,En attente lot P1
-bon-reception2.jpg,bon_de_livraison,MinerU,15,1,1,0.9375,0.9375,0.9375,0.9,0.95,1.0,5.4,Tableau Markdown récapitulatif
-bon-reception2.jpg,bon_de_livraison,Docling,18,0,1,1.0,0.9474,0.973,1.0,0.95,1.0,26.35,Tableau CSV 4 colonnes
-bon-reception2.jpg,bon_de_livraison,VLM,0,0,16,0.0,0.0,0.0,0.0,0.0,0.0,,En attente lot P1
-facture1.png,facture,MinerU,24,0,1,1.0,0.96,0.9796,1.0,0.96,1.0,4.49,6 prestations correctement reconnues
-facture1.png,facture,Docling,27,0,0,1.0,1.0,1.0,1.0,1.0,1.0,9.03,Tableau CSV 4 colonnes exporte
-facture1.png,facture,VLM,21,3,3,0.875,0.875,0.875,0.67,0.96,1.0,105.86,Inversion Client/Fournisseur dans le JSON
-facture2.png,facture,MinerU,22,1,2,0.9565,0.9167,0.9362,0.9,0.92,1.0,6.28,7 postes extraits en HTML
-facture2.png,facture,Docling,26,0,1,1.0,0.963,0.9811,1.0,0.96,1.0,16.71,2 tableaux distincts isoles
-facture2.png,facture,VLM,11,14,13,0.44,0.4583,0.449,0.75,0.35,0.33,141.81,Confusion colonnes et hallucination TTC (33000 au lieu de 18000)
+bon_commande1.png,bon_de_commande,MinerU,11,0,1,1.0,0.9167,0.9565,0.75,1.0,1.0,4.19,
+bon_commande1.png,bon_de_commande,Docling,19,0,0,1.0,1.0,1.0,1.0,1.0,1.0,12.21,
+bon_commande1.png,bon_de_commande,VLM,4,0,7,1.0,0.3636,0.5333,1.0,0.0,0.0,64.14,
+bon_commande2.jpg,bon_de_commande,MinerU,12,0,0,1.0,1.0,1.0,1.0,1.0,1.0,5.46,
+bon_commande2.jpg,bon_de_commande,Docling,15,0,0,1.0,1.0,1.0,1.0,1.0,1.0,18.73,
+bon_commande2.jpg,bon_de_commande,VLM,0,0,10,0.0,0.0,0.0,0.0,0.0,0.0,,Aucune prédiction générée
+bon-reception1.jpg,bon_de_reception,MinerU,11,0,0,1.0,1.0,1.0,1.0,1.0,1.0,10.93,
+bon-reception1.jpg,bon_de_reception,Docling,16,0,1,1.0,0.9412,0.9697,1.0,0.75,1.0,15.88,
+bon-reception1.jpg,bon_de_reception,VLM,0,0,10,0.0,0.0,0.0,0.0,0.0,0.0,,Aucune prédiction générée
+bon-reception2.jpg,bon_de_livraison,MinerU,6,0,1,1.0,0.8571,0.9231,1.0,0.5,1.0,5.4,
+bon-reception2.jpg,bon_de_livraison,Docling,9,0,0,1.0,1.0,1.0,1.0,1.0,1.0,26.35,
+bon-reception2.jpg,bon_de_livraison,VLM,0,0,10,0.0,0.0,0.0,0.0,0.0,0.0,,Aucune prédiction générée
+facture1.png,facture,MinerU,15,0,6,1.0,0.7143,0.8333,0.75,0.6667,0.4,4.49,
+facture1.png,facture,Docling,20,0,7,1.0,0.7407,0.851,0.75,0.6667,0.2,9.03,
+facture1.png,facture,VLM,17,0,1,1.0,0.9444,0.9714,0.75,1.0,1.0,105.86,
+facture2.png,facture_acompte,MinerU,15,0,10,1.0,0.6,0.75,0.5,0.3333,0.6667,6.28,
+facture2.png,facture_acompte,Docling,27,0,9,1.0,0.75,0.8571,0.75,0.3333,0.3333,16.71,
+facture2.png,facture_acompte,VLM,14,13,0,0.5185,1.0,0.6829,1.0,0.0,1.0,141.81,
+facture3.jpg,devis,VLM,0,0,10,0.0,0.0,0.0,0.0,0.0,0.0,,Aucune prédiction générée

@@ -26,6 +26,7 @@ Métriques calculées par document et par moteur :
 
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import logging
@@ -38,12 +39,33 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-# Configuration des chemins relatifs au projet
+# Configuration des chemins relatifs au projet avec détection automatique de legacy_archive
 ROOT_DIR = Path(__file__).resolve().parent.parent
-GROUND_TRUTH_PATH = ROOT_DIR / "ground_truth" / "ground_truth.json"
-MINERU_DIR = ROOT_DIR / "mineru_output"
-DOCLING_DIR = ROOT_DIR / "docling_output"
-VLM_DIR = ROOT_DIR / "vlm_output"
+
+def resolve_path(candidates: List[Path]) -> Path:
+    """Retourne le premier chemin existant parmi les candidats, ou le premier par défaut."""
+    for c in candidates:
+        if c.exists():
+            return c
+    return candidates[0]
+
+GROUND_TRUTH_PATH = resolve_path([
+    ROOT_DIR / "legacy_archive" / "ground_truth" / "ground_truth.json",
+    ROOT_DIR / "ground_truth" / "ground_truth.json",
+])
+MINERU_DIR = resolve_path([
+    ROOT_DIR / "legacy_archive" / "mineru_output",
+    ROOT_DIR / "mineru_output",
+])
+DOCLING_DIR = resolve_path([
+    ROOT_DIR / "legacy_archive" / "docling_output",
+    ROOT_DIR / "docling_output",
+])
+VLM_DIR = resolve_path([
+    ROOT_DIR / "legacy_archive" / "vlm_output_proto",
+    ROOT_DIR / "legacy_archive" / "vlm_output",
+    ROOT_DIR / "vlm_output",
+])
 OUTPUT_CSV_PATH = ROOT_DIR / "benchmark_results.csv"
 OUTPUT_JSON_PATH = ROOT_DIR / "benchmark_summary.json"
 
