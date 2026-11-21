@@ -1,0 +1,324 @@
+{
+  "fichier_nom": "br.pdf",
+  "sha256": "c8977b8b06a413ff8dd984f3833064c89a45c3b2e4241148b32ae95ad2700cb1",
+  "nb_pages": 1,
+  "source_format": "pdf_scan",
+  "statut_traitement": "extrait",
+  "erreur_message": null,
+  "moteur_extraction": "gemini-3.5-flash",
+  "version_moteur_extraction": "google-genai-3.0.0",
+  "date_extraction": "2026-11-21T15:59:32.860358+00:00",
+  "duree_ms": 109691,
+  "donnees_extraites": {
+    "type_document": "bon_reception",
+    "numero_piece": "BR-2026-002",
+    "date_piece": "2026-10-10",
+    "reference_commande": "BC-2026-002",
+    "reference_bl": null,
+    "fournisseur": {
+      "nom": "MAGHREB DATA SYSTEMS SARL",
+      "ice": "001892345000078",
+      "if_fiscal": "31289045",
+      "rc": "RC Casablanca 329841",
+      "adresse": "48, Rue Al Fourat, Maârif 20330 Casablanca - Maroc",
+      "telephone": "+212 5 22 23 45 67"
+    },
+    "client": {
+      "nom": "ATLAS TECH SOLUTIONS SARL AU",
+      "ice": "002456789000012",
+      "if_fiscal": "40215890",
+      "rc": "RC Casablanca 412089",
+      "adresse": "145, Boulevard Zerktouni, 4ème étage 20100 Casablanca - Maroc",
+      "telephone": null
+    },
+    "lignes": [
+      {
+        "numero_ligne": 1,
+        "reference_produit": "INF-CLAV-01",
+        "designation": "Clavier USB standard",
+        "unite": "piece",
+        "quantite_commandee": 10,
+        "quantite_facturee": null,
+        "quantite_recue": 10,
+        "quantite_acceptee": 10,
+        "restant_a_livrer": 0,
+        "prix_unitaire_ht": null,
+        "remise_pct": null,
+        "taux_tva": null,
+        "montant_ligne_ht": null,
+        "page_source": 1,
+        "bbox_normalisee": [
+          0.06,
+          0.301,
+          0.938,
+          0.325
+        ],
+        "score_confiance": 0.99,
+        "attributs_additionnels": [
+          {
+            "cle": "observations",
+            "valeur": "Conforme"
+          }
+        ]
+      },
+      {
+        "numero_ligne": 2,
+        "reference_produit": "INF-SOUR-02",
+        "designation": "Souris sans fil ergonomique",
+        "unite": "piece",
+        "quantite_commandee": 8,
+        "quantite_facturee": null,
+        "quantite_recue": 8,
+        "quantite_acceptee": 8,
+        "restant_a_livrer": 0,
+        "prix_unitaire_ht": null,
+        "remise_pct": null,
+        "taux_tva": null,
+        "montant_ligne_ht": null,
+        "page_source": 1,
+        "bbox_normalisee": [
+          0.06,
+          0.325,
+          0.938,
+          0.348
+        ],
+        "score_confiance": 0.99,
+        "attributs_additionnels": [
+          {
+            "cle": "observations",
+            "valeur": "Conforme"
+          }
+        ]
+      }
+    ],
+    "totaux": null,
+    "traces_manuscrites": [
+      {
+        "trace_id": "trace-001",
+        "type_trace": "date_fill",
+        "effet": "none",
+        "champ_cible": "date_reception",
+        "valeur_imprimee": null,
+        "valeur_manuscrite": "2026-10-12",
+        "texte_lu": "12 / 10 / 2026",
+        "couleur_encre": "blue",
+        "page": 1,
+        "bbox_normalisee": [
+          0.573,
+          0.38,
+          0.638,
+          0.395
+        ]
+      },
+      {
+        "trace_id": "trace-002",
+        "type_trace": "signature",
+        "effet": "proof_of_receipt",
+        "champ_cible": null,
+        "valeur_imprimee": null,
+        "valeur_manuscrite": null,
+        "texte_lu": null,
+        "couleur_encre": "blue",
+        "page": 1,
+        "bbox_normalisee": [
+          0.598,
+          0.435,
+          0.643,
+          0.457
+        ]
+      }
+    ],
+    "champs_additionnels": [
+      {
+        "cle": "magasin_stockage",
+        "valeur": "Dépôt Central Ain Sebaâ"
+      },
+      {
+        "cle": "statut_controle",
+        "valeur": "Vérification quantitative et qualitative"
+      },
+      {
+        "cle": "receptionnaire",
+        "valeur": "Service Réception & Logistique"
+      },
+      {
+        "cle": "patente",
+        "valeur": "28450190"
+      },
+      {
+        "cle": "cnss",
+        "valeur": "6124589"
+      },
+      {
+        "cle": "rib_bancaire",
+        "valeur": "007 780 0001234567890123 45 (Banque Maghrébine du Commerce (Fictive))"
+      }
+    ]
+  },
+  "json_brut_extraction": {
+    "type_document": "bon_reception",
+    "numero_piece": "BR-2026-002",
+    "date_piece": "2026-10-10",
+    "reference_commande": "BC-2026-002",
+    "reference_bl": null,
+    "fournisseur": {
+      "nom": "MAGHREB DATA SYSTEMS SARL",
+      "ice": "001892345000078",
+      "if_fiscal": "31289045",
+      "rc": "RC Casablanca 329841",
+      "adresse": "48, Rue Al Fourat, Maârif 20330 Casablanca - Maroc",
+      "telephone": "+212 5 22 23 45 67"
+    },
+    "client": {
+      "nom": "ATLAS TECH SOLUTIONS SARL AU",
+      "ice": "002456789000012",
+      "if_fiscal": "40215890",
+      "rc": "RC Casablanca 412089",
+      "adresse": "145, Boulevard Zerktouni, 4ème étage 20100 Casablanca - Maroc",
+      "telephone": null
+    },
+    "lignes": [
+      {
+        "numero_ligne": 1,
+        "reference_produit": "INF-CLAV-01",
+        "designation": "Clavier USB standard",
+        "unite": "piece",
+        "quantite_commandee": 10,
+        "quantite_facturee": null,
+        "quantite_recue": 10,
+        "quantite_acceptee": 10,
+        "restant_a_livrer": 0,
+        "prix_unitaire_ht": null,
+        "remise_pct": null,
+        "taux_tva": null,
+        "montant_ligne_ht": null,
+        "page_source": 1,
+        "bbox_normalisee": [
+          0.06,
+          0.301,
+          0.938,
+          0.325
+        ],
+        "score_confiance": 0.99,
+        "attributs_additionnels": [
+          {
+            "cle": "observations",
+            "valeur": "Conforme"
+          }
+        ]
+      },
+      {
+        "numero_ligne": 2,
+        "reference_produit": "INF-SOUR-02",
+        "designation": "Souris sans fil ergonomique",
+        "unite": "piece",
+        "quantite_commandee": 8,
+        "quantite_facturee": null,
+        "quantite_recue": 8,
+        "quantite_acceptee": 8,
+        "restant_a_livrer": 0,
+        "prix_unitaire_ht": null,
+        "remise_pct": null,
+        "taux_tva": null,
+        "montant_ligne_ht": null,
+        "page_source": 1,
+        "bbox_normalisee": [
+          0.06,
+          0.325,
+          0.938,
+          0.348
+        ],
+        "score_confiance": 0.99,
+        "attributs_additionnels": [
+          {
+            "cle": "observations",
+            "valeur": "Conforme"
+          }
+        ]
+      }
+    ],
+    "totaux": null,
+    "traces_manuscrites": [
+      {
+        "trace_id": "trace-001",
+        "type_trace": "date_fill",
+        "effet": "none",
+        "champ_cible": "date_reception",
+        "valeur_imprimee": null,
+        "valeur_manuscrite": "2026-10-12",
+        "texte_lu": "12 / 10 / 2026",
+        "couleur_encre": "blue",
+        "page": 1,
+        "bbox_normalisee": [
+          0.573,
+          0.38,
+          0.638,
+          0.395
+        ]
+      },
+      {
+        "trace_id": "trace-002",
+        "type_trace": "signature",
+        "effet": "proof_of_receipt",
+        "champ_cible": null,
+        "valeur_imprimee": null,
+        "valeur_manuscrite": null,
+        "texte_lu": null,
+        "couleur_encre": "blue",
+        "page": 1,
+        "bbox_normalisee": [
+          0.598,
+          0.435,
+          0.643,
+          0.457
+        ]
+      }
+    ],
+    "champs_additionnels": [
+      {
+        "cle": "magasin_stockage",
+        "valeur": "Dépôt Central Ain Sebaâ"
+      },
+      {
+        "cle": "statut_controle",
+        "valeur": "Vérification quantitative et qualitative"
+      },
+      {
+        "cle": "receptionnaire",
+        "valeur": "Service Réception & Logistique"
+      },
+      {
+        "cle": "patente",
+        "valeur": "28450190"
+      },
+      {
+        "cle": "cnss",
+        "valeur": "6124589"
+      },
+      {
+        "cle": "rib_bancaire",
+        "valeur": "007 780 0001234567890123 45 (Banque Maghrébine du Commerce (Fictive))"
+      }
+    ]
+  },
+  "case_id": "dossier-002",
+  "nature_detectee": "scan_pur",
+  "inspection_technique": {
+    "fichier_nom": "br.pdf",
+    "chemin_complet": "C:\\Users\\hp\\Desktop\\AchatClair\\corpus_final\\cases\\dossier-002\\br.pdf",
+    "extension": ".pdf",
+    "nature": "scan_pur",
+    "nb_pages": 1,
+    "total_caracteres_texte": 0,
+    "total_images_integrees": 1,
+    "requires_vlm": true,
+    "recommandation_moteur": "vlm_gemini (multimodal - scan sans texte extractible)",
+    "details_pages": [
+      {
+        "page": 1,
+        "caracteres": 0,
+        "images": 1
+      }
+    ]
+  }
+}

@@ -1,192 +1,205 @@
-# AchatClair - Automatisation documentaire & Rapprochement 3-Way Matching
+# AchatClair - Automatisation Documentaire & Rapprochement 3-Way Matching
 
-Projet d'ingénierie des données pour le rapprochement intelligent des commandes (BC), des réceptions (BR) et des factures fournisseurs.
+Système intelligent de contrôle, d'audit et de rapprochement à trois voies (3-Way Matching) entre **Bons de Commande (BC)**, **Bons de Réception (BR)** et **Factures Fournisseurs**.
+
+> **Principe directeur du projet :**  
+> *"L'IA extrait, le code contrôle, l'humain valide."*
 
 ---
 
-## 🚀 Moteur OCR : MinerU (OpenDataLab)
+## 🏛️ Architecture du Système
 
-Le moteur **MinerU** (version 4.2.0) est configuré et testé sur l'ensemble des images de test fournies dans `image_test/`.
+```
+                              Pièces d'Achat Entrantes
+                    (PDF Numériques, Scans dégradés, Photos)
+                                       │
+                                       ▼
+                     [1. Routeur & Détecteur Autonome]
+                         (scripts/vlm/detector.py)
+                                       │
+            ┌──────────────────────────┴──────────────────────────┐
+            ▼                                                     ▼
+    🟢 PDF Natif Vectoriel                                🔴 Scan Pur / Mixte
+  (65 pièces du corpus)                                 (29 pièces du corpus)
+            │                                                     │
+            ▼                                                     ▼
+  Ingestion Native Rapide                               Extraction Multimodale
+    (PyMuPDF / pdfplumber)                               (Gemini VLM Structuré)
+            │                                                     │
+            └──────────────────────────┬──────────────────────────┘
+                                       │
+                                       ▼
+                       [2. Schéma PostgreSQL Découplé]
+                          (docker/postgres/init.sql)
+                       ├── Schéma prod  (10 tables de production)
+                       └── Schéma bench (5 tables de vérité terrain)
+                                       │
+                                       ▼
+                    [3. Moteur Déterministe 3-Way Matching]
+                     (achatclair/reconciliation/engine.py)
+                    Contrôle des règles : R01 à R07 + F06
+                                       │
+                                       ▼
+                     [4. Interface de Contrôle & Audit]
+                                (ui/app.py)
+                   Visualisation côte-à-côte & validation humaine
+```
 
-### Comprendre les modes ("tiers") de MinerU pour les tableaux
+---
 
-| Tier | Moteurs utilisés | Comportement sur les Tableaux | Performances CPU |
-|---|---|---|---|
-| **`flash`** | OCR léger + layout sans modèle dédié | **Non recommandé pour les tableaux** : Le texte est extrait sous forme de bloc de code brut ```` sans colonnes ni balises. | Ultra rapide (~5-8s) |
-| **`basic`** *(Recommandé)* | ONNX + SLANet+ + PP-LCNet + UNet | **Idéal pour extraire les tableaux structurés** : Détecte les bordures, sépare les cellules `<td>` et génère de vrais tableaux Markdown / HTML `<table>`. | Rapide (~4-10s) |
-| **`standard`** | Modèles légers + Vision-Language Model (VLM Qwen2-VL) | **Haute fidélité sémantique** : Reconstitution fine des tableaux complexes / sans bordure avec un VLM. | Lourd sur CPU (~35-40s) |
-
-### 1. Structure du projet
+## 📁 Structure du Répertoire
 
 ```
 AchatClair/
-├── .venv/                   # Environnement virtuel Python dédié
-├── image_test/              # Images de test (BC, BR, Factures)
-│   ├── bon-reception1.jpg
-│   ├── bon-reception2.jpg
-│   ├── bon_commande1.png
-│   ├── bon_commande2.jpg
-│   ├── facture1.png
-│   └── facture2.png
-├── mineru_output/           # Résultats extraits par MinerU
-│   ├── *.md                 # Texte structuré en Markdown
-│   ├── *.json               # Blocs, coordonnées et métadonnées JSON
-│   └── rapport_synthese.json # Rapport récapitulatif
-├── docling_output/          # Résultats extraits par Docling (IBM)
-│   ├── *.md                 # Texte et tableaux structurés en Markdown
-│   ├── *.json               # Export JSON Docling complet
-│   ├── *.csv                # Tables extraites directement en DataFrames CSV
-│   └── rapport_synthese_docling.json # Rapport récapitulatif Docling
-├── requirements.txt         # Dépendances du projet (mineru, docling, pandas, etc.)
-├── test_mineru_ocr.py       # Script d'exécution et de test du moteur MinerU
-├── test_docling_ocr.py      # Script d'exécution et de test du moteur Docling
-├── compare_ocr_engines.py   # Script de benchmark comparatif MinerU vs Docling
-└── README.md
+├── achatclair/                         # Cœur applicatif (Logique Métier & Modèles)
+│   ├── models/                         # Modèles de données Pydantic v2 (BC, BR, Facture, Dossier)
+│   └── reconciliation/                 # Moteur déterministe 3-Way Matching (R01-R07, F06)
+│       └── engine.py                   # Implémentation stricte des règles arithmétiques
+│
+├── corpus_final/                       # Corpus synthétique officiel d'évaluation
+│   ├── cases/                          # 30 dossiers d'achats (dossier-001 à dossier-030)
+│   │   └── dossier-XXX/                # Pièces PDF + truth.json
+│   ├── manifest.csv                    # Inventaire complet des 94 pièces (versions, empreintes SHA-256)
+│   ├── splits.json                     # Répartition train / dev / test
+│   └── README.md                       # Documentation détaillée du corpus
+│
+├── docker/                             # Infrastructure et conteneurisation
+│   ├── postgres/                       # Base relationnelle PostgreSQL 16
+│   │   └── init.sql                    # Initialisation complète des schémas prod & bench
+│   ├── minio/                          # Stockage objet S3 pour pièces archivées
+│   └── streamlit/                      # Image de l'IHM
+│
+├── scripts/                            # Scripts de production et utilitaires
+│   ├── extract_vlm.py                  # Script principal d'ingestion VLM avec auto-détection
+│   ├── test_vlm_pipeline.py            # Tests unitaires et d'intégrité du pipeline VLM
+│   ├── prompts/                        # Prompts d'extraction spécialisés
+│   │   └── extraction_system_prompt.txt # Consignes comptables et gestion des ratures manuscrites
+│   └── vlm/                            # Module multimodal Python
+│       ├── detector.py                 # Détecteur automatique de scans / documents mixtes
+│       ├── schemas.py                  # Schémas de sortie typés (Structured Outputs Pydantic)
+│       ├── extractor.py                # Client Gemini VLM avec retry exponentiel (503/429)
+│       └── converter.py                # Rendu PDF vers images matricielles (PyMuPDF)
+│
+├── ui/                                 # Interface utilisateur de validation humaine
+│   └── app.py                          # Application Streamlit (comparaison visuelle & alertes)
+│
+├── vlm_output/                         # Résultats d'ingestion structurés prêts pour la base
+│   └── dossier-XXX/                    # Sorties JSON d'extraction et d'audit
+│
+├── legacy_archive/                     # Archives des prototypes initiaux (MinerU, Docling, Ollama)
+├── docker-compose.yml                  # Orchestration multi-services (Postgres, MinIO, Streamlit)
+├── requirements.txt                    # Dépendances Python
+├── .env.example                        # Modèle de variables d'environnement
+├── README.md                           # Documentation générale du projet
+└── AchatClair_Rapport_Modele_Donnees.pdf # Rapport complet d'architecture de données
 ```
 
 ---
 
-## 🛠️ Utilisation
+## 🗄️ Modèle de Données PostgreSQL
 
-### Essai VLM local sur une facture image
+Le système s'appuie sur une séparation stricte entre **Production** et **Banc de Test (Bench)** :
 
-Le script `test_vlm.py` envoie directement l’image à un modèle vision-langage local via Ollama ; aucune clé API n’est nécessaire. Le modèle est configurable dans `.env` (ne pas committer ce fichier). Par défaut, l’essai utilise `qwen3-vl:2b-instruct`, modèle à poids ouverts sous Apache 2.0 (environ 1,9 Go dans Ollama). Cette version du modèle nécessite Ollama 0.12.7 ou plus récent.
+* **Schéma `prod` (10 tables)** : Base opérationnelle de l'entreprise.
+  - `prod.entreprise` : Répertoire des tiers marocains (ICE, IF, RC).
+  - `prod.dossier_achat` : Regroupement métier par affaire/commande (`reference_dossier`).
+  - `prod.document` : Pièces (BC, BR, Facture), hash SHA-256, statut d'extraction et `json_brut_extraction` (JSONB) pour audit et rejeu.
+  - `prod.ligne_document` : Lignes d'articles et prestations avec distinction stricte des quantités (`quantite_commandee`, `quantite_recue` imprimée, `quantite_facturee`).
+  - `prod.trace_manuscrite` : Dissociation chirurgicale des ratures, tampons et visas manuscrits (`valeur_imprimee` vs `valeur_manuscrite`).
+  - `prod.rapprochement_execution`, `prod.alerte_controle`, `prod.alerte_ligne`, `prod.validation_humaine`.
 
-1. Installer ou lancer Ollama, puis télécharger le modèle une seule fois :
-   ```powershell
-   ollama pull qwen3-vl:2b-instruct
-   ```
-2. Le fichier `.env` local est déjà préparé ; s’il manque, copier `.env.example` vers `.env`. Modifier `VLM_MODEL` si besoin.
-3. Lancer une image déjà présente dans `image_test/` :
-   ```powershell
-   python test_vlm.py image_test/facture1.png
-   ```
-   Pour essayer une autre image (PNG/JPG/WEBP), la placer dans `image_test/` et passer son chemin au script.
+* **Schéma `bench` (5 tables)** : Base de mesure et vérité terrain (Ground Truth).
+  - `bench.dossier_verite`, `bench.piece_verite`, `bench.ligne_verite`, `bench.trace_verite`, `bench.alerte_attendue`.
+  - Jointure univoque avec la production via `reference_dossier = case_id` et le nom physique du fichier.
 
-Les résultats sont écrits dans `vlm_output/` (JSON si la réponse est un JSON valide, sinon TXT), avec un fichier de métadonnées indiquant le modèle et le temps. Comparez les valeurs avec l’image à la main, surtout les montants, et notez séparément les lectures imprimées et manuscrites. Le modèle peut se tromper ; ne traitez pas sa sortie comme une validation comptable.
+---
 
-### Benchmark VLM sur toutes les images référencées
+## ⚖️ Moteur de Rapprochement : Règles Déterministes
 
-Lancer dans le terminal du projet :
+Le moteur implémente les contrôles de conformité en calculs `Decimal` stricts :
+
+| Règle | Nom du Contrôle | Sévérité | Description |
+|---|---|---|---|
+| **R01** | Écart de Prix Unitaire | `WARNING` | Prix unitaire Facture $\neq$ Prix unitaire Bon de Commande. |
+| **R02** | Sur-facturation de Quantité | `CRITICAL` | Quantité facturée $>$ Quantité réceptionnée et acceptée. |
+| **R03** | Sur-réception Logistique | `WARNING` | Quantité livrée sur BR $>$ Quantité commandée sur BC. |
+| **R04** | Produit Non Commandé | `CRITICAL` | Ligne présente sur Facture mais absente du Bon de Commande. |
+| **R05** | Cohérence Interne Facture | `CRITICAL` | Total HT + TVA $\neq$ Total TTC, ou Somme des lignes $\neq$ Total HT. |
+| **R06** | Suspicion de Doublon | `CRITICAL` | Même numéro de facture et même ICE fournisseur déjà enregistrés. |
+| **R07** | Pièce Manquante | `CRITICAL` | Absence d'au moins un document obligatoire (BC, BR ou Facture). |
+| **F06** | Ambiguïté Réf. Commande | `WARNING` | Numéro de bon de commande absent ou illisible sur la facture. |
+
+---
+
+## 🚀 Guide de Démarrage Rapide
+
+### 1. Installation de l'environnement
+
 ```powershell
-python benchmark_vlm.py
-```
+# Cloner le dépôt
+git clone https://github.com/Yousra-khallou/AchatClair.git
+cd AchatClair
 
-Le script utilise le même prompt que `test_vlm.py`, traite séquentiellement toutes les images de `ground_truth/ground_truth.json` et sauvegarde sa progression après chaque image. Il crée `benchmark_output/benchmark_results.json` (réponses et comparaisons détaillées), `comparison.csv` (présence de chaque valeur de référence dans la sortie) et `summary.md` (temps, types reconnus et valeurs absentes). Le traitement peut prendre plusieurs minutes.
-
-La sortie actuelle du VLM est une transcription libre. Le pourcentage du résumé signifie donc « valeur de référence repérée quelque part dans la transcription », et ne garantit pas que la valeur est associée au bon champ ou à la bonne ligne. Le script ne détecte pas automatiquement les valeurs inventées; relisez les réponses, surtout les nombres et les lignes de tableau, avant de conclure.
-
-Une image d’exemple de facture avec annotations manuscrites est disponible sur [la page de démonstration Rillion](https://www.rillion.com/finance-tools/automated-invoice-scanning-ocr-tool/). Téléchargez-la depuis votre navigateur et enregistrez-la dans `image_test/` avant le test. Vérifiez les conditions de réutilisation de l’image si vous la publiez dans le dépôt.
-
-### Activation de l'environnement virtuel
-
-Dans un terminal PowerShell :
-```powershell
+# Créer et activer l'environnement virtuel
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-```
 
-### Lancement du test MinerU OCR
-
-Pour exécuter l'extraction sur l'ensemble du dossier `image_test/` :
-```powershell
-python test_mineru_ocr.py
-```
-
-Options disponibles :
-```powershell
-python test_mineru_ocr.py --help
-# Options :
-#   -i, --input-dir    Dossier des images d'entrée (défaut : image_test)
-#   -o, --output-dir   Dossier de sortie (défaut : mineru_output)
-#   -t, --tier         Niveau de parsing (flash, basic, standard, advanced)
-#   -v, --verbose      Mode verbeux / debug
-```
-
----
-
-### Lancement du test Docling OCR (IBM)
-
-Docling extrait le texte, reconstruit la structure des tableaux avec TableFormer et exporte nativement en Markdown, JSON et DataFrames CSV.
-
-1. Installer Docling dans votre environnement :
-```powershell
+# Installer les dépendances
 pip install -r requirements.txt
 ```
 
-2. Exécuter le test Docling sur `image_test/` :
-```powershell
-python test_docling_ocr.py
+### 2. Configuration des variables d'environnement
+
+Copiez `.env.example` en `.env` et renseignez votre clé Gemini pour le VLM :
+```bash
+cp .env.example .env
+```
+Ajoutez dans `.env` :
+```env
+GEMINI_API_KEY=votre_cle_api_google_ai_studio
+GEMINI_MODEL=gemini-3.5-flash
 ```
 
-Options disponibles pour Docling :
+### 3. Lancer la stack PostgreSQL & MinIO (Docker)
+
 ```powershell
-python test_docling_ocr.py --help
-# Options :
-#   -i, --input-dir     Dossier des documents (défaut : image_test)
-#   -o, --output-dir    Dossier de sortie (défaut : docling_output)
-#   --ocr-engine        Moteur OCR (rapidocr, easyocr, tesseract)
-#   --fast-tables       Mode rapide pour les tableaux (défaut : accurate)
-#   -v, --verbose       Mode verbeux / debug
+docker-compose up -d postgres minio
+```
+* PostgreSQL s'initialise automatiquement avec les schémas `prod` et `bench` via `docker/postgres/init.sql`.
+
+### 4. Lancer l'ingestion VLM sur les pièces non natives
+
+Le script inspecte automatiquement les fichiers et ne traite que les scans/photos :
+
+```powershell
+# Mode simulation (vérifie l'auto-détection sans appel API)
+python scripts/extract_vlm.py --dry-run
+
+# Extraire un dossier précis (ex: dossier-002 ou dossier-011 avec rature)
+python scripts/extract_vlm.py --dossier dossier-002
+
+# Extraire un fichier PDF spécifique arbitraire
+python scripts/extract_vlm.py --pdf chemin/vers/document.pdf
+```
+
+### 5. Lancer l'interface Streamlit
+
+```powershell
+streamlit run ui/app.py
+```
+Ouvrez votre navigateur à l'adresse `http://localhost:8501` pour auditer les dossiers et visualiser les alertes.
+
+---
+
+## 🧪 Tests Unitaires
+
+Pour valider l'intégrité des modèles Pydantic, la gestion des ratures manuscrites et la conversion PDF :
+```powershell
+python scripts/test_vlm_pipeline.py
 ```
 
 ---
 
-### Lancement du Benchmark Comparatif (MinerU vs Docling)
+## 📦 Historique & Prototypes
 
-Pour comparer automatiquement les performances des deux moteurs (temps d'exécution, tableaux détectés, structure) :
-```powershell
-python compare_ocr_engines.py
-```
-
-Le script génère également le rapport complet dans `comparatif_mineru_vs_docling.md`.
-
----
-
-## 📊 Résultats des tests d'extraction — MinerU vs Docling
-
-> [!TIP] Le tier **`basic`** est le meilleur compromis pour vos documents d'achats : il active les modèles ONNX `SLANet+` + `PP-LCNet` dédiés aux tableaux, tourne entièrement en local sur CPU, et génère de vrais `<table>` HTML avec cellules séparées — contrairement à `flash` qui produit du texte brut.
-
-| Document | Type | Temps (`basic`) | Blocs | Tableau extrait ✅ |
-|---|---|---|---|---|
-| `bon-reception1.jpg` | Bon de Réception | ~10.9s | 1 | ✅ Tableau HTML 6 colonnes : Codes / Désignations / Qté cmd / Qté livrées / Restant / Observations — 4 lignes d'articles + totaux |
-| `bon-reception2.jpg` | Bon de Réception | ~5.4s | 21 | ✅ Tableau Markdown Réf. produit / Description / Quantité / Unité + tableau récapitulatif BL (N°, Date, Client…) |
-| `bon_commande1.png` | Bon de Commande | ~4.2s | 11 | ✅ Tableau HTML 8 colonnes : N° / Désignation / Qté / PU HT / Total HT / TVA / Montant TVA / TTC — Total 187,00 € |
-| `bon_commande2.jpg` | Bon de Commande | ~5.5s | 23 | ✅ Tableau HTML 6 colonnes : Article / Quantité / Prix unitaire HT / TVA 20% / Total HT / TTC — Total TTC 1 320 € |
-| `facture1.png` | Facture | ~4.5s | 15 | ✅ Tableau HTML 4 colonnes : Description / Prix / Quantité / Total — 6 prestations, TVA 20% (930 €), Total (5 580 €) |
-| `facture2.png` | Facture | ~6.3s | 11 | ✅ Tableau HTML 5 colonnes : Descriptif / Base de calcul / Qté / Montant — 7 postes, Total HT 15 000 €, TTC 18 000 € |
-
-### Comparaison `flash` vs `basic`
-
-| Critère | `flash` | `basic` |
-|---|---|---|
-| Tableaux | ❌ Bloc de code brut sans colonnes | ✅ HTML `<table>` avec `<td>` par cellule |
-| Vitesse CPU | ⚡ 5–8s/image | 🟡 4–11s/image |
-| Modèles supplémentaires | Aucun | SLANet+, PP-LCNet, UNet |
-| Recommandé pour AchatClair | ❌ | ✅ |
-
-
-
----
-
-## 🐳 Architecture Conteneurisée (Docker Compose)
-
-Le projet s'exécute avec une architecture multi-conteneurs conforme au cahier des charges (§ 4) :
-
-```powershell
-# 1. Vérifier le fichier d'environnement
-# (Pré-configuré dans .env)
-
-# 2. Démarrer tous les services conteneurisés
-docker compose up -d
-
-# 3. Vérifier les services actifs
-docker compose ps
-```
-
-| Service | Port Local | Rôle |
-|---|---|---|
-| **Streamlit UI** | `8501` | Interface utilisateur de rapprochement et validation humaine |
-| **API FastAPI** | `8000` | Moteur de contrôle, extraction et endpoints de rapprochement |
-| **PostgreSQL 16** | `5432` | Base de données relationnelle et audit |
-| **MinIO Console** | `9001` | Console web du stockage objet S3 (`achats-raw`, `achats-processed`, `achats-reports`) |
-| **MinIO API** | `9000` | Endpoint S3 |
+Les explorations préliminaires d'OCR local (MinerU, Docling, Ollama) ont été archivées dans [legacy_archive/](file:///c:/Users/hp/Desktop/AchatClair/legacy_archive/) avec leur documentation dédiée.
