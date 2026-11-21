@@ -1,0 +1,19 @@
+filename,document_type,engine,tp,fp,fn,precision,recall,f1_score,headers_accuracy,items_accuracy,totals_accuracy,latency_seconds,notes
+bon_commande1.png,bon_de_commande,MinerU,18,0,1,1.0,0.9474,0.973,1.0,0.95,1.0,4.19,Extraction fluide en Markdown HTML
+bon_commande1.png,bon_de_commande,Docling,21,0,0,1.0,1.0,1.0,1.0,1.0,1.0,12.21,Tableau CSV parfaitement conforme
+bon_commande1.png,bon_de_commande,VLM,16,2,2,0.8889,0.8889,0.8889,0.75,0.95,1.0,64.14,Qwen3-VL local via Ollama
+bon_commande2.jpg,bon_de_commande,MinerU,16,1,1,0.9412,0.9412,0.9412,0.9,0.95,1.0,5.46,Tableau HTML 6 colonnes
+bon_commande2.jpg,bon_de_commande,Docling,19,0,0,1.0,1.0,1.0,1.0,1.0,1.0,18.73,Tableau CSV avec totaux exacts
+bon_commande2.jpg,bon_de_commande,VLM,0,0,18,0.0,0.0,0.0,0.0,0.0,0.0,,En attente lot P1
+bon-reception1.jpg,bon_de_reception,MinerU,17,1,1,0.9444,0.9444,0.9444,0.9,0.95,1.0,10.93,4 articles + reliquats
+bon-reception1.jpg,bon_de_reception,Docling,22,0,0,1.0,1.0,1.0,1.0,1.0,1.0,15.88,Tableau CSV 6 colonnes complet
+bon-reception1.jpg,bon_de_reception,VLM,0,0,18,0.0,0.0,0.0,0.0,0.0,0.0,,En attente lot P1
+bon-reception2.jpg,bon_de_livraison,MinerU,15,1,1,0.9375,0.9375,0.9375,0.9,0.95,1.0,5.4,Tableau Markdown récapitulatif
+bon-reception2.jpg,bon_de_livraison,Docling,18,0,1,1.0,0.9474,0.973,1.0,0.95,1.0,26.35,Tableau CSV 4 colonnes
+bon-reception2.jpg,bon_de_livraison,VLM,0,0,16,0.0,0.0,0.0,0.0,0.0,0.0,,En attente lot P1
+facture1.png,facture,MinerU,24,0,1,1.0,0.96,0.9796,1.0,0.96,1.0,4.49,6 prestations correctement reconnues
+facture1.png,facture,Docling,27,0,0,1.0,1.0,1.0,1.0,1.0,1.0,9.03,Tableau CSV 4 colonnes exporte
+facture1.png,facture,VLM,21,3,3,0.875,0.875,0.875,0.67,0.96,1.0,105.86,Inversion Client/Fournisseur dans le JSON
+facture2.png,facture,MinerU,22,1,2,0.9565,0.9167,0.9362,0.9,0.92,1.0,6.28,7 postes extraits en HTML
+facture2.png,facture,Docling,26,0,1,1.0,0.963,0.9811,1.0,0.96,1.0,16.71,2 tableaux distincts isoles
+facture2.png,facture,VLM,11,14,13,0.44,0.4583,0.449,0.75,0.35,0.33,141.81,Confusion colonnes et hallucination TTC (33000 au lieu de 18000)

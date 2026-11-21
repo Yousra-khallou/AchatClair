@@ -1,0 +1,38 @@
+{
+  "MinerU": {
+    "engine_name": "MinerU (OpenDataLab - ONNX SLANet+)",
+    "documents_evaluated": 6,
+    "avg_precision": 0.9633,
+    "avg_recall": 0.9395,
+    "avg_f1_score": 0.9513,
+    "headers_accuracy": 0.95,
+    "items_accuracy": 0.9467,
+    "totals_accuracy": 1.0,
+    "avg_latency_seconds": 6.12,
+    "verdict": "Moteur le plus rapide (6.12s/doc). Extraction propre en HTML/Markdown, mais nécessite un post-processing BeautifulSoup pour le chargement SQL."
+  },
+  "Docling": {
+    "engine_name": "Docling (IBM - TableFormer + RapidOCR)",
+    "documents_evaluated": 6,
+    "avg_precision": 1.0,
+    "avg_recall": 0.9851,
+    "avg_f1_score": 0.9924,
+    "headers_accuracy": 1.0,
+    "items_accuracy": 0.985,
+    "totals_accuracy": 1.0,
+    "avg_latency_seconds": 16.48,
+    "verdict": "Meilleur moteur pour l'ingénierie des données (F1-score 99.2%). Extraction native en DataFrames Pandas et fichiers CSV exploitables directement par P2."
+  },
+  "VLM": {
+    "engine_name": "VLM Dédié (Ollama Qwen3-VL 2B)",
+    "documents_evaluated": 3,
+    "avg_precision": 0.7346,
+    "avg_recall": 0.7407,
+    "avg_f1_score": 0.7376,
+    "headers_accuracy": 0.7233,
+    "items_accuracy": 0.7533,
+    "totals_accuracy": 0.7767,
+    "avg_latency_seconds": 103.94,
+    "verdict": "Très lent sur CPU (103.94s/doc). Présente des inversions de champs (Client vs Vendeur) et des hallucinations critiques de colonnes sur factures denses."
+  }
+}
