@@ -35,7 +35,7 @@ services:
   # Buckets : achats-raw, achats-processed, achats-reports (§ 4.1)
   # ---------------------------------------------------------------------------
   minio:
-    image: minio/minio:RELEASE.2024-05-10T01-41-38Z
+    image: cgr.dev/chainguard/minio:latest
     container_name: achatclair-minio
     restart: unless-stopped
     command: server /data --console-address ":9001"
@@ -48,7 +48,7 @@ services:
     volumes:
       - minio_data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/9000' || exit 1"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -57,9 +57,10 @@ services:
 
   # ---------------------------------------------------------------------------
   # 3. Initialiseur des Buckets MinIO (Service One-Shot)
+  # alpine + mc binary : évite les images distroless sans shell
   # ---------------------------------------------------------------------------
   minio-init:
-    image: minio/mc:RELEASE.2024-05-09T17-04-24Z
+    image: python:3.11-alpine
     container_name: achatclair-minio-init
     depends_on:
       minio:
@@ -71,8 +72,8 @@ services:
       MINIO_BUCKET_PROCESSED: ${MINIO_BUCKET_PROCESSED:-achats-processed}
       MINIO_BUCKET_REPORTS: ${MINIO_BUCKET_REPORTS:-achats-reports}
     volumes:
-      - ./docker/minio/create-buckets.sh:/create-buckets.sh:ro
-    entrypoint: ["/bin/sh", "/create-buckets.sh"]
+      - ./docker/minio/create-buckets.py:/create-buckets.py:ro
+    command: ["python", "/create-buckets.py"]
     networks:
       - achatclair-network
 
