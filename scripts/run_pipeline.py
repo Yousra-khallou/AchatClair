@@ -49,10 +49,10 @@ def _has_required_values(dossier: DossierAchat) -> bool:
     return True
 
 
-def _existing_invoice_registry(cursor, dossier: DossierAchat) -> set[str]:
-    """Find matching supplier/invoice pairs from other cases before this case is inserted."""
+def _existing_invoice_registry(cursor, dossier: DossierAchat) -> tuple[set[str], set[str]]:
+    """Find invoice-number and file-hash duplicates from other cases before this case is inserted."""
     cursor.execute(
-        """SELECT e.ice, d.numero_piece
+        """SELECT COALESCE(e.ice, LOWER(TRIM(e.raison_sociale))), d.numero_piece, d.sha256
            FROM prod.document AS d
            JOIN prod.dossier_achat AS c ON c.id = d.dossier_id
            JOIN prod.entreprise AS e ON e.id = c.fournisseur_id
@@ -61,7 +61,10 @@ def _existing_invoice_registry(cursor, dossier: DossierAchat) -> set[str]:
              AND d.numero_piece IS NOT NULL""",
         (dossier.case_id,),
     )
-    return {f"{ice}_{number}" for ice, number in cursor.fetchall()}
+    rows = cursor.fetchall()
+    number_keys = {f"{supplier}_{number}" for supplier, number, _ in rows if number}
+    file_hashes = {file_hash.lower() for _, _, file_hash in rows if file_hash}
+    return number_keys, file_hashes
 
 
 def _numeric_delta(value: Any) -> Decimal | None:
@@ -150,12 +153,24 @@ def run_pipeline(json_path: Path, source_root: Path) -> tuple[ReconciliationResu
     try:
         with connection:
             with connection.cursor() as cursor:
-                known_invoices = _existing_invoice_registry(cursor, dossier)
+                known_invoices, known_hashes = _existing_invoice_registry(cursor, dossier)
                 ids = persist_dossier(cursor, dossier, raw, source_root)
+                cursor.execute(
+                    "SELECT fichier_nom, sha256 FROM prod.document WHERE dossier_id=%s AND type_document='facture'",
+                    (ids["dossier_id"],),
+                )
+                hashes_by_filename = {filename: file_hash for filename, file_hash in cursor.fetchall()}
+                hashes_by_document_id = {
+                    document.document_id: hashes_by_filename.get(Path(document.file).name)
+                    for document in dossier.documents
+                    if document.type_document == DocumentType.FACTURE and document.file
+                }
                 if _has_required_values(dossier):
                     result = ReconciliationEngine().reconcile(
                         dossier,
                         known_invoices_registry=known_invoices,
+                        known_invoice_hashes=known_hashes,
+                        invoice_hashes=hashes_by_document_id,
                     )
                 else:
                     # Missing or uncertain extraction values must trigger review, not fabricated comparisons.

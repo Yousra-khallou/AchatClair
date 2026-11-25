@@ -38,12 +38,12 @@ class RuleCode(str, Enum):
     """Codes des règles déterministes de contrôle d'AchatClair (§ 6 Cahier des Charges)."""
     R01_PRIX = "R01"                     # PU facture != PU commande
     R02_QUANTITE = "R02"                 # Cumul facturé > Cumul reçu et accepté
-    R03_RECEPTION = "R03"                # Cumul reçu > Quantité commandée
-    R04_PRODUIT_NON_COMMANDE = "R04"     # Ligne facturée sans bon de commande
+    R03_RECEPTION = "R03"                # Physically received quantity > ordered quantity
+    R04_PRODUIT_NON_COMMANDE = "R04"     # Invoiced or received line absent from the purchase order
     R05_MONTANTS = "R05"                 # Incohérence interne (Lignes != HT ou HT + TVA != TTC)
     R06_DOUBLON = "R06"                  # Doublon SHA-256 ou même (fournisseur, n° facture)
     R07_PIECES_MANQUANTES = "R07"        # BC, BR ou Facture manquant
-    F06_AMBIGUITE_REF = "F06"            # Réf de commande absente sur facture
+    F06_REFERENCE_PRODUIT_MANQUANTE = "F06"  # Product reference missing from a document line
 
 
 class AlertSeverity(str, Enum):

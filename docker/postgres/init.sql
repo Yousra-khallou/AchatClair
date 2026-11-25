@@ -315,13 +315,16 @@ CREATE INDEX IF NOT EXISTS idx_bench_alerte_regle ON bench.alerte_attendue(code_
 INSERT INTO prod.regle (code, libelle, description_metier, severite_defaut) VALUES
     ('R01', 'Écart de Prix Unitaire', 'Le prix unitaire HT facturé diffère du prix unitaire convenu sur le bon de commande.', 'warning'),
     ('R02', 'Écart de Quantité Facturée', 'Le cumul de quantité facturé est strictement supérieur au cumul réceptionné et accepté.', 'critical'),
-    ('R03', 'Réception Supérieure à Commande', 'La quantité livrée et acceptée excède la quantité commandée sur le bon de commande.', 'warning'),
-    ('R04', 'Ligne Facturée Non Commandée', 'Un article ou prestation facturé ne figure sur aucun bon de commande rattaché.', 'critical'),
+    ('R03', 'Réception Supérieure à Commande', 'La quantité physiquement reçue excède la quantité commandée sur le bon de commande.', 'warning'),
+    ('R04', 'Article Facturé ou Reçu Non Commandé', 'Un article facturé ou réceptionné ne figure sur aucun bon de commande rattaché.', 'critical'),
     ('R05', 'Incohérence Interne de Calcul', 'Erreur arithmétique interne : somme des lignes != total HT ou total HT + TVA != total TTC.', 'critical'),
     ('R06', 'Doublon de Facturation', 'Facture déjà traitée : même numéro chez le fournisseur ou empreinte binaire SHA-256 identique.', 'critical'),
     ('R07', 'Pièce Documentaire Manquante', 'Dossier d''achat incomplet : absence du bon de commande, de la réception ou de la facture.', 'critical'),
-    ('F06', 'Ambiguïté Référence Commande', 'La facture ne mentionne aucune référence de commande ou cite une référence inexistante.', 'info')
-ON CONFLICT (code) DO NOTHING;
+    ('F06', 'Référence Produit Manquante', 'Une ligne de document ne contient aucune référence article.', 'info')
+ON CONFLICT (code) DO UPDATE SET
+    libelle = EXCLUDED.libelle,
+    description_metier = EXCLUDED.description_metier,
+    severite_defaut = EXCLUDED.severite_defaut;
 
 -- 3.2 Seed fictional Moroccan companies
 INSERT INTO prod.entreprise (code_interne, raison_sociale, ice, if_fiscal, rc, type_tiers, ville, rib, capital) VALUES 

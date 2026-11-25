@@ -22,7 +22,13 @@ class ReconciliationEngine:
         self.price_tolerance = price_tolerance_mad
         self.total_tolerance = total_tolerance_mad
 
-    def reconcile(self, dossier: DossierAchat, known_invoices_registry: Optional[Set[str]] = None) -> ReconciliationResult:
+    def reconcile(
+        self,
+        dossier: DossierAchat,
+        known_invoices_registry: Optional[Set[str]] = None,
+        known_invoice_hashes: Optional[Set[str]] = None,
+        invoice_hashes: Optional[Dict[str, str]] = None,
+    ) -> ReconciliationResult:
         """
         Exécute l'ensemble des règles de contrôle sur le dossier d'achat.
         """
@@ -63,6 +69,25 @@ class ReconciliationEngine:
                 recommended_action="Réclamer la pièce manquante auprès du fournisseur ou du magasin."
             ))
 
+        # F06 follows the report: flag line items that have no product reference.
+        for document in dossier.documents:
+            for line in document.lignes:
+                if not line.reference_produit:
+                    if status == ReconciliationStatus.AUCUN_ECART:
+                        status = ReconciliationStatus.EXTRACTION_A_VERIFIER
+                    alerts.append(ReconciliationAlert(
+                        rule=RuleCode.F06_REFERENCE_PRODUIT_MANQUANTE.value,
+                        line_ref=line.designation,
+                        values={"product_reference": None, "description": line.designation},
+                        delta="Référence produit absente",
+                        unit="champ_documentaire",
+                        documents=[document.document_id],
+                        pages=[line.page_source],
+                        note="Ligne sans référence article, selon la règle F06 du rapport.",
+                        severity=AlertSeverity.INFO,
+                        recommended_action="Vérifier la référence produit dans le bon de commande."
+                    ))
+
         # Si les pièces minimales ne permettent pas un rapprochement ligne à ligne, on retourne
         if bc is None or len(fac_list) == 0:
             return ReconciliationResult(
@@ -72,45 +97,48 @@ class ReconciliationEngine:
             )
 
         # ---------------------------------------------------------------------
-        # RÈGLE F06 : Contrôle de la référence commande sur la facture
-        # ---------------------------------------------------------------------
-        for fac in fac_list:
-            if not fac.reference_commande:
-                if status == ReconciliationStatus.AUCUN_ECART:
-                    status = ReconciliationStatus.EXTRACTION_A_VERIFIER
-                alerts.append(ReconciliationAlert(
-                    rule=RuleCode.F06_AMBIGUITE_REF.value,
-                    line_ref=None,
-                    values={"bc_numero": bc.numero, "facture_ref_commande": None},
-                    delta="Référence commande non renseignée sur la facture",
-                    unit="champ_documentaire",
-                    documents=[fac.document_id],
-                    pages=[1],
-                    note="Rapprochement contextuel par fournisseur et produits ; confirmation requise",
-                    severity=AlertSeverity.WARNING,
-                    recommended_action="Vérifier la concordance de la commande avec le gestionnaire achat."
-                ))
-
-        # ---------------------------------------------------------------------
         # RÈGLE R06 : Contrôle de suspicion de doublon
         # ---------------------------------------------------------------------
-        if known_invoices_registry is not None:
-            for fac in fac_list:
-                key = f"{dossier.supplier.ice}_{fac.numero}"
-                if key in known_invoices_registry:
-                    status = ReconciliationStatus.ECART_DETECTE
-                    alerts.append(ReconciliationAlert(
-                        rule=RuleCode.R06_DOUBLON.value,
-                        line_ref=None,
-                        values={"numero_facture": fac.numero, "supplier_ice": dossier.supplier.ice},
-                        delta="Numéro de facture déjà enregistré",
-                        unit="unicite_facture",
-                        documents=[fac.document_id],
-                        pages=[1],
-                        note="Suspicion de doublon : même numéro de facture et même fournisseur.",
-                        severity=AlertSeverity.CRITICAL,
-                        recommended_action="Bloquer le paiement et vérifier le registre comptable."
-                    ))
+        seen_number_keys: Set[str] = set()
+        seen_hashes: Set[str] = set()
+        registered_hashes = known_invoice_hashes or set()
+        invoice_hashes = invoice_hashes or {}
+        for fac in fac_list:
+            supplier_identity = dossier.supplier.ice or dossier.supplier.name.strip().casefold()
+            number_key = f"{supplier_identity}_{fac.numero}" if fac.numero else None
+            file_hash = invoice_hashes.get(fac.document_id) or fac.sha256
+            duplicate_number = bool(
+                number_key and (
+                    (known_invoices_registry is not None and number_key in known_invoices_registry)
+                    or number_key in seen_number_keys
+                )
+            )
+            duplicate_hash = bool(
+                file_hash and (file_hash in registered_hashes or file_hash in seen_hashes)
+            )
+            if number_key:
+                seen_number_keys.add(number_key)
+            if file_hash:
+                seen_hashes.add(file_hash)
+            if duplicate_number or duplicate_hash:
+                status = ReconciliationStatus.ECART_DETECTE
+                reason = "Même numéro fournisseur/facture" if duplicate_number else "Même empreinte SHA-256"
+                alerts.append(ReconciliationAlert(
+                    rule=RuleCode.R06_DOUBLON.value,
+                    line_ref=None,
+                    values={
+                        "numero_facture": fac.numero,
+                        "supplier_ice": dossier.supplier.ice,
+                        "sha256": file_hash,
+                    },
+                    delta=f"Facture déjà enregistrée : {reason}",
+                    unit="unicite_facture",
+                    documents=[fac.document_id],
+                    pages=[1],
+                    note="Suspicion de doublon : même numéro fournisseur/facture ou même empreinte SHA-256.",
+                    severity=AlertSeverity.CRITICAL,
+                    recommended_action="Bloquer le paiement et vérifier le registre comptable."
+                ))
 
         # ---------------------------------------------------------------------
         # RÈGLE R05 : Contrôle de cohérence interne des montants facture
@@ -150,26 +178,24 @@ class ReconciliationEngine:
 
         # Indexation des lignes de commande (BC)
         bc_map = bc.get_lines_map()
-        cumul_rec = dossier.cumul_quantites_receptionnees()
-        cumul_fac = dossier.cumul_quantites_facturees()
-
         # ---------------------------------------------------------------------
-        # RÈGLE R04 : Produit facturé non commandé
+        # R04 checks both billed items and received items against the purchase order.
         # ---------------------------------------------------------------------
-        for fac in fac_list:
-            for l_fac in fac.lignes:
-                key = l_fac.reference_produit if l_fac.reference_produit else l_fac.designation.strip().lower()
+        for source_document in [*br_list, *fac_list]:
+            for item_line in source_document.lignes:
+                key = item_line.reference_produit if item_line.reference_produit else item_line.designation.strip().lower()
                 if key not in bc_map:
                     status = ReconciliationStatus.ECART_DETECTE
+                    is_invoice = source_document.type_document == DocumentType.FACTURE
                     alerts.append(ReconciliationAlert(
                         rule=RuleCode.R04_PRODUIT_NON_COMMANDE.value,
-                        line_ref=l_fac.reference_produit,
-                        values={"bc": None, "facture": str(l_fac.montant_ligne_ht)},
-                        delta=str(l_fac.montant_ligne_ht),
-                        unit="MAD",
-                        documents=[fac.document_id],
-                        pages=[l_fac.page_source],
-                        note=f"Ligne facturée ('{l_fac.designation}') sans bon de commande correspondant.",
+                        line_ref=item_line.reference_produit or item_line.designation,
+                        values={"bc": None, "facture" if is_invoice else "reception": item_line.designation},
+                        delta="Article absent du bon de commande",
+                        unit="article",
+                        documents=[bc.document_id, source_document.document_id],
+                        pages=[1, item_line.page_source],
+                        note=f"Ligne de {'facture' if is_invoice else 'réception'} ('{item_line.designation}') sans correspondance au bon de commande.",
                         severity=AlertSeverity.CRITICAL,
                         recommended_action="Refuser la ligne et demander une facture rectificative."
                     ))
@@ -180,9 +206,15 @@ class ReconciliationEngine:
         for key, l_bc in bc_map.items():
             ref = l_bc.reference_produit
             pu_bc = l_bc.prix_unitaire_ht or Decimal("0.00")
-            qte_bc = l_bc.quantite or Decimal("0.00")
+            qte_bc = l_bc.quantite or l_bc.quantite_commandee or Decimal("0.00")
 
-            qte_recue_totale = cumul_rec.get(key, Decimal("0.00"))
+            qte_acceptee_totale = cumul_rec.get(key, Decimal("0.00"))
+            qte_recue_totale = sum(
+                (line.quantite_recue if line.quantite_recue is not None else line.quantite or Decimal("0.00"))
+                for receipt in br_list
+                for line in receipt.lignes
+                if (line.reference_produit or line.designation.strip().lower()) == key
+            )
             qte_facturee_totale = cumul_fac.get(key, Decimal("0.00"))
 
             # R01 : Contrôle du Prix Unitaire HT
@@ -207,13 +239,13 @@ class ReconciliationEngine:
                         ))
 
             # R02 : Quantité facturée > Quantité reçue et acceptée
-            if br_list and qte_facturee_totale > qte_recue_totale:
+            if br_list and qte_facturee_totale > qte_acceptee_totale:
                 status = ReconciliationStatus.ECART_DETECTE
-                delta_q = qte_facturee_totale - qte_recue_totale
+                delta_q = qte_facturee_totale - qte_acceptee_totale
                 alerts.append(ReconciliationAlert(
                     rule=RuleCode.R02_QUANTITE.value,
                     line_ref=ref,
-                    values={"reception": str(qte_recue_totale), "facture": str(qte_facturee_totale)},
+                    values={"reception_acceptee": str(qte_acceptee_totale), "facture": str(qte_facturee_totale)},
                     delta=str(delta_q),
                     unit=l_bc.unite or "piece",
                     documents=[br_list[0].document_id, fac_list[0].document_id],
