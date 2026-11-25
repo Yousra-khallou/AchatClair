@@ -1,398 +1,206 @@
-"""
-load_bench.py - Chargement des 30 fichiers truth.json dans le schéma bench.* (PostgreSQL).
+"""Load corpus ground truth into bench without copying reference answers into prod."""
 
-Alimente les tables du banc d'évaluation :
-  - bench.dossier_verite (métadonnées, scénario, statut attendu)
-  - bench.piece_verite   (pièces attendues, totaux financiers, niveau de dégradation)
-  - bench.ligne_verite   (lignes attendues, quantités imprimées et acceptées)
-  - bench.trace_verite   (traces manuscrites, ratures, tampons, visas)
-  - bench.alerte_attendue (alertes déterministes attendues R01-R07, F06)
+from __future__ import annotations
 
-Usage :
-  # Mode validation/simulation locale (vérifie les 30 truth.json sans DB)
-  python scripts/load_bench.py --dry-run
-
-  # Chargement complet dans PostgreSQL
-  python scripts/load_bench.py
-"""
-
-import os
-import sys
-import json
 import argparse
+import json
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
-from decimal import Decimal
-from typing import Dict, Any, List, Optional
-from dotenv import load_dotenv
+from typing import Optional
 
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
+from achatclair.models import DocumentType, DossierAchat
 
-load_dotenv()
+from .db import PROJECT_ROOT, connect_database, jsonb, parse_iso_date
 
 
-def parse_args():
+def _optional_decimal(value) -> Optional[Decimal]:
+    """Store numeric deltas as numbers; descriptive deltas remain in the alert note."""
+    if value is None or value == "":
+        return None
+    try:
+        return Decimal(str(value))
+    except InvalidOperation:
+        return None
+
+
+def load_case(connection, truth_path: Path) -> bool:
+    """Replace one benchmark case atomically; return False until prod has that case."""
+    raw = json.loads(truth_path.read_text(encoding="utf-8"))
+    dossier = DossierAchat.model_validate(raw)
+
+    with connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                "SELECT reference_dossier FROM prod.dossier_achat WHERE reference_dossier=%s",
+                (dossier.case_id,),
+            )
+            if cursor.fetchone() is None:
+                return False
+
+            cursor.execute(
+                """INSERT INTO bench.dossier_verite
+                   (reference_dossier, scenario, split, statut_attendu, politique_retenue, seed)
+                   VALUES (%s,%s,%s,%s,%s,%s)
+                   ON CONFLICT (reference_dossier) DO UPDATE SET
+                       scenario=EXCLUDED.scenario, split=EXCLUDED.split,
+                       statut_attendu=EXCLUDED.statut_attendu,
+                       politique_retenue=EXCLUDED.politique_retenue, seed=EXCLUDED.seed
+                   RETURNING id""",
+                (
+                    dossier.case_id,
+                    dossier.scenario or "unspecified",
+                    dossier.split or "dev",
+                    dossier.expected_status.value,
+                    "A_priorite_terrain",
+                    dossier.seed,
+                ),
+            )
+            truth_id = cursor.fetchone()[0]
+            # Delete children first so rerunning this loader replaces, rather than duplicates, truth rows.
+            cursor.execute("DELETE FROM bench.alerte_attendue WHERE verite_id=%s", (truth_id,))
+            cursor.execute("DELETE FROM bench.piece_verite WHERE verite_id=%s", (truth_id,))
+
+            raw_docs = raw.get("documents", [])
+            piece_ids: dict[str, str] = {}
+            filenames: dict[str, str] = {}
+            for position, document in enumerate(dossier.documents):
+                raw_document = raw_docs[position] if position < len(raw_docs) else {}
+                if document.type_document is None or not document.file:
+                    raise ValueError(f"Ground-truth document in {truth_path} is missing type or filename.")
+                expected_date = parse_iso_date(document.date)
+                if not document.numero or expected_date is None:
+                    raise ValueError(
+                        f"Ground truth for {document.file!r} must include its expected number and date."
+                    )
+                filename = Path(document.file).name
+                version = raw_document.get("version")
+                allowed_versions = {"original", "scan_light", "scan_medium", "photo_hard", "mixed", "original_docx"}
+                if version not in allowed_versions:
+                    version = None
+                totals = document.totaux
+                cursor.execute(
+                    """INSERT INTO bench.piece_verite
+                       (verite_id, fichier, type_document, numero_attendu, date_attendue,
+                        reference_commande_attendue, reference_bl_attendue, niveau_degradation,
+                        template, total_ht_attendu, total_tva_attendu, total_ttc_attendu)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                       RETURNING id""",
+                    (
+                        truth_id, filename, document.type_document.value, document.numero,
+                        expected_date, document.reference_commande, document.reference_bl,
+                        version, document.template,
+                        totals.total_ht if totals else None,
+                        totals.total_tva if totals else None,
+                        totals.total_ttc if totals else None,
+                    ),
+                )
+                piece_id = cursor.fetchone()[0]
+                piece_ids[document.document_id] = str(piece_id)
+                filenames[document.document_id] = filename
+
+                for line_number, line in enumerate(document.lignes, start=1):
+                    ordered = line.quantite_commandee
+                    invoiced = None
+                    received = line.quantite_recue
+                    if document.type_document == DocumentType.BON_COMMANDE and ordered is None:
+                        ordered = line.quantite
+                    elif document.type_document == DocumentType.FACTURE:
+                        invoiced = line.quantite
+                    elif document.type_document == DocumentType.BON_RECEPTION and received is None:
+                        received = line.quantite
+                    cursor.execute(
+                        """INSERT INTO bench.ligne_verite
+                           (piece_id, numero_ligne, reference_produit, designation_attendue, unite_attendue,
+                            quantite_commandee_attendue, quantite_facturee_attendue, quantite_recue_attendue,
+                            quantite_acceptee_attendue, restant_a_livrer_attendu, prix_unitaire_ht_attendu,
+                            taux_tva_attendu, montant_ligne_ht_attendu, page_attendue)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                        (
+                            piece_id, line.numero_ligne or line_number, line.reference_produit,
+                            line.designation, line.unite, ordered, invoiced, received,
+                            line.quantite_acceptee, line.restant_a_livrer,
+                            line.prix_unitaire_ht, line.taux_tva, line.montant_ligne_ht, line.page_source,
+                        ),
+                    )
+
+            for trace_number, mark in enumerate(dossier.hand_traces, start=1):
+                external_id = mark.get("document_id")
+                piece_id = piece_ids.get(external_id)
+                if piece_id is None:
+                    continue
+                cursor.execute(
+                    """INSERT INTO bench.trace_verite
+                       (piece_id, trace_id, type_trace, effet_attendu, champ_cible,
+                        valeur_imprimee_attendue, valeur_manuscrite_attendue, texte_attendu,
+                        page_attendue, bbox_attendue)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (
+                        piece_id, mark.get("trace_id") or f"trace-{trace_number:03d}",
+                        "tampon" if mark.get("type") == "stamp" else mark.get("type"),
+                        mark.get("effect") or "none", mark.get("field"),
+                        mark.get("old_value"), mark.get("new_value"), mark.get("text"),
+                        mark.get("page", 1),
+                        jsonb(mark.get("bbox_norm")) if mark.get("bbox_norm") is not None else None,
+                    ),
+                )
+
+            for alert in dossier.expected_alerts:
+                cursor.execute(
+                    """INSERT INTO bench.alerte_attendue
+                       (verite_id, code_regle, ligne_ref, delta_attendu, unite_attendue,
+                        valeurs_attendues, documents_cibles, note_attendue)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+                    (
+                        truth_id, alert.rule, alert.line_ref, _optional_decimal(alert.delta),
+                        alert.unit, jsonb(alert.values),
+                        jsonb([filenames[item] for item in alert.documents if item in filenames]),
+                        alert.note,
+                    ),
+                )
+    return True
+
+
+def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Chargement des vérités terrain (truth.json) dans le schéma PostgreSQL bench.*"
+        description="Load expected answers into bench; production cases must be loaded first."
     )
     parser.add_argument(
-        "--cases-dir",
+        "--corpus-dir",
         type=Path,
         default=PROJECT_ROOT / "corpus_final" / "cases",
-        help="Répertoire des 30 cas (défaut : corpus_final/cases)"
+        help="Directory containing dossier-*/truth.json",
     )
+    parser.add_argument("--case-id", help="Load one case only")
     parser.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="Vérifier et valider les 30 truth.json sans se connecter à PostgreSQL"
+        "--split",
+        choices=("dev", "eval_final", "all"),
+        default="dev",
+        help="Keep final-evaluation truth out of development runs by default",
     )
-    parser.add_argument(
-        "--dossier",
-        type=str,
-        default=None,
-        help="Charger uniquement un dossier précis (ex: dossier-011)"
-    )
-    # Paramètres de connexion PostgreSQL
-    parser.add_argument("--host", default=os.getenv("POSTGRES_HOST", "localhost"))
-    parser.add_argument("--port", type=int, default=int(os.getenv("POSTGRES_PORT", 5432)))
-    parser.add_argument("--dbname", default=os.getenv("POSTGRES_DB", "achatclair"))
-    parser.add_argument("--user", default=os.getenv("POSTGRES_USER", "achatclair_user"))
-    parser.add_argument("--password", default=os.getenv("POSTGRES_PASSWORD", "achatclair_secret_pass"))
-    return parser.parse_args()
+    args = parser.parse_args()
 
-
-def to_decimal(val) -> Optional[Decimal]:
-    if val is None or val == "":
-        return None
+    candidates = [args.corpus_dir / args.case_id / "truth.json"] if args.case_id else sorted(args.corpus_dir.glob("dossier-*/truth.json"))
+    connection = connect_database()
+    loaded = skipped = 0
     try:
-        return Decimal(str(val))
-    except Exception:
-        return None
-
-
-def load_truth_file(path: Path) -> Dict[str, Any]:
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
-
-
-def build_doc_id_to_file_map(truth_data: Dict[str, Any]) -> Dict[str, str]:
-    """Associe chaque document_id (ex: doc-001) au nom physique du fichier (ex: facture.pdf)."""
-    mapping = {}
-    for doc in truth_data.get("documents", []):
-        mapping[doc["document_id"]] = doc["file"]
-    return mapping
-
-
-def validate_case_integrity(case_id: str, data: Dict[str, Any]) -> Dict[str, int]:
-    """Valide la cohérence interne du fichier truth.json avant insertion."""
-    doc_map = build_doc_id_to_file_map(data)
-    nb_docs = len(data.get("documents", []))
-    nb_lines = sum(len(d.get("lignes", [])) for d in data.get("documents", []))
-    nb_traces = len(data.get("hand_traces", []))
-    nb_alerts = len(data.get("expected_alerts", []))
-
-    # Vérifier que les alertes citent des documents existants
-    for alert in data.get("expected_alerts", []):
-        for doc_ref in alert.get("documents", []):
-            if doc_ref not in doc_map and not doc_ref.endswith(".pdf"):
-                raise ValueError(f"[{case_id}] Document cité '{doc_ref}' introuvable dans documents")
-
-    return {
-        "docs": nb_docs,
-        "lines": nb_lines,
-        "traces": nb_traces,
-        "alerts": nb_alerts
-    }
-
-
-def insert_case_into_db(cursor, data: Dict[str, Any]):
-    """Insère un dossier complet et sa vérité terrain dans PostgreSQL de façon idempotente."""
-    case_id = data["case_id"]
-    scenario = data.get("scenario", "inconnu")
-    split = data.get("split", "dev")
-    statut_attendu = data.get("expected_status", "aucun_ecart_detecte")
-    politique = data.get("policy", "A_priorite_terrain")
-    seed = data.get("seed")
-    supplier_ice = data.get("supplier", {}).get("ice")
-    buyer_ice = data.get("buyer", {}).get("ice")
-    doc_map = build_doc_id_to_file_map(data)
-
-    # 1. Assurer l'existence du dossier pivot dans prod.dossier_achat
-    cursor.execute("""
-        INSERT INTO prod.dossier_achat (reference_dossier, fournisseur_id, acheteur_id, devise, statut_global)
-        VALUES (
-            %s,
-            (SELECT id FROM prod.entreprise WHERE ice = %s LIMIT 1),
-            (SELECT id FROM prod.entreprise WHERE ice = %s LIMIT 1),
-            'MAD',
-            %s
-        )
-        ON CONFLICT (reference_dossier) DO UPDATE SET
-            statut_global = EXCLUDED.statut_global,
-            updated_at = CURRENT_TIMESTAMP;
-    """, (case_id, supplier_ice, buyer_ice, statut_attendu))
-
-    # 2. Insertion dans bench.dossier_verite
-    cursor.execute("""
-        INSERT INTO bench.dossier_verite (
-            reference_dossier, scenario, split, statut_attendu, politique_retenue, seed, cumuls_attendus
-        )
-        VALUES (%s, %s, %s, %s, %s, %s, %s)
-        ON CONFLICT (reference_dossier) DO UPDATE SET
-            scenario = EXCLUDED.scenario,
-            split = EXCLUDED.split,
-            statut_attendu = EXCLUDED.statut_attendu,
-            politique_retenue = EXCLUDED.politique_retenue,
-            seed = EXCLUDED.seed
-        RETURNING id;
-    """, (
-        case_id,
-        scenario,
-        split,
-        statut_attendu,
-        politique,
-        seed,
-        json.dumps(data.get("cumuls_attendus", {}))
-    ))
-    verite_id = cursor.fetchone()[0]
-
-    # Dictionnaire de correspondance (verite_id, fichier) -> piece_id
-    piece_id_map = {}
-    ligne_id_map = {} # (piece_id, reference_produit) -> ligne_id
-
-    # 3. Insertion des pièces dans bench.piece_verite
-    for doc in data.get("documents", []):
-        fichier = doc["file"]
-        totaux = doc.get("totaux") or {}
-
-        cursor.execute("""
-            INSERT INTO bench.piece_verite (
-                verite_id, fichier, type_document, numero_attendu, date_attendue,
-                reference_commande_attendue, reference_bl_attendue, niveau_degradation,
-                template, total_ht_attendu, total_tva_attendu, total_ttc_attendu
-            )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-            ON CONFLICT (verite_id, fichier) DO UPDATE SET
-                numero_attendu = EXCLUDED.numero_attendu,
-                total_ttc_attendu = EXCLUDED.total_ttc_attendu
-            RETURNING id;
-        """, (
-            verite_id,
-            fichier,
-            doc["type_document"],
-            doc["numero"],
-            doc["date"],
-            doc.get("reference_commande"),
-            doc.get("reference_bl"),
-            doc.get("version", "original"),
-            doc.get("template"),
-            to_decimal(totaux.get("total_ht")),
-            to_decimal(totaux.get("total_tva")),
-            to_decimal(totaux.get("total_ttc"))
-        ))
-        piece_id = cursor.fetchone()[0]
-        piece_id_map[fichier] = piece_id
-
-        # 4. Insertion des lignes dans bench.ligne_verite
-        for idx, l in enumerate(doc.get("lignes", [])):
-            num_ligne = idx + 1
-            ref_prod = l.get("reference_produit")
-            designation = l["designation"]
-
-            cursor.execute("""
-                INSERT INTO bench.ligne_verite (
-                    piece_id, numero_ligne, reference_produit, designation_attendue,
-                    unite_attendue, quantite_commandee_attendue, quantite_facturee_attendue,
-                    quantite_recue_attendue, quantite_acceptee_attendue, restant_a_livrer_attendu,
-                    prix_unitaire_ht_attendu, taux_tva_attendu, montant_ligne_ht_attendu, page_attendue
-                )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                RETURNING id;
-            """, (
-                piece_id,
-                num_ligne,
-                ref_prod,
-                designation,
-                l.get("unite", "piece"),
-                to_decimal(l.get("quantite_commandee") or (l.get("quantite") if doc["type_document"] == "bon_commande" else None)),
-                to_decimal(l.get("quantite") if doc["type_document"] == "facture" else None),
-                to_decimal(l.get("quantite_recue")), # Valeur imprimée lue
-                to_decimal(l.get("quantite_acceptee")),
-                to_decimal(l.get("restant_a_livrer")),
-                to_decimal(l.get("prix_unitaire_ht")),
-                to_decimal(l.get("taux_tva")),
-                to_decimal(l.get("montant_ligne_ht")),
-                l.get("page_source", 1)
-            ))
-            ligne_id = cursor.fetchone()[0]
-            if ref_prod:
-                ligne_id_map[(piece_id, ref_prod)] = ligne_id
-
-    # 5. Insertion des traces dans bench.trace_verite
-    for trace in data.get("hand_traces", []):
-        trace_file = trace.get("file")
-        piece_id = piece_id_map.get(trace_file)
-        if not piece_id:
-            continue
-
-        # Lier à la ligne si c'est une correction de quantité
-        ligne_id = None
-        target_ref = trace.get("target_reference")
-        if target_ref:
-            ligne_id = ligne_id_map.get((piece_id, target_ref))
-
-        cursor.execute("""
-            INSERT INTO bench.trace_verite (
-                piece_id, ligne_verite_id, trace_id, type_trace, effet_attendu,
-                champ_cible, valeur_imprimee_attendue, valeur_manuscrite_attendue,
-                texte_attendu, page_attendue, bbox_attendue
-            )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s);
-        """, (
-            piece_id,
-            ligne_id,
-            trace.get("trace_id", "trace-001"),
-            trace.get("type", "correction"),
-            trace.get("effect", "none"),
-            trace.get("field"),
-            trace.get("old_value"),
-            trace.get("new_value"),
-            trace.get("text"),
-            trace.get("page", 1),
-            json.dumps(trace.get("bbox_norm")) if trace.get("bbox_norm") else None
-        ))
-
-    # 6. Insertion des alertes attendues dans bench.alerte_attendue
-    for alert in data.get("expected_alerts", []):
-        code_regle = alert["rule"]
-        target_files = []
-        for dref in alert.get("documents", []):
-            if dref in doc_map:
-                target_files.append(doc_map[dref])
+        for truth_path in candidates:
+            if not truth_path.is_file():
+                print(f"Missing truth file: {truth_path}")
+                skipped += 1
+                continue
+            raw = json.loads(truth_path.read_text(encoding="utf-8"))
+            split = raw.get("split", "dev")
+            if args.split != "all" and split != args.split:
+                continue
+            if load_case(connection, truth_path):
+                print(f"Loaded benchmark truth: {raw.get('case_id', truth_path.parent.name)}")
+                loaded += 1
             else:
-                target_files.append(dref)
-
-        cursor.execute("""
-            INSERT INTO bench.alerte_attendue (
-                verite_id, code_regle, ligne_ref, delta_attendu, unite_attendue,
-                valeurs_attendues, documents_cibles, note_attendue
-            )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s);
-        """, (
-            verite_id,
-            code_regle,
-            alert.get("line_ref"),
-            to_decimal(alert.get("delta")),
-            alert.get("unit"),
-            json.dumps(alert.get("values", {})),
-            json.dumps(target_files),
-            alert.get("note", "")
-        ))
-
-
-def main():
-    args = parse_args()
-
-    print("=" * 75)
-    print(" AchatClair - Chargement du Référentiel Bench & Vérité Terrain")
-    print("=" * 75)
-    print(f"Répertoire des cas : {args.cases_dir}")
-    print(f"Mode simulation    : {args.dry_run}")
-    if args.dossier:
-        print(f"Filtre dossier     : {args.dossier}")
-    print("-" * 75)
-
-    truth_files = sorted(list(args.cases_dir.glob("dossier-*/truth.json")))
-    if args.dossier:
-        truth_files = [f for f in truth_files if f.parent.name == args.dossier]
-
-    if not truth_files:
-        print("❌ Aucun fichier truth.json trouvé.")
-        sys.exit(1)
-
-    print(f"Fichiers truth.json détectés : {len(truth_files)}\n")
-
-    # Phase 1 : Validation de l'intégrité de tous les fichiers
-    total_docs = 0
-    total_lines = 0
-    total_traces = 0
-    total_alerts = 0
-
-    print("🔍 [PHASE 1] Validation de l'intégrité structurelle des 30 dossiers...")
-    for f in truth_files:
-        case_id = f.parent.name
-        data = load_truth_file(f)
-        try:
-            stats = validate_case_integrity(case_id, data)
-            total_docs += stats["docs"]
-            total_lines += stats["lines"]
-            total_traces += stats["traces"]
-            total_alerts += stats["alerts"]
-        except Exception as e:
-            print(f"❌ Erreur d'intégrité sur {case_id} : {e}")
-            sys.exit(1)
-
-    print(f"✅ Intégrité validée avec succès sur les {len(truth_files)} dossiers :")
-    print(f"    - Pièces attendues        : {total_docs}")
-    print(f"    - Lignes d'articles       : {total_lines}")
-    print(f"    - Traces manuscrites      : {total_traces}")
-    print(f"    - Alertes de contrôle     : {total_alerts}")
-    print("-" * 75)
-
-    if args.dry_run:
-        print("\n🎉 Mode simulation terminé avec succès (aucun enregistrement modifié en base).")
-        return
-
-    # Phase 2 : Connexion et insertion dans PostgreSQL
-    print("\n🚀 [PHASE 2] Insertion des données dans PostgreSQL...")
-    try:
-        import psycopg2
-    except ImportError:
-        print("❌ Bibliothèque psycopg2 manquante. Installez-la via pip install psycopg2-binary")
-        sys.exit(1)
-
-    try:
-        conn = psycopg2.connect(
-            host=args.host,
-            port=args.port,
-            dbname=args.dbname,
-            user=args.user,
-            password=args.password
-        )
-        conn.autocommit = False
-    except Exception as e:
-        print(f"❌ Échec de connexion à PostgreSQL ({args.host}:{args.port}) : {e}")
-        print("\nConseil : Pour tester la validation sans base active, lancez :")
-        print("  python scripts/load_bench.py --dry-run")
-        sys.exit(1)
-
-    cursor = conn.cursor()
-    success_count = 0
-
-    try:
-        for idx, f in enumerate(truth_files, 1):
-            case_id = f.parent.name
-            data = load_truth_file(f)
-            insert_case_into_db(cursor, data)
-            print(f"  [{idx:02d}/{len(truth_files):02d}] Dossier {case_id} inséré.")
-            success_count += 1
-
-        conn.commit()
-        print("\n" + "=" * 75)
-        print(" BILAN DU CHARGEMENT BENCH")
-        print("=" * 75)
-        print(f"Dossiers insérés dans PostgreSQL : {success_count}/{len(truth_files)}")
-        print("Schémas alimentés                 : prod.dossier_achat, bench.*")
-        print("Statut                            : SUCCÈS COMPLET ✅")
-        print("=" * 75)
-
-    except Exception as e:
-        conn.rollback()
-        print(f"\n❌ ERREUR LORS DE L'INSERTION : {e}")
-        sys.exit(1)
+                print(f"Skipped until prod case exists: {raw.get('case_id', truth_path.parent.name)}")
+                skipped += 1
     finally:
-        cursor.close()
-        conn.close()
+        connection.close()
+    print(f"Benchmark cases loaded: {loaded}; skipped: {skipped}")
 
 
 if __name__ == "__main__":

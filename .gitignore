@@ -13,6 +13,8 @@ test_results/
 benchmark_output/
 .cache/
 magic-pdf.json
+# Keep local pre-change backups out of Git history.
+/test/
 /mineru_advanced_output/*
 !/mineru_advanced_output/test2
 !/mineru_advanced_output/test3_cpu
