@@ -1,0 +1,41 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-005",
+  "reference_commande": "BC-2026-005",
+  "date_piece": "2026-10-10",
+  "total_ht": 7075.0,
+  "total_tva": 1415.0,
+  "total_ttc": 8490.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "RES-PAT-2M",
+      "designation": "Câble patch RJ45 Cat6 2m blindé",
+      "unite": "unités",
+      "quantite_commandee": 30.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 22.5,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 675.0
+    },
+    {
+      "numero_ligne": null,
+      "reference_produit": "RES-SW-24P",
+      "designation": "Switch Réseau 24 Ports Gigabit Gigabit PoE",
+      "unite": "unités",
+      "quantite_commandee": 2.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 3200.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 6400.0
+    }
+  ]
+}

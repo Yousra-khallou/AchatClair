@@ -1,0 +1,4 @@
+doc_type,n_truth_values,TP,wrong,missing,halluc,precision,recall,F1,null_accuracy
+bon_commande,385,339,6,40,0,0.9826,0.8805,0.9288,1.0
+bon_reception,193,189,0,4,0,1.0,0.9793,0.9895,1.0
+facture,244,208,23,13,1,0.8966,0.8525,0.8739,0.9921

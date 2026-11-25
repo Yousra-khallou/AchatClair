@@ -1,0 +1,26 @@
+{
+  "type_document": "bon_reception",
+  "numero_piece": "BR-2026-011-2",
+  "reference_commande": "BC-2026-011",
+  "date_piece": "2026-10-24",
+  "total_ht": null,
+  "total_tva": null,
+  "total_ttc": null,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "PAP-RAM-A4",
+      "designation": "Rame de papier A4 80g (500 feuilles)",
+      "unite": "rame",
+      "quantite_commandee": null,
+      "quantite_facturee": null,
+      "quantite_recue": 40.0,
+      "quantite_acceptee": 40.0,
+      "restant_a_livrer": 0.0,
+      "prix_unitaire_ht": null,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": null
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "type_document": "facture",
+  "numero_piece": "FA-2026-0004",
+  "reference_commande": "BC-2026-004",
+  "date_piece": "2026-10-16",
+  "total_ht": 15000.0,
+  "total_tva": 3000.0,
+  "total_ttc": 18000.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "MOB-FAUT-ERG",
+      "designation": "Fauteuil de bureau ergonomique synchrone",
+      "unite": "piece",
+      "quantite_commandee": null,
+      "quantite_facturee": 4.0,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 1650.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 6600.0
+    },
+    {
+      "numero_ligne": null,
+      "reference_produit": "MOB-BUR-140",
+      "designation": "Bureau individuel 140x80cm plateau chêne",
+      "unite": "piece",
+      "quantite_commandee": null,
+      "quantite_facturee": 4.0,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 2100.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 8400.0
+    }
+  ]
+}

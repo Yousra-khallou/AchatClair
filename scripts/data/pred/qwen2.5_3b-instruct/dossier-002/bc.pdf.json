@@ -1,0 +1,41 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-002",
+  "reference_commande": "BC-2026-002",
+  "date_piece": "2026-10-07",
+  "total_ht": 2640.0,
+  "total_tva": 528.0,
+  "total_ttc": 3168.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "INF-CLAV-01",
+      "designation": "Clavier USB standard",
+      "unite": "unité",
+      "quantite_commandee": 10.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 120.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 1200.0
+    },
+    {
+      "numero_ligne": null,
+      "reference_produit": "INF-SOUR-02",
+      "designation": "Souris sans fil ergonomique",
+      "unite": "unité",
+      "quantite_commandee": 8.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 180.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 1440.0
+    }
+  ]
+}

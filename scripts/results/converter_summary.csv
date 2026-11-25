@@ -1,0 +1,7 @@
+metric,value_pct
+values_in_source_text_layer,94.66
+conversion_recall,99.35
+markdown_all_values_pct,94.14
+plain_all_values_pct,94.75
+row_integrity_markdown,100.0
+row_integrity_plain,0.0

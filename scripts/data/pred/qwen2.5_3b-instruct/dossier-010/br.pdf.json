@@ -1,0 +1,41 @@
+{
+  "type_document": "bon_reception",
+  "numero_piece": "BR-2026-010",
+  "reference_commande": "BC-2026-010",
+  "date_piece": "2026-10-18",
+  "total_ht": null,
+  "total_tva": null,
+  "total_ttc": null,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "INF-ECR-27",
+      "designation": "Écran IPS 27 pouces 4K",
+      "unite": "piece",
+      "quantite_commandee": 3.0,
+      "quantite_facturee": null,
+      "quantite_recue": 3.0,
+      "quantite_acceptee": 3.0,
+      "restant_a_livrer": 0.0,
+      "prix_unitaire_ht": null,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": null
+    },
+    {
+      "numero_ligne": null,
+      "reference_produit": "INF-SOUR-02",
+      "designation": "Souris sans fil ergonomique",
+      "unite": "piece",
+      "quantite_commandee": 5.0,
+      "quantite_facturee": null,
+      "quantite_recue": 5.0,
+      "quantite_acceptee": 5.0,
+      "restant_a_livrer": 0.0,
+      "prix_unitaire_ht": null,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": null
+    }
+  ]
+}

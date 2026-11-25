@@ -1,0 +1,26 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-009",
+  "reference_commande": "BC-2026-009",
+  "date_piece": "2026-10-14",
+  "total_ht": 3200.0,
+  "total_tva": 640.0,
+  "total_ttc": 3840.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "RES-SW-24P",
+      "designation": "Switch Réseau 24 Ports Gigabit Gigabit PoE",
+      "unite": "piece",
+      "quantite_commandee": 1.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 3200.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 3200.0
+    }
+  ]
+}

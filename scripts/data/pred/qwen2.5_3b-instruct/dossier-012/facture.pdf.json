@@ -1,0 +1,26 @@
+{
+  "type_document": "facture",
+  "numero_piece": "FA-2026-0012",
+  "reference_commande": "BC-2026-012",
+  "date_piece": "2026-10-24",
+  "total_ht": 34000.0,
+  "total_tva": null,
+  "total_ttc": null,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "MOB-ARMO-MET",
+      "designation": "Armoire métallique rideaux 198x100cm",
+      "unite": "unités",
+      "quantite_commandee": null,
+      "quantite_facturee": 10.0,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 3400.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 34000.0
+    }
+  ]
+}

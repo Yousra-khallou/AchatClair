@@ -1,0 +1,41 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-015",
+  "reference_commande": "BC-2026-015",
+  "date_piece": "2026-10-05",
+  "total_ht": 3560.0,
+  "total_tva": 712.0,
+  "total_ttc": 4272.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "HYG-GEL-5L",
+      "designation": "Bidon gel nettoyant désinfectant 5L",
+      "unite": "bidon",
+      "quantite_commandee": 20.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 115.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 2300.0
+    },
+    {
+      "numero_ligne": null,
+      "reference_produit": "HYG-ESS-BL",
+      "designation": "Bobine essuie-tout ouate blanche 450 formats",
+      "unite": "bobine",
+      "quantite_commandee": 30.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 42.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 1260.0
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-003",
+  "reference_commande": "BC-2026-003",
+  "date_piece": "2026-10-08",
+  "total_ht": 3175.0,
+  "total_tva": 635.0,
+  "total_ttc": 3810.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "PAP-RAM-A4",
+      "designation": "Rame de papier A4 80g (500 feuilles)",
+      "unite": "rame",
+      "quantite_commandee": 50.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 48.5,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 2425.0
+    },
+    {
+      "numero_ligne": null,
+      "reference_produit": "PAP-STYL-BL",
+      "designation": "Boîte de 50 stylos à bille bleu",
+      "unite": "boite",
+      "quantite_commandee": 10.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 75.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 750.0
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-017",
+  "reference_commande": "BC-2026-017",
+  "date_piece": "2026-10-07",
+  "total_ht": 900.0,
+  "total_tva": 126.0,
+  "total_ttc": null,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "TRP-LIVR-EXP",
+      "designation": "Frais de transport express régional",
+      "unite": "forfait",
+      "quantite_commandee": 2.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 450.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 900.0
+    }
+  ]
+}
