@@ -26,6 +26,8 @@ Système intelligent de contrôle, d'audit et de rapprochement à trois voies (3
   Ingestion Native Rapide                               Extraction Multimodale
     (PyMuPDF / pdfplumber)                               (Gemini VLM Structuré)
             │                                                     │
+           LLM                                                    │
+            │                                                     │
             └──────────────────────────┬──────────────────────────┘
                                        │
                                        ▼
