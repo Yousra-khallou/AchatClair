@@ -1,0 +1,26 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-018",
+  "reference_commande": "BC-2026-018",
+  "date_piece": "2026-10-08",
+  "total_ht": 1120.0,
+  "total_tva": 224.0,
+  "total_ttc": 1344.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "PAP-CLAR-01",
+      "designation": "Classeur à levier dos 80mm A4",
+      "unite": "piece",
+      "quantite_commandee": 40.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 28.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 1120.0
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-016",
+  "reference_commande": "BC-2026-016",
+  "date_piece": "2026-10-06",
+  "total_ht": 3560.0,
+  "total_tva": 712.0,
+  "total_ttc": 4272.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "RES-CAB-CAT6",
+      "designation": "Bobine câble réseau RJ45 Cat6 UTP 305m",
+      "unite": "pièce",
+      "quantite_commandee": 4.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 890.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 3560.0
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-007",
+  "reference_commande": "BC-2026-007",
+  "date_piece": "2026-10-12",
+  "total_ht": 2280.0,
+  "total_tva": 456.0,
+  "total_ttc": 2736.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "INF-TON-05A",
+      "designation": "Toner Laser Noir HP 05A compatible",
+      "unite": "cartouche",
+      "quantite_commandee": 6.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 380.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 2280.0
+    }
+  ]
+}

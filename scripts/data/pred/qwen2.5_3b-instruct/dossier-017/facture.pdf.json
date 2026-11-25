@@ -1,0 +1,26 @@
+{
+  "type_document": "facture",
+  "numero_piece": "FA-2026-0017",
+  "reference_commande": "BC-2026-017",
+  "date_piece": "2026-10-14",
+  "total_ht": 900.0,
+  "total_tva": 126.0,
+  "total_ttc": null,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": null,
+      "designation": "Frais de transport express régional",
+      "unite": "2 pièce(s)",
+      "quantite_commandee": null,
+      "quantite_facturee": 2.0,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 450.0,
+      "taux_tva": 14.0,
+      "remise_pct": null,
+      "montant_ligne_ht": 900.0
+    }
+  ]
+}

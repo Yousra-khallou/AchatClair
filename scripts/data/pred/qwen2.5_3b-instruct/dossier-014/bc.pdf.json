@@ -1,0 +1,26 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-014",
+  "reference_commande": "BC-2026-014",
+  "date_piece": "2026-10-19",
+  "total_ht": 600.0,
+  "total_tva": null,
+  "total_ttc": null,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "INF-CLAV-01",
+      "designation": "Clavier USB standard",
+      "unite": "piece",
+      "quantite_commandee": 5.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 120.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 600.0
+    }
+  ]
+}

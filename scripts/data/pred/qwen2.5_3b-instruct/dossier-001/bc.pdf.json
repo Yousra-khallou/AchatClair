@@ -1,0 +1,56 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-001",
+  "reference_commande": "BC-2026-001",
+  "date_piece": "2026-10-06",
+  "total_ht": 9425.0,
+  "total_tva": 1885.0,
+  "total_ttc": 11310.0,
+  "lignes": [
+    {
+      "numero_ligne": null,
+      "reference_produit": "INF-CLAV-01",
+      "designation": "Clavier USB standard",
+      "unite": "piece",
+      "quantite_commandee": 10.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 120.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 1200.0
+    },
+    {
+      "numero_ligne": null,
+      "reference_produit": "INF-SOUR-01",
+      "designation": "Souris optique filaire USB",
+      "unite": "piece",
+      "quantite_commandee": 15.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 65.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 975.0
+    },
+    {
+      "numero_ligne": null,
+      "reference_produit": "INF-ECR-24",
+      "designation": "Écran LED 24 pouces Full HD",
+      "unite": "piece",
+      "quantite_commandee": 5.0,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 1450.0,
+      "taux_tva": null,
+      "remise_pct": null,
+      "montant_ligne_ht": 7250.0
+    }
+  ]
+}
