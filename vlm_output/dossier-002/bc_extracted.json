@@ -1,0 +1,98 @@
+{
+  "type_document": "bon_commande",
+  "numero_piece": "BC-2026-002",
+  "date_piece": "2026-10-07",
+  "reference_commande": "BC-2026-002",
+  "reference_bl": null,
+  "fournisseur": {
+    "nom": "MAGHREB DATA SYSTEMS SARL",
+    "ice": "001892345000078",
+    "if_fiscal": "31289045",
+    "rc": "RC Casablanca 329841",
+    "adresse": "48, Rue Al Fourat, Maârif 20330 Casablanca - Maroc",
+    "telephone": "+212 5 22 23 45 67"
+  },
+  "client": {
+    "nom": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012",
+    "if_fiscal": "40215890",
+    "rc": "RC Casablanca 412089",
+    "adresse": "145, Boulevard Zerktouni, 4ème étage 20100 Casablanca - Maroc",
+    "telephone": null
+  },
+  "lignes": [
+    {
+      "numero_ligne": 1,
+      "reference_produit": "INF-CLAV-01",
+      "designation": "Clavier USB standard",
+      "unite": null,
+      "quantite_commandee": 10,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 120.0,
+      "remise_pct": null,
+      "taux_tva": 20.0,
+      "montant_ligne_ht": 1200.0,
+      "page_source": 1,
+      "bbox_normalisee": null,
+      "score_confiance": null,
+      "attributs_additionnels": []
+    },
+    {
+      "numero_ligne": 2,
+      "reference_produit": "INF-SOUR-02",
+      "designation": "Souris sans fil ergonomique",
+      "unite": null,
+      "quantite_commandee": 8,
+      "quantite_facturee": null,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 180.0,
+      "remise_pct": null,
+      "taux_tva": 20.0,
+      "montant_ligne_ht": 1440.0,
+      "page_source": 1,
+      "bbox_normalisee": null,
+      "score_confiance": null,
+      "attributs_additionnels": []
+    }
+  ],
+  "totaux": {
+    "total_ht": 2640.0,
+    "total_tva": 528.0,
+    "total_ttc": 3168.0
+  },
+  "traces_manuscrites": [],
+  "champs_additionnels": [
+    {
+      "cle": "mode_reglement",
+      "valeur": "Virement bancaire à 60 jours"
+    },
+    {
+      "cle": "lieu_livraison",
+      "valeur": "Entrepôt Principal Casablanca"
+    },
+    {
+      "cle": "delai_execution",
+      "valeur": "10 jours ouvrés"
+    },
+    {
+      "cle": "patente",
+      "valeur": "28450190"
+    },
+    {
+      "cle": "cnss",
+      "valeur": "6124589"
+    },
+    {
+      "cle": "rib_bancaire",
+      "valeur": "Banque Maghrébine du Commerce (Fictive): 007 780 0001234567890123 45"
+    }
+  ],
+  "moteur_extraction": "native_vector_vlm",
+  "nature_detectee": "natif_pur",
+  "file_name": "bc.pdf"
+}

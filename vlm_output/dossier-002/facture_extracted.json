@@ -1,312 +1,133 @@
 {
-  "fichier_nom": "facture.pdf",
-  "sha256": "422275e14d34d835b16d90d108b019e271e71c63abc5397ae8141ede4e14c18c",
-  "nb_pages": 1,
-  "source_format": "pdf_scan",
-  "statut_traitement": "extrait",
-  "erreur_message": null,
-  "moteur_extraction": "gemini-3.5-flash",
-  "version_moteur_extraction": "google-genai-3.0.0",
-  "date_extraction": "2026-11-21T15:55:17.048421+00:00",
-  "duree_ms": 84257,
-  "donnees_extraites": {
-    "type_document": "facture",
-    "numero_piece": "FA-2026-0002",
-    "date_piece": "2026-10-14",
-    "reference_commande": "BC-2026-002",
-    "reference_bl": "BR-2026-002",
-    "fournisseur": {
-      "nom": "MAGHREB DATA SYSTEMS SARL",
-      "ice": "001892345000078",
-      "if_fiscal": "31289045",
-      "rc": "RC Casablanca 329841",
-      "adresse": "48, Rue Al Fourat, Maârif 20330 Casablanca - Maroc",
-      "telephone": "+212 5 22 23 45 67"
-    },
-    "client": {
-      "nom": "ATLAS TECH SOLUTIONS SARL AU",
-      "ice": "002456789000012",
-      "if_fiscal": "40215890",
-      "rc": "RC Casablanca 412089",
-      "adresse": "145, Boulevard Zerktouni, 4ème étage 20100 Casablanca - Maroc",
-      "telephone": null
-    },
-    "lignes": [
-      {
-        "numero_ligne": 1,
-        "reference_produit": "INF-CLAV-01",
-        "designation": "Clavier USB standard",
-        "unite": null,
-        "quantite_commandee": null,
-        "quantite_facturee": 10,
-        "quantite_recue": null,
-        "quantite_acceptee": null,
-        "restant_a_livrer": null,
-        "prix_unitaire_ht": 140.0,
-        "remise_pct": null,
-        "taux_tva": 20,
-        "montant_ligne_ht": 1400.0,
-        "page_source": 1,
-        "bbox_normalisee": [
-          0.133,
-          0.31,
-          0.865,
-          0.327
-        ],
-        "score_confiance": 0.98,
-        "attributs_additionnels": []
-      },
-      {
-        "numero_ligne": 2,
-        "reference_produit": "INF-SOUR-02",
-        "designation": "Souris sans fil ergonomique",
-        "unite": null,
-        "quantite_commandee": null,
-        "quantite_facturee": 8,
-        "quantite_recue": null,
-        "quantite_acceptee": null,
-        "restant_a_livrer": null,
-        "prix_unitaire_ht": 180.0,
-        "remise_pct": null,
-        "taux_tva": 20,
-        "montant_ligne_ht": 1440.0,
-        "page_source": 1,
-        "bbox_normalisee": [
-          0.133,
-          0.328,
-          0.865,
-          0.345
-        ],
-        "score_confiance": 0.98,
-        "attributs_additionnels": []
-      }
-    ],
-    "totaux": {
-      "total_ht": 2840.0,
-      "total_tva": 568.0,
-      "total_ttc": 3408.0
-    },
-    "traces_manuscrites": [
-      {
-        "trace_id": "trace-001",
-        "type_trace": "signature",
-        "effet": "proof_of_receipt",
-        "champ_cible": null,
-        "valeur_imprimee": null,
-        "valeur_manuscrite": null,
-        "texte_lu": null,
-        "couleur_encre": "blue",
-        "page": 1,
-        "bbox_normalisee": [
-          0.237,
-          0.398,
-          0.28,
-          0.414
-        ]
-      },
-      {
-        "trace_id": "trace-002",
-        "type_trace": "tampon",
-        "effet": "proof_of_receipt",
-        "champ_cible": null,
-        "valeur_imprimee": null,
-        "valeur_manuscrite": null,
-        "texte_lu": "BON À PAYER COMPTABILITÉ",
-        "couleur_encre": "blue",
-        "page": 1,
-        "bbox_normalisee": [
-          0.443,
-          0.407,
-          0.572,
-          0.435
-        ]
-      }
-    ],
-    "champs_additionnels": [
-      {
-        "cle": "banque",
-        "valeur": "Banque Maghrébine du Commerce (Fictive)"
-      },
-      {
-        "cle": "rib",
-        "valeur": "007 780 0001234567890123 45"
-      },
-      {
-        "cle": "delai_paiement",
-        "valeur": "60 jours date de facture"
-      },
-      {
-        "cle": "penalites_retard",
-        "valeur": "Taux légal en vigueur"
-      },
-      {
-        "cle": "patente",
-        "valeur": "28450190"
-      },
-      {
-        "cle": "cnss",
-        "valeur": "6124589"
-      }
-    ]
+  "type_document": "facture",
+  "numero_piece": "FA-2026-0002",
+  "date_piece": "2026-10-14",
+  "reference_commande": "BC-2026-002",
+  "reference_bl": "BR-2026-002",
+  "fournisseur": {
+    "nom": "MAGHREB DATA SYSTEMS SARL",
+    "ice": "001892345000078",
+    "if_fiscal": "31289045",
+    "rc": "RC Casablanca 329841",
+    "adresse": "48, Rue Al Fourat, Maârif, 20330 Casablanca - Maroc",
+    "telephone": "+212 5 22 23 45 67"
   },
-  "json_brut_extraction": {
-    "type_document": "facture",
-    "numero_piece": "FA-2026-0002",
-    "date_piece": "2026-10-14",
-    "reference_commande": "BC-2026-002",
-    "reference_bl": "BR-2026-002",
-    "fournisseur": {
-      "nom": "MAGHREB DATA SYSTEMS SARL",
-      "ice": "001892345000078",
-      "if_fiscal": "31289045",
-      "rc": "RC Casablanca 329841",
-      "adresse": "48, Rue Al Fourat, Maârif 20330 Casablanca - Maroc",
-      "telephone": "+212 5 22 23 45 67"
-    },
-    "client": {
-      "nom": "ATLAS TECH SOLUTIONS SARL AU",
-      "ice": "002456789000012",
-      "if_fiscal": "40215890",
-      "rc": "RC Casablanca 412089",
-      "adresse": "145, Boulevard Zerktouni, 4ème étage 20100 Casablanca - Maroc",
-      "telephone": null
-    },
-    "lignes": [
-      {
-        "numero_ligne": 1,
-        "reference_produit": "INF-CLAV-01",
-        "designation": "Clavier USB standard",
-        "unite": null,
-        "quantite_commandee": null,
-        "quantite_facturee": 10,
-        "quantite_recue": null,
-        "quantite_acceptee": null,
-        "restant_a_livrer": null,
-        "prix_unitaire_ht": 140.0,
-        "remise_pct": null,
-        "taux_tva": 20,
-        "montant_ligne_ht": 1400.0,
-        "page_source": 1,
-        "bbox_normalisee": [
-          0.133,
-          0.31,
-          0.865,
-          0.327
-        ],
-        "score_confiance": 0.98,
-        "attributs_additionnels": []
-      },
-      {
-        "numero_ligne": 2,
-        "reference_produit": "INF-SOUR-02",
-        "designation": "Souris sans fil ergonomique",
-        "unite": null,
-        "quantite_commandee": null,
-        "quantite_facturee": 8,
-        "quantite_recue": null,
-        "quantite_acceptee": null,
-        "restant_a_livrer": null,
-        "prix_unitaire_ht": 180.0,
-        "remise_pct": null,
-        "taux_tva": 20,
-        "montant_ligne_ht": 1440.0,
-        "page_source": 1,
-        "bbox_normalisee": [
-          0.133,
-          0.328,
-          0.865,
-          0.345
-        ],
-        "score_confiance": 0.98,
-        "attributs_additionnels": []
-      }
-    ],
-    "totaux": {
-      "total_ht": 2840.0,
-      "total_tva": 568.0,
-      "total_ttc": 3408.0
-    },
-    "traces_manuscrites": [
-      {
-        "trace_id": "trace-001",
-        "type_trace": "signature",
-        "effet": "proof_of_receipt",
-        "champ_cible": null,
-        "valeur_imprimee": null,
-        "valeur_manuscrite": null,
-        "texte_lu": null,
-        "couleur_encre": "blue",
-        "page": 1,
-        "bbox_normalisee": [
-          0.237,
-          0.398,
-          0.28,
-          0.414
-        ]
-      },
-      {
-        "trace_id": "trace-002",
-        "type_trace": "tampon",
-        "effet": "proof_of_receipt",
-        "champ_cible": null,
-        "valeur_imprimee": null,
-        "valeur_manuscrite": null,
-        "texte_lu": "BON À PAYER COMPTABILITÉ",
-        "couleur_encre": "blue",
-        "page": 1,
-        "bbox_normalisee": [
-          0.443,
-          0.407,
-          0.572,
-          0.435
-        ]
-      }
-    ],
-    "champs_additionnels": [
-      {
-        "cle": "banque",
-        "valeur": "Banque Maghrébine du Commerce (Fictive)"
-      },
-      {
-        "cle": "rib",
-        "valeur": "007 780 0001234567890123 45"
-      },
-      {
-        "cle": "delai_paiement",
-        "valeur": "60 jours date de facture"
-      },
-      {
-        "cle": "penalites_retard",
-        "valeur": "Taux légal en vigueur"
-      },
-      {
-        "cle": "patente",
-        "valeur": "28450190"
-      },
-      {
-        "cle": "cnss",
-        "valeur": "6124589"
-      }
-    ]
+  "client": {
+    "nom": "ATLAS TECH SOLUTIONS SARL AU",
+    "ice": "002456789000012",
+    "if_fiscal": "40215890",
+    "rc": "RC Casablanca 412089",
+    "adresse": "145, Boulevard Zerktouni, 4ème étage, 20100 Casablanca - Maroc",
+    "telephone": null
   },
-  "case_id": "dossier-002",
+  "lignes": [
+    {
+      "numero_ligne": 1,
+      "reference_produit": "INF-CLAV-01",
+      "designation": "Clavier USB standard",
+      "unite": null,
+      "quantite_commandee": null,
+      "quantite_facturee": 10,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 140.0,
+      "remise_pct": null,
+      "taux_tva": 20,
+      "montant_ligne_ht": 1400.0,
+      "page_source": 1,
+      "bbox_normalisee": null,
+      "score_confiance": 0.99,
+      "attributs_additionnels": []
+    },
+    {
+      "numero_ligne": 2,
+      "reference_produit": "INF-SOUR-02",
+      "designation": "Souris sans fil ergonomique",
+      "unite": null,
+      "quantite_commandee": null,
+      "quantite_facturee": 8,
+      "quantite_recue": null,
+      "quantite_acceptee": null,
+      "restant_a_livrer": null,
+      "prix_unitaire_ht": 180.0,
+      "remise_pct": null,
+      "taux_tva": 20,
+      "montant_ligne_ht": 1440.0,
+      "page_source": 1,
+      "bbox_normalisee": null,
+      "score_confiance": 0.99,
+      "attributs_additionnels": []
+    }
+  ],
+  "totaux": {
+    "total_ht": 2840.0,
+    "total_tva": 568.0,
+    "total_ttc": 3408.0
+  },
+  "traces_manuscrites": [
+    {
+      "trace_id": "trace-001",
+      "type_trace": "tampon",
+      "effet": "proof_of_receipt",
+      "champ_cible": null,
+      "valeur_imprimee": null,
+      "valeur_manuscrite": null,
+      "texte_lu": "BON À PAYER COMPTABILITÉ",
+      "couleur_encre": "blue",
+      "page": 1,
+      "bbox_normalisee": [
+        0.442,
+        0.405,
+        0.573,
+        0.438
+      ]
+    },
+    {
+      "trace_id": "trace-002",
+      "type_trace": "signature",
+      "effet": "proof_of_receipt",
+      "champ_cible": null,
+      "valeur_imprimee": null,
+      "valeur_manuscrite": null,
+      "texte_lu": null,
+      "couleur_encre": "blue",
+      "page": 1,
+      "bbox_normalisee": [
+        0.237,
+        0.398,
+        0.281,
+        0.414
+      ]
+    }
+  ],
+  "champs_additionnels": [
+    {
+      "cle": "banque",
+      "valeur": "Banque Maghrébine du Commerce (Fictive)"
+    },
+    {
+      "cle": "rib",
+      "valeur": "007 780 0001234567890123 45"
+    },
+    {
+      "cle": "echeance",
+      "valeur": "60 jours date de facture"
+    },
+    {
+      "cle": "penalites_retard",
+      "valeur": "Taux légal en vigueur"
+    },
+    {
+      "cle": "patente",
+      "valeur": "28450190"
+    },
+    {
+      "cle": "cnss",
+      "valeur": "6124589"
+    }
+  ],
+  "moteur_extraction": "vlm_gemini_3.5_flash",
   "nature_detectee": "scan_pur",
-  "inspection_technique": {
-    "fichier_nom": "facture.pdf",
-    "chemin_complet": "C:\\Users\\hp\\Desktop\\AchatClair\\corpus_final\\cases\\dossier-002\\facture.pdf",
-    "extension": ".pdf",
-    "nature": "scan_pur",
-    "nb_pages": 1,
-    "total_caracteres_texte": 0,
-    "total_images_integrees": 1,
-    "requires_vlm": true,
-    "recommandation_moteur": "vlm_gemini (multimodal - scan sans texte extractible)",
-    "details_pages": [
-      {
-        "page": 1,
-        "caracteres": 0,
-        "images": 1
-      }
-    ]
-  }
+  "file_name": "facture.pdf"
 }

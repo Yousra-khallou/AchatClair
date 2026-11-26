@@ -36,9 +36,12 @@ class VLMExtractor:
         api_key: Optional[str] = None,
         model_name: Optional[str] = None,
         system_prompt_path: Optional[Path] = None,
+        temperature: float = 0.0,
+        **kwargs,
     ):
         self.api_key = api_key or os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
         self.model_name = model_name or os.getenv("GEMINI_MODEL") or self.DEFAULT_MODEL
+        self.temperature = temperature
         
         # Load specialized accounting system prompt
         if system_prompt_path and Path(system_prompt_path).exists():
@@ -100,7 +103,7 @@ class VLMExtractor:
         config = types.GenerateContentConfig(
             response_mime_type="application/json",
             response_schema=ExtractedDocument,
-            temperature=0.0,
+            temperature=self.temperature,
         )
 
         max_retries = 4

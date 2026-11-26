@@ -69,8 +69,8 @@ class PipelineOrchestrator:
         self.minio = MinIOClient(alias=minio_alias)
         self.vlm_extractor = None  # Initialized on demand if VLM is required
         self.engine = ReconciliationEngine(
-            price_tolerance=Decimal(os.getenv("PRICE_TOLERANCE_MAD", "0.00")),
-            total_tolerance=Decimal(os.getenv("TOTAL_TOLERANCE_MAD", "0.05")),
+            price_tolerance_mad=Decimal(os.getenv("PRICE_TOLERANCE_MAD", "0.00")),
+            total_tolerance_mad=Decimal(os.getenv("TOTAL_TOLERANCE_MAD", "0.05")),
         )
 
     def _get_vlm_extractor(self) -> VLMExtractor:

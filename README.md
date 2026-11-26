@@ -1,207 +1,234 @@
-# AchatClair - Automatisation Documentaire & Rapprochement 3-Way Matching
+# AchatClair 🧾
+> **Automated 3-Way Matching System** · Purchase Order (BC) × Goods Receipt (BR) × Supplier Invoice  
+> Multimodal VLM Ingestion (Gemini 3.5 Flash) · MinIO S3 Object Storage · Decoupled PostgreSQL 16 · Streamlit Human-in-the-Loop UI
 
-Système intelligent de contrôle, d'audit et de rapprochement à trois voies (3-Way Matching) entre **Bons de Commande (BC)**, **Bons de Réception (BR)** et **Factures Fournisseurs**.
+[![Python](https://img.shields.io/badge/Python-3.11-blue.svg)](https://python.org)
+[![Gemini](https://img.shields.io/badge/Google-Gemini_3.5_Flash-orange.svg)](https://ai.google.dev)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](https://docker.com)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg)](https://postgresql.org)
+[![MinIO](https://img.shields.io/badge/MinIO-S3_Storage-C72C48.svg)](https://min.io)
 
-> **Principe directeur du projet :**  
-> *"L'IA extrait, le code contrôle, l'humain valide."*
-
----
-
-## 🏛️ Architecture du Système
-
-```
-                              Pièces d'Achat Entrantes
-                    (PDF Numériques, Scans dégradés, Photos)
-                                       │
-                                       ▼
-                     [1. Routeur & Détecteur Autonome]
-                         (scripts/vlm/detector.py)
-                                       │
-            ┌──────────────────────────┴──────────────────────────┐
-            ▼                                                     ▼
-    🟢 PDF Natif Vectoriel                                🔴 Scan Pur / Mixte
-  (65 pièces du corpus)                                 (29 pièces du corpus)
-            │                                                     │
-            ▼                                                     ▼
-  Ingestion Native Rapide                               Extraction Multimodale
-    (PyMuPDF / pdfplumber)                               (Gemini VLM Structuré)
-            │                                                     │
-           LLM                                                    │
-            │                                                     │
-            └──────────────────────────┬──────────────────────────┘
-                                       │
-                                       ▼
-                       [2. Schéma PostgreSQL Découplé]
-                          (docker/postgres/init.sql)
-                       ├── Schéma prod  (10 tables de production)
-                       └── Schéma bench (5 tables de vérité terrain)
-                                       │
-                                       ▼
-                    [3. Moteur Déterministe 3-Way Matching]
-                     (achatclair/reconciliation/engine.py)
-                    Contrôle des règles : R01 à R07 + F06
-                                       │
-                                       ▼
-                     [4. Interface de Contrôle & Audit]
-                                (ui/app.py)
-                   Visualisation côte-à-côte & validation humaine
-```
+> **Core System Principle:**  
+> *"AI extracts, code controls, human validates."*
 
 ---
 
-## 📁 Structure du Répertoire
+## 🏛️ End-to-End System Architecture
+
+```mermaid
+flowchart TD
+    subgraph S3_Input ["1. Document Landing Zone (MinIO S3)"]
+        Raw["Bucket 'achats-raw'\n(30 purchase dossiers: bc.pdf, br.pdf, facture.pdf, docx)"]
+    end
+
+    subgraph Router ["2. Autonomous Intelligent Router (PyMuPDF)"]
+        Decision{"Document Physical Nature?"}
+        Raw -->|"S3 Stream Download"| Decision
+        Decision -->|"NATIF_PUR / DOCX (Pure Vector Text)"| NativeExt["Fast Native Extractor\n(PyMuPDF / Vector text parsing)"]
+        Decision -->|"SCAN_PUR / MIXTE / IMAGE\n(Crossed-out values, stamps, scans, photos)"| VLMExt["Multimodal VLM Extractor\n(Gemini 3.5 Flash + Accounting Prompt)"]
+    end
+
+    subgraph Pivot ["3. Normalization & Intermediate S3 Storage"]
+        NativeExt --> Norm["Canonical Pivot Model (DossierAchat)"]
+        VLMExt --> Norm
+        Norm -->|"JSON Archival"| S3_Out[("Bucket MinIO 'achats-processed'\n(Extracted JSONs for audit & replay)")]
+    end
+
+    subgraph Matching ["4. Deterministic 3-Way Matching Engine"]
+        Norm --> Engine["ReconciliationEngine\n(Rules R01 to R07 + F06)"]
+        Engine --> Alerts["Detected Discrepancies\n(Price delta, quantity mismatches, crossed-out lines, duplicates, VAT)"]
+    end
+
+    subgraph DB ["5. Relational Database PostgreSQL 16"]
+        Alerts --> SQL_Prod[("Schema prod.* (10 production tables)\n- prod.dossier_achat\n- prod.document & ligne_document\n- prod.rapprochement_execution\n- prod.alerte_controle & alerte_ligne")]
+        Truth["Ground Truth (truth.json)"] --> SQL_Bench[("Schema bench.* (5 benchmark tables)\n- bench.dossier_verite\n- bench.piece_verite\n- bench.ligne_verite\n- bench.alerte_attendue")]
+    end
+
+    subgraph UI ["6. User Interface & Evaluation"]
+        SQL_Prod --> Streamlit["Streamlit UI (Port 8501)\nSide-by-side inspection & human validation"]
+        SQL_Prod -.-> Eval["Benchmark Evaluation (P3)\nprod.* vs bench.* comparison (Precision, Recall)"]
+        SQL_Bench -.-> Eval
+    end
+```
+
+---
+
+## 📁 Repository Structure
 
 ```
 AchatClair/
-├── achatclair/                         # Cœur applicatif (Logique Métier & Modèles)
-│   ├── models/                         # Modèles de données Pydantic v2 (BC, BR, Facture, Dossier)
-│   └── reconciliation/                 # Moteur déterministe 3-Way Matching (R01-R07, F06)
-│       └── engine.py                   # Implémentation stricte des règles arithmétiques
+├── achatclair/                         # Core Application Package (Business Logic & Models)
+│   ├── models/                         # Pydantic v2 domain models (PO, Receipt, Invoice, Dossier)
+│   ├── reconciliation/                 # Deterministic 3-Way Matching Engine
+│   │   └── engine.py                   # Strict arithmetic implementation of rules R01-R07 and F06
+│   └── storage/                        # MinIO / S3 Object Storage Interface
+│       └── s3.py                       # MinIO S3 Client (upload, download, listing)
 │
-├── corpus_final/                       # Corpus synthétique officiel d'évaluation
-│   ├── cases/                          # 30 dossiers d'achats (dossier-001 à dossier-030)
-│   │   └── dossier-XXX/                # Pièces PDF + truth.json
-│   ├── manifest.csv                    # Inventaire complet des 94 pièces (versions, empreintes SHA-256)
-│   ├── splits.json                     # Répartition train / dev / test
-│   └── README.md                       # Documentation détaillée du corpus
+├── corpus_final/                       # Official Synthetic Evaluation Corpus
+│   ├── cases/                          # 30 purchase dossiers (dossier-001 to dossier-030)
+│   │   └── dossier-XXX/                # Source PDF files + truth.json
+│   ├── manifest.csv                    # Complete catalog of 94 documents with SHA-256 digests
+│   └── splits.json                     # Train / Dev / Eval_final partition splits
 │
-├── docker/                             # Infrastructure et conteneurisation
-│   ├── postgres/                       # Base relationnelle PostgreSQL 16
-│   │   └── init.sql                    # Initialisation complète des schémas prod & bench
-│   ├── minio/                          # Stockage objet S3 pour pièces archivées
-│   └── streamlit/                      # Image de l'IHM
+├── docker/                             # Infrastructure and Containerization
+│   ├── postgres/                       # PostgreSQL 16
+│   │   └── init.sql                    # Full initialization for prod.* and bench.* schemas
+│   ├── minio/                          # S3 MinIO Initializer (Python SDK)
+│   │   └── create-buckets.py           # Automated creation of the 3 buckets
+│   └── streamlit/                      # Streamlit UI Dockerfile
 │
-├── scripts/                            # Scripts de production et utilitaires
-│   ├── extract_vlm.py                  # Script principal d'ingestion VLM avec auto-détection
-│   ├── test_vlm_pipeline.py            # Tests unitaires et d'intégrité du pipeline VLM
-│   ├── prompts/                        # Prompts d'extraction spécialisés
-│   │   └── extraction_system_prompt.txt # Consignes comptables et gestion des ratures manuscrites
-│   └── vlm/                            # Module multimodal Python
-│       ├── detector.py                 # Détecteur automatique de scans / documents mixtes
-│       ├── schemas.py                  # Schémas de sortie typés (Structured Outputs Pydantic)
-│       ├── extractor.py                # Client Gemini VLM avec retry exponentiel (503/429)
-│       └── converter.py                # Rendu PDF vers images matricielles (PyMuPDF)
+├── scripts/                            # Operational Pipeline & Utility Scripts
+│   ├── pipeline_orchestrator.py        # 🚀 END-TO-END MASTER PIPELINE ORCHESTRATOR
+│   ├── sync_minio.py                   # CLI tool to synchronize dossiers with MinIO S3
+│   ├── load_bench.py                   # Ingests 30 ground truth files into bench.* schema
+│   ├── extract_vlm.py                  # Standalone autonomous VLM extractor
+│   ├── test_vlm_pipeline.py            # Unit & schema tests for VLM extraction
+│   ├── prompts/                        # Specialized accounting prompts
+│   │   └── extraction_system_prompt.txt # Prompt handling Moroccan fiscal IDs & handwritten ink
+│   └── vlm/                            # Multimodal VLM Python package
+│       ├── detector.py                 # Autonomous document nature classifier
+│       ├── schemas.py                  # Pydantic Structured Outputs schemas
+│       ├── extractor.py                # Gemini VLM client with exponential backoff
+│       └── converter.py                # High-fidelity PDF rasterizer (PyMuPDF)
 │
-├── ui/                                 # Interface utilisateur de validation humaine
-│   └── app.py                          # Application Streamlit (comparaison visuelle & alertes)
+├── ui/                                 # Human-in-the-Loop Web Interface
+│   └── app.py                          # Streamlit application (visual audit & alert review)
 │
-├── vlm_output/                         # Résultats d'ingestion structurés prêts pour la base
-│   └── dossier-XXX/                    # Sorties JSON d'extraction et d'audit
-│
-├── legacy_archive/                     # Archives des prototypes initiaux (MinerU, Docling, Ollama)
-├── docker-compose.yml                  # Orchestration multi-services (Postgres, MinIO, Streamlit)
-├── requirements.txt                    # Dépendances Python
-├── .env.example                        # Modèle de variables d'environnement
-├── README.md                           # Documentation générale du projet
-└── AchatClair_Rapport_Modele_Donnees.pdf # Rapport complet d'architecture de données
+├── legacy_archive/                     # Archived initial prototypes (MinerU, Docling, Ollama)
+├── docker-compose.yml                  # Multi-service stack (Postgres, MinIO, Streamlit)
+└── requirements.txt                    # Python runtime dependencies
 ```
 
 ---
 
-## 🗄️ Modèle de Données PostgreSQL
+## ⚖️ Reconciliation Engine: Deterministic Rules
 
-Le système s'appuie sur une séparation stricte entre **Production** et **Banc de Test (Bench)** :
+All controls are executed in strict `Decimal` arithmetic, completely immune to AI hallucinations:
 
-* **Schéma `prod` (10 tables)** : Base opérationnelle de l'entreprise.
-  - `prod.entreprise` : Répertoire des tiers marocains (ICE, IF, RC).
-  - `prod.dossier_achat` : Regroupement métier par affaire/commande (`reference_dossier`).
-  - `prod.document` : Pièces (BC, BR, Facture), hash SHA-256, statut d'extraction et `json_brut_extraction` (JSONB) pour audit et rejeu.
-  - `prod.ligne_document` : Lignes d'articles et prestations avec distinction stricte des quantités (`quantite_commandee`, `quantite_recue` imprimée, `quantite_facturee`).
-  - `prod.trace_manuscrite` : Dissociation chirurgicale des ratures, tampons et visas manuscrits (`valeur_imprimee` vs `valeur_manuscrite`).
-  - `prod.rapprochement_execution`, `prod.alerte_controle`, `prod.alerte_ligne`, `prod.validation_humaine`.
-
-* **Schéma `bench` (5 tables)** : Base de mesure et vérité terrain (Ground Truth).
-  - `bench.dossier_verite`, `bench.piece_verite`, `bench.ligne_verite`, `bench.trace_verite`, `bench.alerte_attendue`.
-  - Jointure univoque avec la production via `reference_dossier = case_id` et le nom physique du fichier.
-
----
-
-## ⚖️ Moteur de Rapprochement : Règles Déterministes
-
-Le moteur implémente les contrôles de conformité en calculs `Decimal` stricts :
-
-| Règle | Nom du Contrôle | Sévérité | Description |
+| Rule Code | Control Name | Severity | Business Description |
 |---|---|---|---|
-| **R01** | Écart de Prix Unitaire | `WARNING` | Prix unitaire Facture $\neq$ Prix unitaire Bon de Commande. |
-| **R02** | Sur-facturation de Quantité | `CRITICAL` | Quantité facturée $>$ Quantité réceptionnée et acceptée. |
-| **R03** | Sur-réception Logistique | `WARNING` | Quantité livrée sur BR $>$ Quantité commandée sur BC. |
-| **R04** | Produit Non Commandé | `CRITICAL` | Ligne présente sur Facture mais absente du Bon de Commande. |
-| **R05** | Cohérence Interne Facture | `CRITICAL` | Total HT + TVA $\neq$ Total TTC, ou Somme des lignes $\neq$ Total HT. |
-| **R06** | Suspicion de Doublon | `CRITICAL` | Même numéro de facture et même ICE fournisseur déjà enregistrés. |
-| **R07** | Pièce Manquante | `CRITICAL` | Absence d'au moins un document obligatoire (BC, BR ou Facture). |
-| **F06** | Ambiguïté Réf. Commande | `WARNING` | Numéro de bon de commande absent ou illisible sur la facture. |
+| **R01** | **Unit Price Discrepancy** | `WARNING` | Invoice Unit Price $\neq$ Purchase Order Unit Price. *(e.g. dossier-002: 120 MAD vs 140 MAD)* |
+| **R02** | **Quantity Overbilling** | `CRITICAL` | Invoiced Quantity $>$ Received and Accepted Quantity on Goods Receipt. |
+| **R03** | **Logistics Over-delivery** | `WARNING` | Received Quantity on Receipt $>$ Ordered Quantity on Purchase Order. |
+| **R04** | **Unordered Product Line** | `CRITICAL` | Item line present on Invoice or Receipt but absent from Purchase Order. |
+| **R05** | **Internal Invoice Inconsistency** | `CRITICAL` | Total Net + VAT $\neq$ Gross Total, or Sum of line items $\neq$ Net Total. |
+| **R06** | **Duplicate Invoice Suspicion** | `CRITICAL` | Identical invoice number and supplier ICE, or identical SHA-256 fingerprint. |
+| **R07** | **Missing Mandatory Document** | `CRITICAL` | Absence of at least one required piece (PO, Goods Receipt, or Invoice). |
+| **F06** | **Missing Product Reference** | `INFO` | Item line missing catalog product code. |
 
 ---
 
-## 🚀 Guide de Démarrage Rapide
+## 🚀 Step-by-Step Getting Started Guide
 
-### 1. Installation de l'environnement
+### 1. Clone Repository & Setup Environment
 
 ```powershell
-# Cloner le dépôt
+# Clone the repository
 git clone https://github.com/Yousra-khallou/AchatClair.git
 cd AchatClair
 
-# Créer et activer l'environnement virtuel
+# Create and activate a Python virtual environment
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 
-# Installer les dépendances
+# Install project dependencies
 pip install -r requirements.txt
 ```
 
-### 2. Configuration des variables d'environnement
+### 2. Configure Environment Variables (`.env`)
 
-Copiez `.env.example` en `.env` et renseignez votre clé Gemini pour le VLM :
-```bash
+Copy `.env.example` to `.env`:
+```powershell
 cp .env.example .env
 ```
-Ajoutez dans `.env` :
+Ensure your Gemini API key is provided:
 ```env
-GEMINI_API_KEY=votre_cle_api_google_ai_studio
+GEMINI_API_KEY=your_google_ai_studio_api_key
 GEMINI_MODEL=gemini-3.5-flash
 ```
 
-### 3. Lancer la stack PostgreSQL & MinIO (Docker)
+---
+
+### 3. Start Docker Infrastructure (PostgreSQL & MinIO S3)
 
 ```powershell
-docker-compose up -d postgres minio
+# Start database, MinIO object storage, and bucket auto-initialization
+docker compose up -d postgres minio minio-init
 ```
-* PostgreSQL s'initialise automatiquement avec les schémas `prod` et `bench` via `docker/postgres/init.sql`.
 
-### 4. Lancer l'ingestion VLM sur les pièces non natives
-
-Le script inspecte automatiquement les fichiers et ne traite que les scans/photos :
-
+Verify that containers are up and healthy:
 ```powershell
-# Mode simulation (vérifie l'auto-détection sans appel API)
-python scripts/extract_vlm.py --dry-run
+docker compose ps
+```
+- **PostgreSQL**: `localhost:5432` (`prod.*` and `bench.*` schemas automatically initialized via `docker/postgres/init.sql`).
+- **MinIO S3 API**: `localhost:9000`
+- **MinIO Web Console**: `localhost:9001` (login: `minioadmin` / `minioadmin`)
+- **Default Buckets**: `achats-raw`, `achats-processed`, `achats-reports`
 
-# Extraire un dossier précis (ex: dossier-002 ou dossier-011 avec rature)
-python scripts/extract_vlm.py --dossier dossier-002
+---
 
-# Extraire un fichier PDF spécifique arbitraire
-python scripts/extract_vlm.py --pdf chemin/vers/document.pdf
+### 4. Upload Purchase Dossiers to MinIO S3 (Landing Zone)
+
+Populate the object storage bucket with the raw incoming documents:
+```powershell
+# Push all 30 purchase dossiers to MinIO 'achats-raw'
+python scripts/sync_minio.py push
+
+# Verify the list of dossiers stored in MinIO
+python scripts/sync_minio.py list
 ```
 
-### 5. Lancer l'interface Streamlit
+---
+
+### 5. Load Ground Truth into PostgreSQL (`bench.*`)
+
+Load the 30 annotated benchmark cases into the benchmark relational schema:
+```powershell
+python scripts/load_bench.py --host localhost
+```
+*Expected output: 30 dossiers, 94 documents, 158 lines, 61 handwritten traces, and 24 expected alerts loaded.*
+
+---
+
+### 6. Run the End-to-End Pipeline Orchestrator
+
+The [`scripts/pipeline_orchestrator.py`](file:///c:/Users/hp/Desktop/AchatClair/scripts/pipeline_orchestrator.py) script automates the complete pipeline: **MinIO ('achats-raw') $\rightarrow$ Router $\rightarrow$ VLM/Native $\rightarrow$ 3-Way Matching $\rightarrow$ MinIO ('achats-processed') $\rightarrow$ PostgreSQL ('prod.*')**.
+
+#### A. In-Memory Simulation Mode (`--dry-run`):
+Inspects, extracts, and computes rules in memory without modifying the database or S3:
+```powershell
+python scripts/pipeline_orchestrator.py --dossier dossier-002 --source minio --dry-run
+```
+
+#### B. Production Run (Full Persistence):
+Streams documents from MinIO, extracts content via Gemini Vision, computes 3-way matching rules, uploads extracted JSON to MinIO, and persists relational records to PostgreSQL:
+```powershell
+python scripts/pipeline_orchestrator.py --dossier dossier-002 --source minio --host localhost
+```
+
+---
+
+### 7. Launch the Streamlit Web Interface
 
 ```powershell
 streamlit run ui/app.py
 ```
-Ouvrez votre navigateur à l'adresse `http://localhost:8501` pour auditer les dossiers et visualiser les alertes.
+Open **[http://localhost:8501](http://localhost:8501)** in your browser to inspect documents side-by-side, review detected alerts (e.g., R01 on dossier-002), and record human audit validation decisions.
 
 ---
 
-## 🧪 Tests Unitaires
+### 8. Run Unit & Schema Tests
 
-Pour valider l'intégrité des modèles Pydantic, la gestion des ratures manuscrites et la conversion PDF :
+Validate Pydantic models, handwritten trace handling, and PDF-to-image rasterization:
 ```powershell
 python scripts/test_vlm_pipeline.py
 ```
 
 ---
 
-## 📦 Historique & Prototypes
+## 👥 Team Responsibilities
 
-Les explorations préliminaires d'OCR local (MinerU, Docling, Ollama) ont été archivées dans [legacy_archive/](file:///c:/Users/hp/Desktop/AchatClair/legacy_archive/) avec leur documentation dédiée.
+- **Yousra Khallou**: Architecture of the Multimodal VLM Ingestion Pipeline (Google Gemini), Autonomous Scan/Mixed Document Classifier, Crossed-out Values / Handwritten Trace Extraction, MinIO S3 Integration, and Master Pipeline Orchestrator.
+- **Amina Dourdi**: Document Image Quality Control (Laplacian blur score, deskewing, resolution checks).
+- **Firdawss Elhaddouchi**: Initial VLM Benchmarks and Local Vision LLM Exploration (Ollama).
+- **Omaima El Ghalbouni**: Markdown Text Pipeline, PostgreSQL Relational Persistence (`prod.*` / `bench.*`), and Evaluation Benchmark Metrics (P3).

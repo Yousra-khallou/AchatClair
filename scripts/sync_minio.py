@@ -31,7 +31,7 @@ def run_mc_command(mc_args: list[str]) -> subprocess.CompletedProcess:
         "cgr.dev/chainguard/minio-client",
         "-C", "/root/.mc"
     ] + mc_args
-    return subprocess.run(cmd, capture_output=True, text=True)
+    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def ensure_alias():

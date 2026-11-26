@@ -18,9 +18,14 @@ class ReconciliationEngine:
     Core principle: 'AI extracts, code controls, human validates.'
     """
 
-    def __init__(self, price_tolerance_mad: Decimal = Decimal("0.00"), total_tolerance_mad: Decimal = Decimal("0.05")):
-        self.price_tolerance = price_tolerance_mad
-        self.total_tolerance = total_tolerance_mad
+    def __init__(
+        self,
+        price_tolerance_mad: Decimal = Decimal("0.00"),
+        total_tolerance_mad: Decimal = Decimal("0.05"),
+        **kwargs,
+    ):
+        self.price_tolerance = kwargs.get("price_tolerance", price_tolerance_mad)
+        self.total_tolerance = kwargs.get("total_tolerance", total_tolerance_mad)
 
     def reconcile(
         self,

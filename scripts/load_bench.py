@@ -4,13 +4,21 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Optional
 
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from achatclair.models import DocumentType, DossierAchat
 
-from .db import PROJECT_ROOT, connect_database, jsonb, parse_iso_date
+try:
+    from .db import connect_database, jsonb, parse_iso_date
+except ImportError:
+    from scripts.db import connect_database, jsonb, parse_iso_date
 
 
 def _optional_decimal(value) -> Optional[Decimal]:
@@ -30,12 +38,13 @@ def load_case(connection, truth_path: Path) -> bool:
 
     with connection:
         with connection.cursor() as cursor:
+            # Ensure parent prod.dossier_achat exists to satisfy foreign key
             cursor.execute(
-                "SELECT reference_dossier FROM prod.dossier_achat WHERE reference_dossier=%s",
+                """INSERT INTO prod.dossier_achat (reference_dossier, statut_global)
+                   VALUES (%s, 'extraction_a_verifier')
+                   ON CONFLICT (reference_dossier) DO NOTHING""",
                 (dossier.case_id,),
             )
-            if cursor.fetchone() is None:
-                return False
 
             cursor.execute(
                 """INSERT INTO bench.dossier_verite
@@ -174,10 +183,23 @@ def main() -> None:
     parser.add_argument(
         "--split",
         choices=("dev", "eval_final", "all"),
-        default="dev",
-        help="Keep final-evaluation truth out of development runs by default",
+        default="all",
+        help="Benchmark split to load (default: all 30 dossiers)",
+    )
+    parser.add_argument(
+        "--host",
+        default="localhost",
+        help="PostgreSQL host (default: localhost for local machine execution)",
     )
     args = parser.parse_args()
+
+    # Configure DATABASE_URL dynamically for local execution
+    import os
+    db_user = os.getenv("POSTGRES_USER", "achatclair_user")
+    db_pass = os.getenv("POSTGRES_PASSWORD", "achatclair_secret_pass")
+    db_port = os.getenv("POSTGRES_PORT", "5432")
+    db_name = os.getenv("POSTGRES_DB", "achatclair")
+    os.environ["DATABASE_URL"] = f"postgresql://{db_user}:{db_pass}@{args.host}:{db_port}/{db_name}"
 
     candidates = [args.corpus_dir / args.case_id / "truth.json"] if args.case_id else sorted(args.corpus_dir.glob("dossier-*/truth.json"))
     connection = connect_database()

@@ -34,7 +34,7 @@ class MinIOClient:
             "cgr.dev/chainguard/minio-client",
             "-C", "/root/.mc"
         ] + args
-        return subprocess.run(cmd, capture_output=True, text=True)
+        return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
     def _ensure_alias(self):
         user = os.getenv("MINIO_ROOT_USER", "minioadmin")
