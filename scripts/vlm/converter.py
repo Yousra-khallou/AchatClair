@@ -1,6 +1,6 @@
 """
-converter.py - Utilitaires de conversion PDF vers images et hachage cryptographique.
-Utilise PyMuPDF (pymupdf / fitz) pour un rendu d'image haute fidélité sans dépendance poppler externe.
+converter.py - PDF-to-image conversion and cryptographic hashing utilities.
+Uses PyMuPDF (pymupdf / fitz) for high-fidelity rasterization without external poppler dependencies.
 """
 
 import hashlib
@@ -11,7 +11,7 @@ import pymupdf
 
 
 def compute_sha256(file_path: Path) -> str:
-    """Calcule le hash SHA-256 d'un fichier binaire."""
+    """Compute the SHA-256 hash of a binary file."""
     h = hashlib.sha256()
     with open(file_path, "rb") as f:
         while chunk := f.read(65536):
@@ -21,23 +21,23 @@ def compute_sha256(file_path: Path) -> str:
 
 def pdf_to_images(pdf_path: Path, dpi: int = 200) -> List[Tuple[int, Image.Image]]:
     """
-    Convertit chaque page d'un document PDF en image PIL haute résolution.
+    Convert each page of a PDF document into a high-resolution PIL Image.
     
     Args:
-        pdf_path: Chemin absolu ou relatif vers le fichier PDF.
-        dpi: Résolution d'échantillonnage (200 DPI recommandé pour OCR/VLM).
+        pdf_path: Path to the PDF file.
+        dpi: Sampling resolution (200 DPI recommended for OCR/VLM document extraction).
         
     Returns:
-        Liste de tuples (numero_page_base_1, PIL_Image).
+        List of tuples (1-based page number, PIL Image).
     """
     pdf_path = Path(pdf_path)
     if not pdf_path.exists():
-        raise FileNotFoundError(f"Fichier PDF introuvable : {pdf_path}")
+        raise FileNotFoundError(f"PDF file not found: {pdf_path}")
         
     doc = pymupdf.open(str(pdf_path))
     images = []
     
-    zoom = dpi / 72.0  # Résolution de base PDF = 72 DPI
+    zoom = dpi / 72.0  # Base PDF resolution is 72 DPI
     mat = pymupdf.Matrix(zoom, zoom)
     
     for page_idx in range(len(doc)):

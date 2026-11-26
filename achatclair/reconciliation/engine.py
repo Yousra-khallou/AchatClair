@@ -1,6 +1,6 @@
 """
-engine.py - Moteur de rapprochement déterministe à 3 voies (3-Way Matching).
-Exécute les règles R01 à R07 et F06 sur un DossierAchat pour produire un ReconciliationResult.
+engine.py - Deterministic 3-Way Matching reconciliation engine.
+Executes business rules R01 through R07 and F06 on a DossierAchat to produce a ReconciliationResult.
 """
 
 from decimal import Decimal
@@ -14,8 +14,8 @@ from ..models import (
 
 class ReconciliationEngine:
     """
-    Moteur de contrôle déterministe d'AchatClair.
-    Principe : 'L'IA extrait, le code contrôle, l'humain valide.'
+    Deterministic control engine for AchatClair.
+    Core principle: 'AI extracts, code controls, human validates.'
     """
 
     def __init__(self, price_tolerance_mad: Decimal = Decimal("0.00"), total_tolerance_mad: Decimal = Decimal("0.05")):
@@ -30,7 +30,7 @@ class ReconciliationEngine:
         invoice_hashes: Optional[Dict[str, str]] = None,
     ) -> ReconciliationResult:
         """
-        Exécute l'ensemble des règles de contrôle sur le dossier d'achat.
+        Execute all 3-way matching control rules on the purchase dossier.
         """
         alerts: List[ReconciliationAlert] = []
         status = ReconciliationStatus.AUCUN_ECART
@@ -40,17 +40,17 @@ class ReconciliationEngine:
         fac_list = dossier.get_factures()
 
         # ---------------------------------------------------------------------
-        # RÈGLE R07 : Contrôle des pièces manquantes
+        # RULE R07: Missing mandatory documents control
         # ---------------------------------------------------------------------
         if bc is None or len(br_list) == 0 or len(fac_list) == 0:
             status = ReconciliationStatus.PIECES_MANQUANTES
             missing = []
             if bc is None:
-                missing.append("Bon de commande")
+                missing.append("Purchase Order")
             if len(br_list) == 0:
-                missing.append("Bon de réception")
+                missing.append("Goods Receipt")
             if len(fac_list) == 0:
-                missing.append("Facture")
+                missing.append("Invoice")
 
             alerts.append(ReconciliationAlert(
                 rule=RuleCode.R07_PIECES_MANQUANTES.value,
@@ -60,13 +60,13 @@ class ReconciliationEngine:
                     "br": f"{len(br_list)} present(s)" if br_list else "absent",
                     "facture": f"{len(fac_list)} present(s)" if fac_list else "absent"
                 },
-                delta=f"Piece(s) manquante(s) : {', '.join(missing)}",
+                delta=f"Missing document(s): {', '.join(missing)}",
                 unit="document",
                 documents=[d.document_id for d in dossier.documents],
                 pages=[1],
-                note="Rapprochement 3-way matching incomplet : pieces obligatoires manquantes.",
+                note="Incomplete 3-way matching: mandatory documents missing.",
                 severity=AlertSeverity.CRITICAL,
-                recommended_action="Réclamer la pièce manquante auprès du fournisseur ou du magasin."
+                recommended_action="Request missing piece from supplier or warehouse."
             ))
 
         # F06 follows the report: flag line items that have no product reference.
@@ -79,16 +79,16 @@ class ReconciliationEngine:
                         rule=RuleCode.F06_REFERENCE_PRODUIT_MANQUANTE.value,
                         line_ref=line.designation,
                         values={"product_reference": None, "description": line.designation},
-                        delta="Référence produit absente",
-                        unit="champ_documentaire",
+                        delta="Missing product reference",
+                        unit="document_field",
                         documents=[document.document_id],
                         pages=[line.page_source],
-                        note="Ligne sans référence article, selon la règle F06 du rapport.",
+                        note="Line item missing product reference code (F06).",
                         severity=AlertSeverity.INFO,
-                        recommended_action="Vérifier la référence produit dans le bon de commande."
+                        recommended_action="Verify product reference against the purchase order."
                     ))
 
-        # Si les pièces minimales ne permettent pas un rapprochement ligne à ligne, on retourne
+        # If baseline pieces do not allow line-by-line reconciliation, return early
         if bc is None or len(fac_list) == 0:
             return ReconciliationResult(
                 case_id=dossier.case_id,
@@ -97,7 +97,7 @@ class ReconciliationEngine:
             )
 
         # ---------------------------------------------------------------------
-        # RÈGLE R06 : Contrôle de suspicion de doublon
+        # RULE R06: Duplicate invoice suspicion control
         # ---------------------------------------------------------------------
         seen_number_keys: Set[str] = set()
         seen_hashes: Set[str] = set()
@@ -122,7 +122,7 @@ class ReconciliationEngine:
                 seen_hashes.add(file_hash)
             if duplicate_number or duplicate_hash:
                 status = ReconciliationStatus.ECART_DETECTE
-                reason = "Même numéro fournisseur/facture" if duplicate_number else "Même empreinte SHA-256"
+                reason = "Identical supplier/invoice number" if duplicate_number else "Identical SHA-256 fingerprint"
                 alerts.append(ReconciliationAlert(
                     rule=RuleCode.R06_DOUBLON.value,
                     line_ref=None,
@@ -131,17 +131,17 @@ class ReconciliationEngine:
                         "supplier_ice": dossier.supplier.ice,
                         "sha256": file_hash,
                     },
-                    delta=f"Facture déjà enregistrée : {reason}",
-                    unit="unicite_facture",
+                    delta=f"Invoice already registered: {reason}",
+                    unit="invoice_uniqueness",
                     documents=[fac.document_id],
                     pages=[1],
-                    note="Suspicion de doublon : même numéro fournisseur/facture ou même empreinte SHA-256.",
+                    note="Duplicate suspicion: duplicate invoice number or identical file fingerprint.",
                     severity=AlertSeverity.CRITICAL,
-                    recommended_action="Bloquer le paiement et vérifier le registre comptable."
+                    recommended_action="Block payment and inspect accounting ledger."
                 ))
 
         # ---------------------------------------------------------------------
-        # RÈGLE R05 : Contrôle de cohérence interne des montants facture
+        # RULE R05: Internal invoice arithmetic consistency control
         # ---------------------------------------------------------------------
         for fac in fac_list:
             if fac.totaux:
@@ -157,9 +157,9 @@ class ReconciliationEngine:
                         unit="MAD",
                         documents=[fac.document_id],
                         pages=[1],
-                        note="Incohérence interne facture : la somme des lignes HT diffère du total HT.",
+                        note="Internal invoice inconsistency: sum of line items != Total HT.",
                         severity=AlertSeverity.CRITICAL,
-                        recommended_action="Rejeter la facture pour erreur de calcul arithmétique."
+                        recommended_action="Reject invoice for arithmetic calculation error."
                     ))
                 if abs(fac.totaux.total_ttc - calc_ttc) > self.total_tolerance:
                     status = ReconciliationStatus.ECART_DETECTE
@@ -171,15 +171,15 @@ class ReconciliationEngine:
                         unit="MAD",
                         documents=[fac.document_id],
                         pages=[1],
-                        note="Incohérence interne facture : Total HT + TVA != Total TTC.",
+                        note="Internal invoice inconsistency: Total HT + VAT != Total TTC.",
                         severity=AlertSeverity.CRITICAL,
-                        recommended_action="Demander au fournisseur une facture rectificative."
+                        recommended_action="Request a corrected invoice from the supplier."
                     ))
 
-        # Indexation des lignes de commande (BC)
+        # Indexing purchase order lines (BC)
         bc_map = bc.get_lines_map()
         # ---------------------------------------------------------------------
-        # R04 checks both billed items and received items against the purchase order.
+        # RULE R04: Both billed items and received items against the purchase order
         # ---------------------------------------------------------------------
         for source_document in [*br_list, *fac_list]:
             for item_line in source_document.lignes:
@@ -191,17 +191,21 @@ class ReconciliationEngine:
                         rule=RuleCode.R04_PRODUIT_NON_COMMANDE.value,
                         line_ref=item_line.reference_produit or item_line.designation,
                         values={"bc": None, "facture" if is_invoice else "reception": item_line.designation},
-                        delta="Article absent du bon de commande",
+                        delta="Article missing from purchase order",
                         unit="article",
                         documents=[bc.document_id, source_document.document_id],
                         pages=[1, item_line.page_source],
-                        note=f"Ligne de {'facture' if is_invoice else 'réception'} ('{item_line.designation}') sans correspondance au bon de commande.",
+                        note=f"{'Invoice' if is_invoice else 'Receipt'} item ('{item_line.designation}') without matching Purchase Order line.",
                         severity=AlertSeverity.CRITICAL,
-                        recommended_action="Refuser la ligne et demander une facture rectificative."
+                        recommended_action="Refuse the line and request a revised invoice."
                     ))
 
+        # Cumulative totals across receipts and invoices
+        cumul_rec = dossier.cumul_quantites_receptionnees()
+        cumul_fac = dossier.cumul_quantites_facturees()
+
         # ---------------------------------------------------------------------
-        # RÈGLES R01, R02, R03 : Contrôle ligne par ligne
+        # RULES R01, R02, R03: Line-by-line 3-way matching controls
         # ---------------------------------------------------------------------
         for key, l_bc in bc_map.items():
             ref = l_bc.reference_produit
@@ -217,7 +221,7 @@ class ReconciliationEngine:
             )
             qte_facturee_totale = cumul_fac.get(key, Decimal("0.00"))
 
-            # R01 : Contrôle du Prix Unitaire HT
+            # R01: Unit price control (PO vs Invoice)
             for fac in fac_list:
                 l_fac = fac.get_lines_map().get(key)
                 if l_fac and l_fac.prix_unitaire_ht is not None:
@@ -230,15 +234,15 @@ class ReconciliationEngine:
                             line_ref=ref,
                             values={"bc": str(pu_bc), "facture": str(pu_fac)},
                             delta=str(delta_p),
-                            unit="MAD par unite",
+                            unit="MAD per unit",
                             documents=[bc.document_id, fac.document_id],
                             pages=[l_bc.page_source, l_fac.page_source],
-                            note="Écart de prix unitaire HT ; ne pas additionner avec R02.",
+                            note="Unit price discrepancy (HT); do not add with R02.",
                             severity=AlertSeverity.WARNING,
-                            recommended_action=f"Contester le surcoût de {delta_p} MAD / unité auprès du fournisseur."
+                            recommended_action=f"Dispute price overcharge of {delta_p} MAD / unit with supplier."
                         ))
 
-            # R02 : Quantité facturée > Quantité reçue et acceptée
+            # R02: Invoiced quantity > Accepted received quantity
             if br_list and qte_facturee_totale > qte_acceptee_totale:
                 status = ReconciliationStatus.ECART_DETECTE
                 delta_q = qte_facturee_totale - qte_acceptee_totale
@@ -250,12 +254,12 @@ class ReconciliationEngine:
                     unit=l_bc.unite or "piece",
                     documents=[br_list[0].document_id, fac_list[0].document_id],
                     pages=[1, 1],
-                    note="Quantité facturée supérieure à la quantité réceptionnée et acceptée.",
+                    note="Invoiced quantity exceeds accepted and inspected received quantity.",
                     severity=AlertSeverity.CRITICAL,
-                    recommended_action=f"Demander un avoir pour les {delta_q} unités non réceptionnées."
+                    recommended_action=f"Request credit note for {delta_q} unreceived units."
                 ))
 
-            # R03 : Quantité reçue > Quantité commandée
+            # R03: Received quantity > Ordered quantity
             if br_list and qte_recue_totale > qte_bc:
                 status = ReconciliationStatus.ECART_DETECTE
                 delta_rec = qte_recue_totale - qte_bc
@@ -267,12 +271,12 @@ class ReconciliationEngine:
                     unit=l_bc.unite or "piece",
                     documents=[bc.document_id, br_list[0].document_id],
                     pages=[l_bc.page_source, 1],
-                    note="Quantité réceptionnée supérieure à la commande initiale.",
+                    note="Received quantity exceeds initial purchase order quantity.",
                     severity=AlertSeverity.WARNING,
-                    recommended_action="Régulariser par un avenant au bon de commande ou renvoyer le surplus."
+                    recommended_action="Regularize via purchase order amendment or return surplus."
                 ))
 
-        # Synthèse globale
+        # Global totals summary
         tot_fac_ttc = sum((fac.totaux.total_ttc if fac.totaux else Decimal("0.00")) for fac in fac_list)
         tot_bc_ttc = bc.totaux.total_ttc if bc.totaux else Decimal("0.00")
         summary = ReconciliationSummary(
@@ -292,3 +296,7 @@ class ReconciliationEngine:
             alerts=alerts,
             summary=summary
         )
+
+    def evaluate(self, dossier: DossierAchat) -> ReconciliationResult:
+        """Alias for reconcile method to ensure API compatibility."""
+        return self.reconcile(dossier)

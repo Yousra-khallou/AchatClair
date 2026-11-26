@@ -1,7 +1,8 @@
 """
-detector.py - Détecteur autonome de nature documentaire pour la production.
-Détermine automatiquement si un document reçu (PDF, image, docx) est nativement numérique,
-un scan pur, ou un document mixte (avec tampons/ratures superposés), SANS aucun fichier manifest.
+detector.py - Autonomous document nature detector for production.
+Deterministically classifies incoming documents (PDF, image, docx) as native digital,
+pure scan, or mixed (containing overlaid stamps, ink, or handwritten corrections),
+WITHOUT any manifest.csv dependency.
 """
 
 from enum import Enum
@@ -12,16 +13,16 @@ import pymupdf
 
 
 class DocumentNature(str, Enum):
-    NATIF_PUR = "natif_pur"        # PDF vectoriel 100% numérique sans calque image
-    SCAN_PUR = "scan_pur"          # Scan, photo ou image rasterisée (texte extrait < seuil)
-    MIXTE = "mixte"                # PDF numérique contenant des images superposées (tampons, ratures, signatures)
-    IMAGE_BRUTE = "image_brute"    # Fichier image direct (PNG, JPG, TIFF)
-    DOCX = "docx"                  # Document Word bureautique
-    INCONNU = "inconnu"            # Format non reconnu
+    NATIF_PUR = "natif_pur"        # 100% vector digital PDF without any raster image layer
+    SCAN_PUR = "scan_pur"          # Scan, photograph or rasterized image (extracted text < threshold)
+    MIXTE = "mixte"                # Digital vector PDF containing overlaid bitmap images (stamps, signatures, corrections)
+    IMAGE_BRUTE = "image_brute"    # Direct raster image file (PNG, JPG, TIFF)
+    DOCX = "docx"                  # Office Word document
+    INCONNU = "inconnu"            # Unrecognized format
 
 
 class InspectionResult(BaseModel):
-    """Résultat de l'analyse structurelle du fichier entrant."""
+    """Result of the physical structural analysis of an incoming document."""
     fichier_nom: str
     chemin_complet: str
     extension: str
@@ -36,24 +37,24 @@ class InspectionResult(BaseModel):
 
 def inspect_document(file_path: Path, min_chars_per_page: int = 50) -> InspectionResult:
     """
-    Analyse un fichier entrant pour déterminer de façon autonome et déterministe
-    sa nature technique et la stratégie d'ingestion optimale.
+    Analyzes an incoming file to deterministically establish its technical nature
+    and the optimal ingestion strategy.
     
-    Règles de classification :
-      - .docx -> DOCX (extraction bureautique python-docx)
-      - .png / .jpg / .jpeg / .tiff -> IMAGE_BRUTE (VLM obligatoire)
-      - .pdf :
-          * Si texte extrait total < min_chars_per_page -> SCAN_PUR (VLM obligatoire)
-          * Si texte extrait >= min_chars_per_page ET nb_images == 0 -> NATIF_PUR (Ingestion native rapide)
-          * Si texte extrait >= min_chars_per_page ET nb_images > 0 -> MIXTE (VLM recommandé pour tampons/ratures)
+    Classification rules:
+      - .docx -> DOCX (Office native extraction via python-docx)
+      - .png / .jpg / .jpeg / .tiff -> IMAGE_BRUTE (VLM required)
+      - .pdf:
+          * If total extracted characters < min_chars_per_page -> SCAN_PUR (VLM required)
+          * If total text >= min_chars_per_page AND nb_images == 0 -> NATIF_PUR (Fast native parser)
+          * If total text >= min_chars_per_page AND nb_images > 0 -> MIXTE (VLM recommended for stamps/corrections)
     """
     path = Path(file_path)
     if not path.exists():
-        raise FileNotFoundError(f"Fichier introuvable : {path}")
+        raise FileNotFoundError(f"File not found: {path}")
 
     ext = path.suffix.lower()
 
-    # 1. Traitement des fichiers bureautiques Word
+    # 1. Word office documents
     if ext == ".docx":
         return InspectionResult(
             fichier_nom=path.name,
@@ -64,10 +65,10 @@ def inspect_document(file_path: Path, min_chars_per_page: int = 50) -> Inspectio
             total_caracteres_texte=0,
             total_images_integrees=0,
             requires_vlm=False,
-            recommandation_moteur="python-docx (natif)",
+            recommandation_moteur="python-docx (native)",
         )
 
-    # 2. Traitement des images brutes directes
+    # 2. Direct raster image files
     if ext in [".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".webp"]:
         return InspectionResult(
             fichier_nom=path.name,
@@ -81,7 +82,7 @@ def inspect_document(file_path: Path, min_chars_per_page: int = 50) -> Inspectio
             recommandation_moteur="vlm_gemini (multimodal)",
         )
 
-    # 3. Traitement des fichiers PDF (Inspection du flux vectoriel et bitmap)
+    # 3. PDF documents (vector stream and bitmap layer inspection)
     if ext == ".pdf":
         try:
             doc = pymupdf.open(str(path))
@@ -95,7 +96,7 @@ def inspect_document(file_path: Path, min_chars_per_page: int = 50) -> Inspectio
                 total_caracteres_texte=0,
                 total_images_integrees=0,
                 requires_vlm=True,
-                recommandation_moteur="echec_ouverture_pdf",
+                recommandation_moteur="pdf_open_failure",
             )
 
         total_chars = 0
@@ -117,21 +118,21 @@ def inspect_document(file_path: Path, min_chars_per_page: int = 50) -> Inspectio
         nb_pages = len(doc)
         doc.close()
 
-        # Décision de classification déterministe
+        # Deterministic classification decision
         seuil_texte_total = min_chars_per_page * max(1, nb_pages)
         
         if total_chars < seuil_texte_total:
             nature = DocumentNature.SCAN_PUR
             requires_vlm = True
-            moteur = "vlm_gemini (multimodal - scan sans texte extractible)"
+            moteur = "vlm_gemini (multimodal - scan without extractable text)"
         elif total_images > 0:
             nature = DocumentNature.MIXTE
             requires_vlm = True
-            moteur = "vlm_gemini (multimodal - présence de calque image/tampon/rature)"
+            moteur = "vlm_gemini (multimodal - overlaid bitmap/stamp/handwritten trace)"
         else:
             nature = DocumentNature.NATIF_PUR
             requires_vlm = False
-            moteur = "pdfplumber (ingestion native vectorielle rapide)"
+            moteur = "pdfplumber (fast native vector ingestion)"
 
         return InspectionResult(
             fichier_nom=path.name,
@@ -146,7 +147,7 @@ def inspect_document(file_path: Path, min_chars_per_page: int = 50) -> Inspectio
             details_pages=details
         )
 
-    # Autre format non géré
+    # Unhandled formats
     return InspectionResult(
         fichier_nom=path.name,
         chemin_complet=str(path.resolve()),
@@ -156,5 +157,5 @@ def inspect_document(file_path: Path, min_chars_per_page: int = 50) -> Inspectio
         total_caracteres_texte=0,
         total_images_integrees=0,
         requires_vlm=False,
-        recommandation_moteur="format_non_supporte",
+        recommandation_moteur="unsupported_format",
     )

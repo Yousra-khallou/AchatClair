@@ -1,10 +1,10 @@
 """
-achatclair/storage/s3.py - Interface de stockage objet MinIO / S3.
+achatclair/storage/s3.py - MinIO / S3 Object Storage Interface.
 
-Permet au pipeline de :
-- Lister les dossiers dans `achats-raw`
-- Télécharger les pièces brutes pour extraction
-- Sauvegarder les fichiers d'extraction (JSON, audit) dans `achats-processed`
+Enables the pipeline to:
+- List purchase dossiers in 'achats-raw'.
+- Download raw documents for extraction.
+- Save extraction artifacts (JSON, audit reports) to 'achats-processed'.
 """
 
 import os
@@ -17,7 +17,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 class MinIOClient:
-    """Client MinIO opérant via Docker mc (robuste et découplé)."""
+    """MinIO Client operating via Docker mc (robust, decoupled, offline-ready)."""
 
     def __init__(self, endpoint: str = "http://minio:9000", alias: str = "myminio"):
         self.endpoint = endpoint
@@ -42,7 +42,7 @@ class MinIOClient:
         self._run_mc(["alias", "set", self.alias, self.endpoint, user, pwd])
 
     def list_dossiers(self, bucket: str = "achats-raw") -> List[str]:
-        """Retourne la liste des dossiers disponibles dans le bucket."""
+        """Return the list of purchase dossiers available in the bucket."""
         res = self._run_mc(["ls", f"{self.alias}/{bucket}/"])
         if res.returncode != 0:
             return []
@@ -56,7 +56,7 @@ class MinIOClient:
         return sorted(dossiers)
 
     def list_files_in_dossier(self, dossier_id: str, bucket: str = "achats-raw") -> List[str]:
-        """Liste les fichiers d'un dossier donné dans le bucket MinIO."""
+        """List files inside a given dossier in the MinIO bucket."""
         res = self._run_mc(["ls", f"{self.alias}/{bucket}/{dossier_id}/"])
         if res.returncode != 0:
             return []
@@ -69,7 +69,7 @@ class MinIOClient:
         return files
 
     def download_file(self, dossier_id: str, filename: str, dest_local_path: Path, bucket: str = "achats-raw") -> bool:
-        """Télécharge un fichier depuis MinIO vers un chemin local."""
+        """Download a file from MinIO to a local path."""
         dest_local_path.parent.mkdir(parents=True, exist_ok=True)
         rel_dest = dest_local_path.resolve().relative_to(PROJECT_ROOT).as_posix()
         src = f"{self.alias}/{bucket}/{dossier_id}/{filename}"
@@ -78,7 +78,7 @@ class MinIOClient:
         return res.returncode == 0
 
     def upload_processed_json(self, dossier_id: str, filename: str, data: Dict[str, Any], bucket: str = "achats-processed") -> bool:
-        """Sauvegarde un résultat JSON extrait dans le bucket achats-processed."""
+        """Save an extracted JSON result into the 'achats-processed' bucket."""
         temp_dir = PROJECT_ROOT / "vlm_output" / dossier_id
         temp_dir.mkdir(parents=True, exist_ok=True)
         local_file = temp_dir / filename

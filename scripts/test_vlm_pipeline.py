@@ -1,6 +1,6 @@
 """
-test_vlm_pipeline.py - Test unitaire et de validation du schéma d'extraction VLM.
-Vérifie la conformité des modèles Pydantic sur les cas complexes (ratures, scans, multi-pièces).
+test_vlm_pipeline.py - Unit and validation test for VLM extraction schemas.
+Verifies compliance of Pydantic models on edge cases (crossed-out values, scans, multi-document).
 """
 
 import sys
@@ -17,7 +17,7 @@ from scripts.vlm.converter import pdf_to_images, compute_sha256
 
 
 def test_schema_nominal_facture():
-    """Vérifie qu'une facture extraite valide respecte toutes les contraintes."""
+    """Verify that a valid extracted invoice complies with all constraints."""
     doc = ExtractedDocument(
         type_document="facture",
         numero_piece="FA-2026-0002",
@@ -53,16 +53,16 @@ def test_schema_nominal_facture():
     )
     assert doc.type_document == "facture"
     assert doc.totaux.total_ttc == 1680.0
-    print("✅ test_schema_nominal_facture passé.")
+    print("✅ test_schema_nominal_facture passed.")
 
 
 def test_schema_bon_reception_avec_rature():
     """
-    Vérifie la règle critique pour un Bon de Réception raturé :
-    - Pas de totaux financiers (totaux is None)
-    - Pas de prix unitaires (prix_unitaire_ht is None)
-    - quantite_recue garde la valeur imprimée (60.0)
-    - La trace manuscrite porte la correction (55.0)
+    Verify critical business rule for a goods receipt with crossed-out values:
+    - No financial totals (totaux is None)
+    - No unit prices (prix_unitaire_ht is None)
+    - quantite_recue retains the printed value (60.0)
+    - The handwritten trace carries the correction (55.0)
     """
     doc = ExtractedDocument(
         type_document="bon_reception",
@@ -75,14 +75,14 @@ def test_schema_bon_reception_avec_rature():
                 reference_produit="PAP-RAM-A4",
                 designation="Rame de papier A4 80g",
                 quantite_commandee=100.0,
-                quantite_recue=60.0, # Valeur imprimée lue
+                quantite_recue=60.0, # Printed value as read
                 quantite_acceptee=55.0,
                 restant_a_livrer=45.0,
                 prix_unitaire_ht=None,
                 montant_ligne_ht=None,
             )
         ],
-        totaux=None, # Aucun total financier sur BR
+        totaux=None, # Goods receipts must never have totals
         traces_manuscrites=[
             ExtractedTrace(
                 trace_id="trace-001",
@@ -98,11 +98,11 @@ def test_schema_bon_reception_avec_rature():
     assert doc.totaux is None
     assert doc.lignes[0].quantite_recue == 60.0
     assert doc.traces_manuscrites[0].valeur_manuscrite == "55"
-    print("✅ test_schema_bon_reception_avec_rature passé.")
+    print("✅ test_schema_bon_reception_avec_rature passed.")
 
 
 def test_converter_on_corpus():
-    """Vérifie la conversion sur un vrai scan du corpus."""
+    """Verify rasterizer conversion on an actual corpus scan."""
     test_pdf = PROJECT_ROOT / "corpus_final" / "cases" / "dossier-011" / "br_1.pdf"
     assert test_pdf.exists()
     images = pdf_to_images(test_pdf, dpi=150)
@@ -110,11 +110,11 @@ def test_converter_on_corpus():
     assert images[0][1].size[0] > 0
     sha = compute_sha256(test_pdf)
     assert len(sha) == 64
-    print(f"✅ test_converter_on_corpus passé ({test_pdf.name}, sha256={sha[:8]}...).")
+    print(f"✅ test_converter_on_corpus passed ({test_pdf.name}, sha256={sha[:8]}...).")
 
 
 if __name__ == "__main__":
     test_schema_nominal_facture()
     test_schema_bon_reception_avec_rature()
     test_converter_on_corpus()
-    print("\n🎉 Tous les tests unitaires du pipeline VLM sont validés !")
+    print("\n🎉 All VLM pipeline unit tests passed successfully!")
