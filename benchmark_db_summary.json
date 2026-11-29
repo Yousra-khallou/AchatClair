@@ -1,0 +1,84 @@
+{
+  "split_filter": "all",
+  "dossiers_bench": 30,
+  "dossiers_ingeres_prod": 1,
+  "status_accuracy": 1.0,
+  "status_matches": 1,
+  "status_evaluated": 1,
+  "alerts_global": {
+    "tp": 1,
+    "fp": 0,
+    "fn": 23,
+    "precision": 1.0,
+    "recall": 0.0417,
+    "f1_score": 0.0801
+  },
+  "by_degradation": {
+    "mixed": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 91
+    },
+    "original": {
+      "precision": 0.8947,
+      "recall": 0.0168,
+      "f1": 0.033,
+      "tp": 17,
+      "fp": 2,
+      "fn": 992
+    },
+    "original_docx": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 58
+    },
+    "photo_hard": {
+      "precision": 0.85,
+      "recall": 0.1589,
+      "f1": 0.2677,
+      "tp": 17,
+      "fp": 3,
+      "fn": 90
+    },
+    "scan_light": {
+      "precision": 0.7143,
+      "recall": 0.1099,
+      "f1": 0.1905,
+      "tp": 10,
+      "fp": 4,
+      "fn": 81
+    },
+    "scan_medium": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 97
+    }
+  },
+  "by_engine": {
+    "native_vector_vlm": {
+      "precision": 0.8947,
+      "recall": 0.8947,
+      "f1": 0.8947,
+      "tp": 17,
+      "fp": 2,
+      "fn": 2
+    },
+    "vlm_gemini_3.5_flash": {
+      "precision": 0.7941,
+      "recall": 0.871,
+      "f1": 0.8308,
+      "tp": 27,
+      "fp": 7,
+      "fn": 4
+    }
+  }
+}
