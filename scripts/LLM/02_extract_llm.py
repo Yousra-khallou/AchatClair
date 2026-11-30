@@ -13,6 +13,8 @@ import requests
 from scripts.LLM.common import MD, PRED, dossier_split
 from scripts.LLM.schema import build_schema, detect_doc_type, normalize_output
 
+LAST_STATS: dict = {}      # statistics of the last Ollama call (tokens, durations)
+
 BASE = """You are a precise information-extraction engine for Moroccan purchasing documents.
 The documents are in French. Return ONLY a JSON object that follows the given schema.
 
@@ -55,7 +57,11 @@ def post_ollama(model, md, url, schema, system, threads):
                      {"role": "user", "content": f"Document (Markdown):\n\n{md}"}]})
     if r.status_code != 200:
         raise RuntimeError(f"Ollama {r.status_code}: {r.text[:300]}")
-    return json.loads(r.json()["message"]["content"])
+    data = r.json()
+    LAST_STATS.clear()
+    LAST_STATS.update({k: data.get(k) for k in ("prompt_eval_count", "eval_count", "total_duration",
+                                               "load_duration", "eval_duration")})
+    return json.loads(data["message"]["content"])
 
 
 def post_anthropic(model, md, schema, system):

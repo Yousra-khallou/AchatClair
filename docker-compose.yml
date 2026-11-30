@@ -2,7 +2,39 @@
 # Architecture Multi-Conteneurs AchatClair (Docker Compose)
 # Conforme au Cahier des Charges Version 1.0 (§ 4 et § 5)
 # =============================================================================
-
+# Configuration commune aux services Airflow
+x-airflow-common: &airflow-common
+  build:
+    context: ./docker/airflow
+    dockerfile: Dockerfile
+  image: achatclair-airflow:local
+  env_file:
+    - .env
+  environment: &airflow-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://achatclair_user:${POSTGRES_PASSWORD}@postgres:5432/achatclair
+    AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: admin:admin
+    AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/logs/simple_auth_passwords.json
+    AIRFLOW__API__SECRET_KEY: ${AIRFLOW_SECRET_KEY:?Set AIRFLOW_SECRET_KEY}
+    AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_SECRET_KEY:?Set AIRFLOW_SECRET_KEY}
+    AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow-api-server:8080/execution/
+    MINIO_ENDPOINT: minio:9000
+    MINIO_SECURE: 'false'
+    MC_HOST_myminio: http://${MINIO_ROOT_USER:-minioadmin}:${MINIO_ROOT_PASSWORD:-minioadmin}@minio:9000
+    PIPELINE_POSTGRES_HOST: postgres
+    POSTGRES_PORT: '5432'
+  volumes:
+    - ./airflow/dags:/opt/airflow/dags
+    - airflow_logs:/opt/airflow/logs
+    - .:/opt/airflow/project
+  networks:
+    - achatclair-network
+  depends_on:
+    postgres:
+      condition: service_healthy
+    minio-init:
+      condition: service_completed_successfully
 services:
 
   # ---------------------------------------------------------------------------
@@ -60,20 +92,21 @@ services:
   # alpine + mc binary : évite les images distroless sans shell
   # ---------------------------------------------------------------------------
   minio-init:
-    image: python:3.11-alpine
+    image: cgr.dev/chainguard/minio-client:latest
     container_name: achatclair-minio-init
     depends_on:
       minio:
         condition: service_healthy
     environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
-      MINIO_BUCKET_RAW: ${MINIO_BUCKET_RAW:-achats-raw}
-      MINIO_BUCKET_PROCESSED: ${MINIO_BUCKET_PROCESSED:-achats-processed}
-      MINIO_BUCKET_REPORTS: ${MINIO_BUCKET_REPORTS:-achats-reports}
-    volumes:
-      - ./docker/minio/create-buckets.py:/create-buckets.py:ro
-    command: ["python", "/create-buckets.py"]
+      # defines an "alias" called local, so no config file or extra command is needed
+      MC_HOST_local: http://${MINIO_ROOT_USER:-minioadmin}:${MINIO_ROOT_PASSWORD:-minioadmin}@minio:9000
+    command:
+      - mb
+      - --ignore-existing
+      - local/${MINIO_BUCKET_RAW:-achats-raw}
+      - local/${MINIO_BUCKET_PROCESSED:-achats-processed}
+      - local/${MINIO_BUCKET_REPORTS:-achats-reports}
+    restart: "no"
     networks:
       - achatclair-network
 
@@ -125,6 +158,62 @@ services:
     networks:
       - achatclair-network
 
+  # 6. Initialisation de la base Airflow
+  airflow-init:
+    <<: *airflow-common
+    command: ['airflow', 'db', 'migrate']
+    restart: 'no'
+    networks:
+      - achatclair-network
+
+  # 7. Interface Airflow
+  airflow-api-server:
+    <<: *airflow-common
+    command: ['airflow', 'api-server']
+    ports:
+      - '127.0.0.1:8080:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+      - achatclair-network
+
+  # 8. Planification des workflows
+  airflow-scheduler:
+    <<: *airflow-common
+    command: ['airflow', 'scheduler']
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+      - achatclair-network
+
+  # 9. Chargement des DAGs
+  airflow-dag-processor:
+    <<: *airflow-common
+    command: ['airflow', 'dag-processor']
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
+      airflow-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    networks:
+      - achatclair-network
+
+
 # =============================================================================
 # VOLUMES PERSISTANTS & RÉSEAU DÉDIÉ
 # =============================================================================
@@ -135,6 +224,8 @@ volumes:
   minio_data:
     driver: local
     name: achatclair_minio_data
+  airflow_logs:
+
 
 networks:
   achatclair-network:

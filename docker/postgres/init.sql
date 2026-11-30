@@ -5,6 +5,9 @@
 --   2. Schema 'bench': Evaluation benchmark and ground truth (measuring extraction and rule-engine performance)
 -- =============================================================================
 
+CREATE USER airflow WITH PASSWORD 'admin';
+CREATE DATABASE airflow OWNER airflow;
+GRANT ALL PRIVILEGES ON DATABASE airflow TO airflow;
 -- UUIDs provide stable internal keys without relying on document numbers, which may be missing or duplicated.
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 
