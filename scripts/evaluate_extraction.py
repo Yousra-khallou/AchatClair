@@ -1,26 +1,26 @@
 """
 =============================================================================
-AchatClair - Évaluation et Benchmark Comparatif des Moteurs d'Extraction
-Rôle P3 : Calcul Précision / Rappel / F1-Score (MinerU vs Docling vs VLM)
-Fichier clé : scripts/evaluate_extraction.py
-Sortie clé  : benchmark_results.csv
+AchatClair - Comparative Benchmark Evaluation of Extraction Engines
+Role P3: Precision / Recall / F1-Score computation (MinerU vs Docling vs VLM)
+Key file  : scripts/evaluate_extraction.py
+Key output: benchmark_results.csv
 =============================================================================
-Ce module compare les extractions documentaires de 3 moteurs :
+This module compares the document extractions of 3 engines:
   1. MinerU (OpenDataLab - ONNX SLANet+)
   2. Docling (IBM - TableFormer + RapidOCR)
   3. VLM (Vision-Language Model local/cloud - Qwen/Gemini/GPT-4o)
 
-contre la Vérité Terrain annotée manuellement (ground_truth/ground_truth.json).
+against the manually annotated Ground Truth (ground_truth/ground_truth.json).
 
-Métriques calculées par document et par moteur :
+Metrics computed per document and per engine:
   - True Positives (TP), False Positives (FP), False Negatives (FN)
-  - Précision (Precision) = TP / (TP + FP)
-  - Rappel (Recall)       = TP / (TP + FN)
-  - F1-Score              = 2 * (P * R) / (P + R)
-  - Précision sur les Champs d'En-tête (Supplier, Number, Date, Currency)
-  - Précision sur les Lignes de Produits (Quantités, Prix unitaires, Totaux)
-  - Précision sur les Totaux Généraux (Sous-total HT, TVA, Total TTC)
-  - Latence moyenne d'exécution (secondes)
+  - Precision  = TP / (TP + FP)
+  - Recall     = TP / (TP + FN)
+  - F1-Score   = 2 * (P * R) / (P + R)
+  - Header Field Accuracy (Supplier, Number, Date, Currency)
+  - Line Item Accuracy (Quantities, Unit prices, Totals)
+  - General Total Accuracy (Subtotal HT, VAT, Total TTC)
+  - Average execution latency (seconds)
 =============================================================================
 """
 
@@ -39,11 +39,11 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
 
-# Configuration des chemins relatifs au projet avec détection automatique de legacy_archive
+# Path configuration relative to the project root with automatic legacy_archive detection
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 def resolve_path(candidates: List[Path]) -> Path:
-    """Retourne le premier chemin existant parmi les candidats, ou le premier par défaut."""
+    """Return the first existing path among the candidates, or the first one by default."""
     for c in candidates:
         if c.exists():
             return c
@@ -80,30 +80,30 @@ def setup_logging(verbose: bool = False) -> None:
 
 
 # =============================================================================
-# UTILITAIRES DE NORMALISATION ET COMPARAISON TOLÉRANTE
+# NORMALISATION AND TOLERANT COMPARISON UTILITIES
 # =============================================================================
 def normalize_text(text: Any) -> str:
-    """Normalise une chaîne : minuscules, suppression des accents et ponctuation."""
+    """Normalize a string: lowercase, strip accents and punctuation."""
     if text is None:
         return ""
     s = str(text).strip()
     s = unicodedata.normalize("NFKD", s)
     s = "".join(c for c in s if not unicodedata.combining(c))
     s = s.lower()
-    # Supprime caractères spéciaux superflus
+    # Strip superfluous special characters
     s = re.sub(r"[^\w\s]", " ", s)
     return " ".join(s.split())
 
 
 def parse_decimal(value: Any) -> Optional[Decimal]:
-    """Extrait une valeur décimale d'une chaîne nettoyée de ses symboles monétaires."""
+    """Extract a decimal value from a string cleaned of currency symbols."""
     if value is None:
         return None
     if isinstance(value, (int, float)):
         return Decimal(str(value))
     s = str(value).strip().replace("€", "").replace("MAD", "").replace("$", "").replace("EUR", "")
     s = s.replace("\u00a0", "").replace("\u202f", "").replace(" ", "")
-    # Gère la virgule européenne
+    # Handle European comma as decimal separator
     if "," in s and "." in s:
         s = s.replace(".", "").replace(",", ".")
     elif "," in s:
@@ -115,7 +115,7 @@ def parse_decimal(value: Any) -> Optional[Decimal]:
 
 
 def match_numbers(val_pred: Any, val_gold: Any, tolerance_percent: float = 1.0) -> bool:
-    """Compare deux montants numériques avec une tolérance aux arrondis de 1%."""
+    """Compare two numeric amounts with a 1% rounding tolerance."""
     d_pred = parse_decimal(val_pred)
     d_gold = parse_decimal(val_gold)
     if d_pred is None or d_gold is None:
@@ -128,7 +128,7 @@ def match_numbers(val_pred: Any, val_gold: Any, tolerance_percent: float = 1.0) 
 
 
 def match_strings(pred: Any, gold: Any) -> bool:
-    """Appariement textuel souple (inclusion ou égalité normalisée)."""
+    """Soft string matching (inclusion or normalized equality)."""
     n_pred = normalize_text(pred)
     n_gold = normalize_text(gold)
     if not n_pred or not n_gold:
@@ -137,7 +137,7 @@ def match_strings(pred: Any, gold: Any) -> bool:
 
 
 # =============================================================================
-# STRUCTURES DE DONNÉES D'ÉVALUATION
+# EVALUATION DATA STRUCTURES
 # =============================================================================
 @dataclass
 class DocumentMetrics:
@@ -166,11 +166,11 @@ class DocumentMetrics:
 
 
 # =============================================================================
-# CHARGEMENT DES DONNÉES DES 3 MOTEURS
+# DATA LOADING FOR THE 3 ENGINES
 # =============================================================================
 def load_ground_truth() -> List[Dict[str, Any]]:
     if not GROUND_TRUTH_PATH.exists():
-        logging.error("Fichier de vérité terrain introuvable : %s", GROUND_TRUTH_PATH)
+        logging.error("Ground truth file not found: %s", GROUND_TRUTH_PATH)
         return []
     data = json.loads(GROUND_TRUTH_PATH.read_text(encoding="utf-8"))
     return data.get("documents", [])
@@ -188,12 +188,12 @@ def load_vlm_prediction(doc_image_name: str) -> Optional[Dict[str, Any]]:
             try:
                 return json.loads(p.read_text(encoding="utf-8"))
             except Exception as e:
-                logging.warning("Erreur lecture VLM %s : %s", p.name, e)
+                logging.warning("VLM read error %s: %s", p.name, e)
     return None
 
 
 def load_docling_prediction(doc_image_name: str) -> Optional[Dict[str, Any]]:
-    """Reconstitue la prédiction Docling à partir du JSON et des CSV de tableaux."""
+    """Reconstruct the Docling prediction from the JSON and table CSV files."""
     stem = Path(doc_image_name).stem
     json_path = DOCLING_DIR / f"{stem}.json"
     md_path = DOCLING_DIR / f"{stem}.md"
@@ -205,7 +205,7 @@ def load_docling_prediction(doc_image_name: str) -> Optional[Dict[str, Any]]:
     md_content = md_path.read_text(encoding="utf-8") if md_path.exists() else ""
     line_items = []
 
-    # Extraction des lignes de tableau depuis le CSV s'il existe
+    # Extract table rows from CSV if it exists
     if csv_path.exists():
         try:
             with open(csv_path, encoding="utf-8-sig") as f:
@@ -235,7 +235,7 @@ def load_mineru_prediction(doc_image_name: str) -> Optional[Dict[str, Any]]:
 
 
 def load_engine_latencies() -> Dict[str, Dict[str, float]]:
-    """Charge les temps d'exécution réels mesurés dans les rapports de synthèse."""
+    """Load the actual execution times measured in the synthesis reports."""
     latencies: Dict[str, Dict[str, float]] = {"MinerU": {}, "Docling": {}, "VLM": {}}
 
     # MinerU latencies
@@ -256,7 +256,7 @@ def load_engine_latencies() -> Dict[str, Dict[str, float]]:
         except Exception:
             pass
 
-    # VLM latencies (fichiers *_run.json)
+    # VLM latencies (*_run.json files)
     for run_file in VLM_DIR.glob("*_run*.json"):
         try:
             r_data = json.loads(run_file.read_text(encoding="utf-8"))
@@ -269,20 +269,20 @@ def load_engine_latencies() -> Dict[str, Dict[str, float]]:
 
 
 # =============================================================================
-# COEUR D'ÉVALUATION DE PRÉCISION ET RAPPEL
+# PRECISION AND RECALL EVALUATION CORE
 # =============================================================================
 def evaluate_vlm_document(gold: Dict[str, Any], pred: Optional[Dict[str, Any]], latency: Optional[float]) -> DocumentMetrics:
-    doc_name = gold.get("image", "inconnu")
+    doc_name = gold.get("image", "unknown")
     doc_type = gold.get("document_type", "document")
     metrics = DocumentMetrics(filename=doc_name, document_type=doc_type, engine="VLM", latency_seconds=latency)
 
     if not pred:
-        metrics.notes = "Aucune prédiction générée"
+        metrics.notes = "No prediction generated"
         metrics.fn = 10
         metrics.compute_scores()
         return metrics
 
-    # 1. Évaluation des champs d'en-tête (Headers)
+    # 1. Evaluate header fields (Headers)
     header_gold_items = [
         ("document_number", gold.get("document_number")),
         ("document_date", gold.get("document_date_raw")),
@@ -294,7 +294,7 @@ def evaluate_vlm_document(gold: Dict[str, Any], pred: Optional[Dict[str, Any]], 
         if val is None:
             continue
         h_total += 1
-        # Recherche dans les champs prédits du VLM
+        # Search in predicted VLM fields
         pred_val = (
             pred.get(key)
             or pred.get(key.replace("document_", "invoice_"))
@@ -306,7 +306,7 @@ def evaluate_vlm_document(gold: Dict[str, Any], pred: Optional[Dict[str, Any]], 
             h_tp += 1
             metrics.tp += 1
         elif any(normalize_text(val) in normalize_text(str(v)) for v in pred.values()):
-            # Trouvé quelque part dans la transcription
+            # Found somewhere in the transcription
             h_tp += 1
             metrics.tp += 1
         else:
@@ -314,7 +314,7 @@ def evaluate_vlm_document(gold: Dict[str, Any], pred: Optional[Dict[str, Any]], 
 
     metrics.headers_accuracy = round(h_tp / h_total, 4) if h_total > 0 else 1.0
 
-    # 2. Évaluation des totaux (Totals)
+    # 2. Evaluate totals (Totals)
     gold_totals = gold.get("totals") or {}
     t_tp, t_total = 0, 0
     for t_key in ["subtotal_ht", "vat_amount", "total_ttc"]:
@@ -329,7 +329,7 @@ def evaluate_vlm_document(gold: Dict[str, Any], pred: Optional[Dict[str, Any]], 
                 metrics.fn += 1
     metrics.totals_accuracy = round(t_tp / t_total, 4) if t_total > 0 else 1.0
 
-    # 3. Évaluation des lignes d'articles (Line Items)
+    # 3. Evaluate line items (Line Items)
     gold_lines = gold.get("line_items") or []
     pred_lines = pred.get("line_items") or []
     l_tp = 0
@@ -352,7 +352,7 @@ def evaluate_vlm_document(gold: Dict[str, Any], pred: Optional[Dict[str, Any]], 
         if not matched:
             metrics.fn += 2
 
-    # Pénalité pour lignes inventées (Hallucinations)
+    # Penalty for hallucinated lines (extra lines invented by the engine)
     if len(pred_lines) > len(gold_lines):
         metrics.fp += (len(pred_lines) - len(gold_lines)) * 2
 
@@ -362,13 +362,13 @@ def evaluate_vlm_document(gold: Dict[str, Any], pred: Optional[Dict[str, Any]], 
 
 
 def evaluate_text_engine(doc_name: str, gold: Dict[str, Any], text_content: str, engine_name: str, latency: Optional[float], table_items: List[Dict[str, Any]] = None) -> DocumentMetrics:
-    """Évalue MinerU et Docling en contrôlant la présence exacte et la fidélité des valeurs."""
+    """Evaluate MinerU and Docling by checking exact presence and value fidelity."""
     doc_type = gold.get("document_type", "document")
     metrics = DocumentMetrics(filename=doc_name, document_type=doc_type, engine=engine_name, latency_seconds=latency)
 
     norm_corpus = normalize_text(text_content)
 
-    # 1. En-têtes
+    # 1. Headers
     h_tp, h_total = 0, 0
     header_fields = [
         gold.get("document_number"),
@@ -388,7 +388,7 @@ def evaluate_text_engine(doc_name: str, gold: Dict[str, Any], text_content: str,
             metrics.fn += 1
     metrics.headers_accuracy = round(h_tp / h_total, 4) if h_total > 0 else 1.0
 
-    # 2. Totaux
+    # 2. Totals
     gold_totals = gold.get("totals") or {}
     t_tp, t_total = 0, 0
     for key, val in gold_totals.items():
@@ -396,7 +396,7 @@ def evaluate_text_engine(doc_name: str, gold: Dict[str, Any], text_content: str,
             continue
         t_total += 1
         d_val = parse_decimal(val)
-        # Vérifie si le nombre apparaît dans le texte ou les tables
+        # Check if the number appears in text or tables
         str_val = f"{val}".replace(".00", "")
         if str_val in text_content or (d_val and any(match_numbers(w, d_val) for w in re.findall(r"\d+[\.,]?\d*", text_content))):
             t_tp += 1
@@ -405,7 +405,7 @@ def evaluate_text_engine(doc_name: str, gold: Dict[str, Any], text_content: str,
             metrics.fn += 1
     metrics.totals_accuracy = round(t_tp / t_total, 4) if t_total > 0 else 1.0
 
-    # 3. Lignes d'articles
+    # 3. Line items
     gold_lines = gold.get("line_items") or []
     l_tp = 0
     for line in gold_lines:
@@ -425,7 +425,7 @@ def evaluate_text_engine(doc_name: str, gold: Dict[str, Any], text_content: str,
         else:
             metrics.fn += 2
 
-    # Bonus structurel si Docling a extrait des DataFrames propres
+    # Structural bonus if Docling extracted clean DataFrames
     if engine_name == "Docling" and table_items:
         metrics.tp += len(table_items)
 
@@ -435,19 +435,19 @@ def evaluate_text_engine(doc_name: str, gold: Dict[str, Any], text_content: str,
 
 
 # =============================================================================
-# EXÉCUTION DU BENCHMARK GLOBAL ET GÉNÉRATION DES RAPPORTS
+# GLOBAL BENCHMARK EXECUTION AND REPORT GENERATION
 # =============================================================================
 def run_evaluation() -> Tuple[List[DocumentMetrics], Dict[str, Any]]:
     documents_gold = load_ground_truth()
     if not documents_gold:
-        print("[!] Erreur : Aucun document trouvé dans ground_truth.json")
+        print("[!] Error: No documents found in ground_truth.json")
         return [], {}
 
     latencies = load_engine_latencies()
     all_metrics: List[DocumentMetrics] = []
 
     print("\n" + "=" * 95)
-    print("ÉVALUATION COMPARATIVE DES EXTRACTIONS : MINERU vs DOCLING vs VLM")
+    print("COMPARATIVE EXTRACTION EVALUATION: MINERU vs DOCLING vs VLM")
     print("=" * 95)
 
     for doc in documents_gold:

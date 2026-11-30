@@ -1,29 +1,29 @@
 """
 =============================================================================
-AchatClair - Comparaison des 2 Schémas PostgreSQL : BENCH vs PROD
+AchatClair - Comparison of the 2 PostgreSQL Schemas: BENCH vs PROD
 =============================================================================
-Mission : Comparer les données réelles de vérité terrain (schéma `bench`)
-          avec les données extraites et calculées par le pipeline d'ingestion
-          et le moteur de rapprochement (schéma `prod`).
+Mission: Compare the ground-truth data (schema `bench`) with the data
+         extracted and computed by the ingestion pipeline and the
+         reconciliation engine (schema `prod`).
 
-Les 4 niveaux de comparaison :
-  1. Dossiers (`bench.dossier_verite` vs `prod.dossier_achat` / `prod.rapprochement_execution`)
-     -> Exactitude du statut global (`aucun_ecart_detecte`, `ecart_detecte`, etc.)
-  2. Pièces & En-têtes (`bench.piece_verite` vs `prod.document`)
-     -> Précision / Rappel / F1 sur type, numéro, date, références, totaux HT/TVA/TTC
-     -> Ventilation par moteur d'extraction et par niveau de dégradation
-  3. Lignes d'articles (`bench.ligne_verite` vs `prod.ligne_document`)
-     -> Précision / Rappel / F1 sur référence, désignation, quantités, prix, montants
-  4. Alertes métier R01-R07 (`bench.alerte_attendue` vs `prod.alerte_controle`)
-     -> Précision / Rappel / F1 des alertes de bout en bout + exactitude des deltas
+The 4 comparison levels:
+  1. Cases (`bench.dossier_verite` vs `prod.dossier_achat` / `prod.rapprochement_execution`)
+     -> Global status accuracy (`aucun_ecart_detecte`, `ecart_detecte`, etc.)
+  2. Documents & Headers (`bench.piece_verite` vs `prod.document`)
+     -> Precision / Recall / F1 on type, number, date, references, totals HT/TVA/TTC
+     -> Breakdown by extraction engine and degradation level
+  3. Line items (`bench.ligne_verite` vs `prod.ligne_document`)
+     -> Precision / Recall / F1 on reference, designation, quantities, prices, amounts
+  4. Business-rule alerts R01-R07 (`bench.alerte_attendue` vs `prod.alerte_controle`)
+     -> End-to-end Precision / Recall / F1 for alerts + delta accuracy
 
-Livrables générés à la racine (ou dans `--output-dir`) :
-  - benchmark_db_summary.json   : Synthèse globale JSON
-  - benchmark_db_dossiers.csv   : Comparaison dossier par dossier
-  - benchmark_db_fields.csv     : Précision / Rappel / F1 par champ (en-têtes & lignes)
-  - benchmark_db_alerts.csv     : Précision / Rappel / F1 par règle (R01..R07, F06)
+Generated outputs at the project root (or in `--output-dir`):
+  - benchmark_db_summary.json   : Global JSON summary
+  - benchmark_db_dossiers.csv   : Case-by-case comparison
+  - benchmark_db_fields.csv     : Precision / Recall / F1 per field (headers & lines)
+  - benchmark_db_alerts.csv     : Precision / Recall / F1 per rule (R01..R07, F06)
 
-Usage :
+Usage:
   python scripts/compare_bench_prod.py
   python scripts/compare_bench_prod.py --split dev
   python scripts/compare_bench_prod.py --output-dir scripts/results
@@ -58,10 +58,10 @@ except ImportError:
 
 
 # =============================================================================
-# UTILITAIRES DE NORMALISATION ET CHARGEMENT .ENV
+# NORMALISATION UTILITIES AND .ENV LOADING
 # =============================================================================
 def load_dotenv_if_needed() -> None:
-    """Charge .env à la racine du projet si DATABASE_URL n'est pas déjà défini."""
+    """Load the .env file at the project root if DATABASE_URL is not already set."""
     if os.getenv("DATABASE_URL"):
         return
     env_path = PROJECT_ROOT / ".env"
@@ -76,7 +76,7 @@ def load_dotenv_if_needed() -> None:
 
 
 def norm_text(value: Any) -> str:
-    """Normalise une chaîne (minuscules, sans accents, espaces simples)."""
+    """Normalise a string (lowercase, strip accents, collapse whitespace)."""
     if value is None:
         return ""
     text = unicodedata.normalize("NFKD", str(value).strip())
@@ -86,7 +86,7 @@ def norm_text(value: Any) -> str:
 
 
 def norm_code(value: Any) -> str:
-    """Normalise un identifiant (numéro de pièce, référence commande/produit)."""
+    """Normalise an identifier (document number, PO/product reference)."""
     if value is None:
         return ""
     return re.sub(r"[\s\-_/]+", "", norm_text(value))
@@ -132,17 +132,17 @@ def match_designation(pred: Any, gold: Any, threshold: float = 0.85) -> bool:
 
 
 # =============================================================================
-# COMPTEURS PRÉCISION / RAPPEL / F1
+# PRECISION / RECALL / F1 COUNTERS
 # =============================================================================
 @dataclass
 class ScoreCounter:
-    tp: int = 0  # Extrait et exact
-    fp: int = 0  # Extrait mais faux ou halluciné (absent de bench)
-    fn: int = 0  # Présent dans bench mais manqué/NULL dans prod
-    tn: int = 0  # Absent dans bench et absent dans prod
+    tp: int = 0  # Extracted and correct
+    fp: int = 0  # Extracted but wrong or hallucinated (not in bench)
+    fn: int = 0  # Present in bench but missed/NULL in prod
+    tn: int = 0  # Absent in bench and absent in prod
 
     def record(self, is_match_fn, pred: Any, gold: Any) -> str:
-        """Compare une valeur prod (pred) contre bench (gold) et met à jour TP/FP/FN/TN."""
+        """Compare a prod value (pred) against bench (gold) and update TP/FP/FN/TN."""
         p_empty = pred is None or (isinstance(pred, str) and pred.strip() == "")
         g_empty = gold is None or (isinstance(gold, str) and gold.strip() == "")
 
@@ -179,7 +179,7 @@ class ScoreCounter:
 
 
 # =============================================================================
-# REQUÊTES D'EXTRACTION DEPUIS BENCH ET PROD
+# DATA FETCH QUERIES FROM BENCH AND PROD
 # =============================================================================
 def fetch_bench_dossiers(cursor, split_filter: Optional[str] = None) -> List[Dict[str, Any]]:
     query = """
@@ -197,7 +197,7 @@ def fetch_bench_dossiers(cursor, split_filter: Optional[str] = None) -> List[Dic
 
 
 def fetch_prod_dossiers(cursor) -> Dict[str, Dict[str, Any]]:
-    """Charge l'état prod de chaque dossier avec sa dernière exécution de rapprochement."""
+    """Load the prod state of each case with its latest reconciliation execution."""
     cursor.execute("""
         SELECT
             d.id AS dossier_id,
@@ -320,7 +320,7 @@ def match_lines(
     bench_lines: List[Dict[str, Any]],
     prod_lines: List[Dict[str, Any]],
 ) -> Tuple[List[Tuple[Dict[str, Any], Optional[Dict[str, Any]]]], List[Dict[str, Any]]]:
-    """Apparie chaque ligne bench à sa meilleure ligne prod (par ref produit, puis numéro, puis désignation)."""
+    """Match each bench line to its best prod line (by product ref, then line number, then designation)."""
     used_prod_idx = set()
     pairs: List[Tuple[Dict[str, Any], Optional[Dict[str, Any]]]] = []
 
@@ -330,7 +330,7 @@ def match_lines(
         b_des = b.get("designation_attendue")
         matched_idx: Optional[int] = None
 
-        # 1. Par référence produit exacte
+        # 1. Exact product reference match
         if b_ref:
             for idx, p in enumerate(prod_lines):
                 if idx in used_prod_idx:
@@ -339,7 +339,7 @@ def match_lines(
                     matched_idx = idx
                     break
 
-        # 2. Sinon par désignation similaire
+        # 2. Otherwise match by similar designation
         if matched_idx is None:
             for idx, p in enumerate(prod_lines):
                 if idx in used_prod_idx:
@@ -348,7 +348,7 @@ def match_lines(
                     matched_idx = idx
                     break
 
-        # 3. Sinon par numéro de ligne
+        # 3. Otherwise match by line number
         if matched_idx is None and b_num is not None:
             for idx, p in enumerate(prod_lines):
                 if idx in used_prod_idx:
@@ -373,7 +373,7 @@ def evaluate_alerts_for_dossier(
     rule_counters: Dict[str, ScoreCounter],
     global_alert_counter: ScoreCounter,
 ) -> Tuple[int, int, int]:
-    """Compare les alertes attendues (`bench`) aux alertes générées (`prod`). Retourne (tp, fp, fn)."""
+    """Compare expected alerts (`bench`) against generated alerts (`prod`). Returns (tp, fp, fn)."""
     used_prod = set()
     tp = 0
     fn = 0
@@ -383,7 +383,7 @@ def evaluate_alerts_for_dossier(
         b_ref = norm_code(ba.get("ligne_ref"))
         found_idx: Optional[int] = None
 
-        # 1. Correspondance exacte (code_regle + ligne_ref)
+        # 1. Exact match (code_regle + ligne_ref)
         for idx, pa in enumerate(prod_alerts):
             if idx in used_prod:
                 continue
@@ -394,7 +394,7 @@ def evaluate_alerts_for_dossier(
                 found_idx = idx
                 break
 
-        # 2. Sinon correspondance sur code_regle seul (si ligne_ref absent ou non rattaché)
+        # 2. Otherwise match on code_regle alone (if ligne_ref is absent or not linked)
         if found_idx is None:
             for idx, pa in enumerate(prod_alerts):
                 if idx in used_prod:
@@ -425,7 +425,7 @@ def evaluate_alerts_for_dossier(
 
 
 # =============================================================================
-# PIPELINE PRINCIPAL DE COMPARAISON BENCH vs PROD
+# MAIN BENCH vs PROD COMPARISON PIPELINE
 # =============================================================================
 def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str, Any]:
     load_dotenv_if_needed()
@@ -448,8 +448,8 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
             prod_dossiers = fetch_prod_dossiers(cursor)
 
             if not bench_dossiers:
-                print("[!] Aucun dossier trouvé dans `bench.dossier_verite`.")
-                print("    Exécutez d'abord `load_bench.py` pour charger la vérité terrain.")
+                print("[!] No cases found in `bench.dossier_verite`.")
+                print("    Run `load_bench.py` first to load the ground truth.")
                 return {}
 
             for bd in bench_dossiers:
@@ -487,7 +487,7 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
                 if has_extracted_docs or p_pieces:
                     ingested_dossiers += 1
 
-                # 1. Comparaison du statut global du dossier
+                # 1. Compare global case status
                 prod_status = pd_rec.get("last_exec_statut") or pd_rec.get("statut_global")
                 status_ok = (prod_status == bd["statut_attendu"])
                 if pd_rec.get("last_execution_id") is not None:
@@ -495,7 +495,7 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
                     if status_ok:
                         status_matches += 1
 
-                # 2. Comparaison des pièces et de leurs lignes
+                # 2. Compare documents and their line items
                 for fname, bp in b_pieces.items():
                     pp = p_pieces.get(fname)
                     deg = bp.get("niveau_degradation") or "non_specifie"
@@ -517,7 +517,7 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
                         if pp:
                             engine_counters[eng].record(cmp_fn, p_val, g_val)
 
-                    # 3. Comparaison des lignes
+                    # 3. Compare line items
                     b_lignes = fetch_bench_lignes(cursor, str(bp["id"]))
                     p_lignes = fetch_prod_lignes(cursor, str(pp["id"])) if pp else []
                     pairs, extra_prod = match_lines(b_lignes, p_lignes)
@@ -540,13 +540,13 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
                             if pp:
                                 engine_counters[eng].record(cmp_fn, p_val, g_val)
 
-                    # Lignes supplémentaires inventées dans prod (FP)
+                    # Extra lines invented in prod (FP)
                     for extra in extra_prod:
                         field_counters["ligne.designation"].fp += 1
                         if pp:
                             engine_counters[eng].fp += 1
 
-                # 4. Comparaison des alertes
+                # 4. Compare business-rule alerts
                 a_tp, a_fp, a_fn = evaluate_alerts_for_dossier(
                     b_alerts, p_alerts, rule_counters, global_alert_counter
                 )
@@ -572,7 +572,7 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
         connection.close()
 
     # =========================================================================
-    # EXPORT DES RÉSULTATS CSV & JSON
+    # EXPORT CSV & JSON RESULTS
     # =========================================================================
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -638,21 +638,21 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
     summary_json.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # =========================================================================
-    # AFFICHAGE SYNTHÉTIQUE CONSOLE
+    # CONSOLE SUMMARY OUTPUT
     # =========================================================================
     print("\n" + "=" * 88)
-    print("COMPARAISON POSTGRESQL : BENCH (VÉRITÉ TERRAIN) vs PROD (INGESTION + RÈGLES)")
+    print("POSTGRESQL COMPARISON: BENCH (GROUND TRUTH) vs PROD (INGESTION + RULES)")
     print("=" * 88)
-    print(f"Dossiers dans bench : {len(dossier_rows)} | Ingérés dans prod : {ingested_dossiers}")
-    print(f"Exactitude du statut global : {status_matches}/{status_evaluated} ({summary['status_accuracy']*100:.1f}%)")
+    print(f"Cases in bench: {len(dossier_rows)} | Ingested in prod: {ingested_dossiers}")
+    print(f"Global status accuracy: {status_matches}/{status_evaluated} ({summary['status_accuracy']*100:.1f}%)")
     print(
-        f"Alertes de bout en bout     : P={global_alert_counter.precision*100:.1f}% | "
+        f"End-to-end alerts      : P={global_alert_counter.precision*100:.1f}% | "
         f"R={global_alert_counter.recall*100:.1f}% | F1={global_alert_counter.f1*100:.1f}% "
         f"(TP={global_alert_counter.tp}, FP={global_alert_counter.fp}, FN={global_alert_counter.fn})"
     )
 
-    print("\n--- Précision / Rappel par Champ (bench vs prod) ---")
-    print(f"{'Champ':<28} | {'TP':>4} | {'FP':>4} | {'FN':>4} | {'Précision':>9} | {'Rappel':>8} | {'F1':>8}")
+    print("\n--- Precision / Recall per Field (bench vs prod) ---")
+    print(f"{'Field':<28} | {'TP':>4} | {'FP':>4} | {'FN':>4} | {'Precision':>9} | {'Recall':>8} | {'F1':>8}")
     print("-" * 80)
     for field_name, cnt in sorted(field_counters.items()):
         print(
@@ -661,8 +661,8 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
         )
 
     if rule_counters:
-        print("\n--- Précision / Rappel par Règle Métier (Alertes) ---")
-        print(f"{'Règle':<10} | {'TP':>4} | {'FP':>4} | {'FN':>4} | {'Précision':>9} | {'Rappel':>8} | {'F1':>8}")
+        print("\n--- Precision / Recall per Business Rule (Alerts) ---")
+        print(f"{'Rule':<10} | {'TP':>4} | {'FP':>4} | {'FN':>4} | {'Precision':>9} | {'Recall':>8} | {'F1':>8}")
         print("-" * 65)
         for code, cnt in sorted(rule_counters.items()):
             print(
@@ -670,7 +670,7 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
                 f"{cnt.precision*100:>8.1f}% | {cnt.recall*100:>7.1f}% | {cnt.f1*100:>7.1f}%"
             )
 
-    print("\n[+] Fichiers générés :")
+    print("\n[+] Generated files:")
     print(f"    - {dossiers_csv}")
     print(f"    - {fields_csv}")
     print(f"    - {alerts_csv}")
@@ -682,19 +682,19 @@ def compare_databases(split_filter: Optional[str], output_dir: Path) -> Dict[str
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Compare les schémas PostgreSQL `bench` (vérité terrain) et `prod` (ingestion)."
+        description="Compare the PostgreSQL schemas `bench` (ground truth) and `prod` (ingestion)."
     )
     parser.add_argument(
         "--split",
         choices=["dev", "eval_final"],
         default=None,
-        help="Filtrer sur un split spécifique (dev ou eval_final).",
+        help="Filter on a specific dataset split (dev or eval_final).",
     )
     parser.add_argument(
         "--output-dir",
         type=Path,
         default=PROJECT_ROOT,
-        help="Répertoire où écrire les CSV et le JSON de synthèse (défaut: racine du projet).",
+        help="Directory where CSV and JSON summary files are written (default: project root).",
     )
     args = parser.parse_args()
     compare_databases(split_filter=args.split, output_dir=args.output_dir)
