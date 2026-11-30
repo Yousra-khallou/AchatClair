@@ -13,7 +13,8 @@ RUN pip install --no-cache-dir \
     streamlit \
     pandas \
     pydantic \
-    requests
+    requests \
+    psycopg2-binary
 
 COPY . /app/
 
