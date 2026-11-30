@@ -21,3 +21,4 @@ magic-pdf.json
 
 # Temporary MinIO sync cache
 data/
+corpus_final/

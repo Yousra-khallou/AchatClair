@@ -1,0 +1,12 @@
+python-dotenv
+pydantic>=2
+psycopg2-binary
+boto3
+minio
+PyMuPDF
+Pillow
+requests
+google-genai
+pymupdf4llm
+mammoth
+markdownify

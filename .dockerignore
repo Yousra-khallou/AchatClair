@@ -1,0 +1,16 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.env
+.env.local
+output/
+mineru_advanced_output/
+mineru_output/
+test_results/
+.cache/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+notebooks/
