@@ -61,6 +61,8 @@ from achatclair.reconciliation.engine import ReconciliationEngine
 from scripts.db import connect_database, persist_dossier
 from scripts.run_pipeline import _existing_invoice_registry, _result_to_database
 from scripts.metrics_log import emit
+# English: the existing orchestrator already owns reconciliation; this adds email dispatch only after its DB commit.
+from scripts.email_notifications import prepare_alert_notifications, send_pending_alert_notifications
 
 
 class PipelineOrchestrator:
@@ -78,16 +80,18 @@ class PipelineOrchestrator:
 
     def _get_vlm_extractor(self) -> Any:
         if self.vlm_extractor is None:
-            provider = os.getenv("VLM_PROVIDER", "ollama").strip().lower()
-            if provider == "ollama":
-                from scripts.vlm.ollama_extractor import OllamaVLMExtractor
-                self.vlm_extractor = OllamaVLMExtractor()
-            elif provider == "gemini":
-                # Previous provider selection kept for reference: VLMExtractor(model_name="gemini-3.5-flash", temperature=0.0)
-                # English: Gemini requires a paid/external API key; Ollama is the configured local provider for this project.
-                self.vlm_extractor = VLMExtractor(model_name=os.getenv("GEMINI_MODEL", "gemini-3.5-flash"), temperature=0.0)
-            else:
-                raise ValueError("VLM_PROVIDER must be either 'ollama' or 'gemini'.")
+            # Previous provider switch kept for reference:
+            # provider = os.getenv("VLM_PROVIDER", "ollama").strip().lower()
+            # if provider == "ollama":
+            #     from scripts.vlm.ollama_extractor import OllamaVLMExtractor
+            #     self.vlm_extractor = OllamaVLMExtractor()
+            # elif provider == "gemini":
+            #     self.vlm_extractor = VLMExtractor(model_name=os.getenv("GEMINI_MODEL", "gemini-3.5-flash"), temperature=0.0)
+            # English: restore the pipeline's original Gemini VLM route; the teammate's .env has no provider selector.
+            self.vlm_extractor = VLMExtractor(
+                model_name=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+                temperature=0.0,
+            )
         return self.vlm_extractor
 
     def fetch_dossier_files(self, dossier_id: str, source: str) -> Dict[str, Path]:
@@ -138,14 +142,18 @@ class PipelineOrchestrator:
               f"(Pages={inspection.nb_pages}, Chars={inspection.total_caracteres_texte}, Images={inspection.total_images_integrees})")
 
         if inspection.requires_vlm:
-            provider = os.getenv("VLM_PROVIDER", "ollama").strip().lower()
-            print(f"     🚀 [ROUTING] -> Dispatched to Multimodal VLM ({provider}) [Stamps/Corrections/Scans]")
+            # Previous provider-aware route kept for reference:
+            # provider = os.getenv("VLM_PROVIDER", "ollama").strip().lower()
+            # print(f"     🚀 [ROUTING] -> Dispatched to Multimodal VLM ({provider}) [Stamps/Corrections/Scans]")
+            # English: the teammate's original pipeline sends scanned and mixed documents to Gemini.
+            print(f"     🚀 [ROUTING] -> Dispatched to Multimodal VLM (Gemini) [Stamps/Corrections/Scans]")
             extractor = self._get_vlm_extractor()
             result = extractor.extract_document(file_path)
             raw_data = result.get("donnees_extraites", {})
-            # Previous hard-coded label kept for reference: raw_data["moteur_extraction"] = "vlm_gemini_3.5_flash"
-            # English: record the provider/model actually used so database and benchmark audit fields stay truthful.
-            raw_data["moteur_extraction"] = f"vlm_{provider}:{os.getenv('VLM_MODEL', os.getenv('GEMINI_MODEL', 'gemini-3.5-flash'))}"
+            # Previous dynamic label kept for reference:
+            # raw_data["moteur_extraction"] = f"vlm_{provider}:{os.getenv('VLM_MODEL', os.getenv('GEMINI_MODEL', 'gemini-3.5-flash'))}"
+            # English: store the actual Gemini model used for audit and comparison.
+            raw_data["moteur_extraction"] = f"vlm_gemini:{os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')}"
             raw_data["nature_detectee"] = inspection.nature.value
             return raw_data
         else:
@@ -334,6 +342,14 @@ class PipelineOrchestrator:
                 f"{os.getenv('POSTGRES_DB', 'achatclair')}"
             )
             source_root = (PROJECT_ROOT / "data" / "from_minio") if source == "minio" else (PROJECT_ROOT / "corpus_final" / "cases")
+            # English: mark pre-existing alerts before this run so only newly detected issues are emailed.
+            email_notifications_ready = False
+            try:
+                prepare_alert_notifications(os.environ["DATABASE_URL"])
+                email_notifications_ready = True
+            except Exception as exc:
+                # Email setup must never prevent documents from being stored or checked.
+                print(f"⚠️ Email notification setup unavailable; continuing without email: {exc}")
             conn = connect_database()
             try:
                 with conn:
@@ -349,6 +365,13 @@ class PipelineOrchestrator:
                         print(f"✅ Dossier successfully persisted in PostgreSQL (Execution ID: {execution_id})")
             finally:
                 conn.close()
+            # Previous behavior ended after PostgreSQL persistence with no automatic alert email.
+            # English: send new critical/warning findings only after the transaction has committed.
+            if email_notifications_ready:
+                try:
+                    send_pending_alert_notifications(os.environ["DATABASE_URL"])
+                except Exception as exc:
+                    print(f"⚠️ Alert email dispatch failed; PostgreSQL results remain saved: {exc}")
         if self.dry_run:
             print(f"\n🧪 [SIMULATION MODE] In-memory execution, no database writes.")
 

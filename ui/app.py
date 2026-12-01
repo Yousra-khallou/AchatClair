@@ -25,6 +25,11 @@ if str(PROJECT_ROOT) not in sys.path:
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 
+# Previous dashboard-polling approach retained for reference:
+# from scripts.email_notifications import start_alert_email_worker
+# English: notifications now dispatch from the pipeline after PostgreSQL commits each new result.
+from scripts.email_notifications import prepare_alert_notifications, send_pending_alert_notifications
+
 
 @contextmanager
 def database_connection(database_url: str):
@@ -130,6 +135,7 @@ def apply_styles() -> None:
         .doc-icon { width:33px; height:36px; border-radius:9px; background:#f0f4f5; display:grid; place-items:center; color:#55727e; flex:0 0 auto; }
         .doc-title { color:#304855; font-size:12px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
         .doc-meta { color:#99a3a8; font-size:10px; margin-top:3px; }
+        .doc-issue { display:block; color:#8b5148; font-size:10px; line-height:1.4; margin-top:5px; white-space:normal; }
         .doc-type,.doc-time { color:#71808a; font-size:11px; }
         .status { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 9px; font-size:10px; font-weight:650; white-space:nowrap; }
         .status-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
@@ -195,7 +201,21 @@ def _missing_fields(document: dict[str, Any]) -> list[str]:
         missing.append("Document type")
     if document.get("incomplete_line_count", 0):
         missing.append(f"Missing line-item data ({document['incomplete_line_count']})")
+    if document.get("type_document") and not document.get("line_count", 0):
+        missing.append("No line items were extracted")
     return missing
+
+
+def _missing_line_fields(document_type: str | None, line: dict[str, Any]) -> list[tuple[str, str]]:
+    """Return only line values required by the current document type and missing from PostgreSQL."""
+    requirements = {
+        "bon_commande": [("quantite_commandee", "Ordered quantity"), ("prix_unitaire_ht", "Unit price excl. tax"),
+                          ("montant_ligne_ht", "Line amount excl. tax")],
+        "facture": [("quantite_facturee", "Invoiced quantity"), ("prix_unitaire_ht", "Unit price excl. tax"),
+                    ("montant_ligne_ht", "Line amount excl. tax")],
+        "bon_reception": [("quantite_acceptee", "Accepted quantity")],
+    }
+    return [(key, label) for key, label in requirements.get(document_type or "", []) if line.get(key) is None]
 
 
 @st.cache_data(ttl=10, show_spinner=False)
@@ -230,13 +250,47 @@ def get_dashboard_data(database_url: str) -> dict[str, Any]:
                 moment = item["date_extraction"] or item["created_at"]
                 item["updated"] = moment.strftime("%d/%m/%Y %H:%M") if moment else "—"
                 item["missing"] = _missing_fields(item)
+                cursor.execute("""SELECT id::text, numero_ligne, reference_produit, designation, unite,
+                    quantite_commandee, quantite_facturee, quantite_recue, quantite_acceptee,
+                    restant_a_livrer, prix_unitaire_ht, remise_pct, taux_tva, montant_ligne_ht
+                    FROM prod.ligne_document WHERE document_id=%s ORDER BY numero_ligne NULLS LAST, id""", (item["id"],))
+                item["lines"] = [dict(line) for line in cursor.fetchall()]
+                item["line_issues"] = [
+                    {"line": line, "missing": _missing_line_fields(item["type_document"], line)}
+                    for line in item["lines"]
+                    if _missing_line_fields(item["type_document"], line)
+                ]
                 recent.append(item)
+
+            # English: expose the latest matching-rule findings beside each recent document.
+            cursor.execute("""
+                WITH latest_execution AS (
+                    SELECT DISTINCT ON (dossier_id) id, dossier_id
+                    FROM prod.rapprochement_execution
+                    ORDER BY dossier_id, date_execution DESC, id DESC
+                )
+                SELECT al.document_id::text AS document_id, a.code_regle, a.severite,
+                       a.message_anomalie, c.reference_dossier
+                FROM latest_execution le
+                JOIN prod.alerte_controle a ON a.execution_id=le.id
+                JOIN prod.dossier_achat c ON c.id=le.dossier_id
+                JOIN prod.alerte_ligne al ON al.alerte_id=a.id
+            """)
+            rule_issues: dict[str, list[dict[str, str]]] = {}
+            for issue_row in cursor.fetchall():
+                issue = dict(issue_row)
+                rule_issues.setdefault(issue["document_id"], []).append(issue)
+            for item in recent:
+                item["rule_issues"] = rule_issues.get(item["id"], [])
             cursor.execute("""SELECT a.id::text AS id, a.code_regle, a.severite,
                 a.message_anomalie, a.ecart_valeur, a.unite_ecart, a.action_recommandee,
                 c.reference_dossier, d.fichier_nom
                 FROM prod.alerte_controle a
                 JOIN prod.rapprochement_execution e ON e.id=a.execution_id
                 JOIN prod.dossier_achat c ON c.id=e.dossier_id
+                JOIN (SELECT DISTINCT ON (dossier_id) id, dossier_id
+                      FROM prod.rapprochement_execution ORDER BY dossier_id, date_execution DESC, id DESC) latest
+                  ON latest.id=e.id
                 LEFT JOIN prod.alerte_ligne al ON al.alerte_id=a.id
                 LEFT JOIN prod.document d ON d.id=al.document_id
                 ORDER BY e.date_execution DESC LIMIT 8""")
@@ -262,7 +316,8 @@ def get_dashboard_data(database_url: str) -> dict[str, Any]:
     return {"kpis": kpis, "recent_documents": recent, "alerts": alerts, "pipeline_stages": stages}
 
 
-def save_document_correction(document_id: str, values: dict[str, Any], comment: str) -> None:
+def _save_document_correction_legacy(document_id: str, values: dict[str, Any], comment: str) -> None:
+    # Previous metadata-only saver retained for reference; the new review flow also saves line corrections and re-runs rules.
     """Save document metadata changes and retain a correction audit in JSONB."""
     allowed = {"numero_piece", "date_piece", "total_ht", "total_tva", "total_ttc", "type_document"}
     values = {key: value for key, value in values.items() if key in allowed and value is not None}
@@ -312,8 +367,321 @@ def status_badge(status: str) -> tuple[str, str]:
     return labels.get(status, ("status-running", "Pending"))
 
 
+def _reconcile_case_after_correction(cursor, case_id: str) -> None:
+    """Rebuild the normalized case from PostgreSQL and persist a fresh rules-only execution."""
+    from achatclair.models import (
+        CompanyInfo, DocumentLine, DocumentMetadata, DocumentTotals, DocumentType,
+        DossierAchat, ReconciliationResult, ReconciliationStatus,
+    )
+    from achatclair.reconciliation.engine import ReconciliationEngine
+    from scripts.run_pipeline import _has_required_values, _result_to_database
+
+    cursor.execute("""
+        SELECT c.id::text AS dossier_id, c.reference_dossier, c.devise,
+               s.raison_sociale AS supplier_name, s.ice AS supplier_ice, s.if_fiscal AS supplier_if,
+               s.rc AS supplier_rc, s.patente AS supplier_patente, s.cnss AS supplier_cnss,
+               s.adresse AS supplier_address, s.ville AS supplier_city, s.telephone AS supplier_phone,
+               s.email AS supplier_email, s.rib AS supplier_rib, s.capital AS supplier_capital,
+               b.raison_sociale AS buyer_name, b.ice AS buyer_ice, b.if_fiscal AS buyer_if,
+               b.rc AS buyer_rc, b.patente AS buyer_patente, b.cnss AS buyer_cnss,
+               b.adresse AS buyer_address, b.ville AS buyer_city, b.telephone AS buyer_phone,
+               b.email AS buyer_email, b.rib AS buyer_rib, b.capital AS buyer_capital
+        FROM prod.dossier_achat c
+        LEFT JOIN prod.entreprise s ON s.id=c.fournisseur_id
+        LEFT JOIN prod.entreprise b ON b.id=c.acheteur_id
+        WHERE c.reference_dossier=%s
+        FOR UPDATE OF c
+    """, (case_id,))
+    case_row = cursor.fetchone()
+    if not case_row:
+        raise ValueError("The purchase case no longer exists in PostgreSQL.")
+
+    def company(prefix: str) -> CompanyInfo:
+        return CompanyInfo(
+            name=case_row[f"{prefix}_name"] or f"Unknown {prefix}",
+            ice=case_row[f"{prefix}_ice"], if_fiscal=case_row[f"{prefix}_if"],
+            rc=case_row[f"{prefix}_rc"], patente=case_row[f"{prefix}_patente"],
+            cnss=case_row[f"{prefix}_cnss"], address=case_row[f"{prefix}_address"],
+            city=case_row[f"{prefix}_city"], phone=case_row[f"{prefix}_phone"],
+            email=case_row[f"{prefix}_email"], rib=case_row[f"{prefix}_rib"],
+            capital=case_row[f"{prefix}_capital"],
+        )
+
+    cursor.execute("""
+        SELECT id::text, fichier_nom, type_document, numero_piece, date_piece,
+               reference_commande, reference_bl, source_format, moteur_extraction,
+               version_moteur_extraction, sha256, s3_chemin, total_ht, total_tva, total_ttc
+        FROM prod.document WHERE dossier_id=%s ORDER BY created_at, id
+    """, (case_row["dossier_id"],))
+    doc_rows = cursor.fetchall()
+    docs: list[DocumentMetadata] = []
+    document_ids: dict[str, str] = {}
+    line_ids: dict[tuple[str, str], str] = {}
+    invoice_hashes: dict[str, str] = {}
+    for doc in doc_rows:
+        doc_id = doc["id"]
+        document_ids[doc_id] = doc_id
+        doc_type = DocumentType(doc["type_document"]) if doc["type_document"] else None
+        cursor.execute("""
+            SELECT id::text, numero_ligne, reference_produit, designation, unite,
+                   quantite_commandee, quantite_facturee, quantite_recue, quantite_acceptee,
+                   restant_a_livrer, prix_unitaire_ht, remise_pct, taux_tva, montant_ligne_ht,
+                   page_source
+            FROM prod.ligne_document WHERE document_id=%s ORDER BY numero_ligne NULLS LAST, id
+        """, (doc_id,))
+        line_models = []
+        for line in cursor.fetchall():
+            line_key = line["reference_produit"] or (line["designation"] or "").strip().casefold()
+            line_ids[(doc_id, line_key)] = line["id"]
+            generic_quantity = {
+                DocumentType.BON_COMMANDE: line["quantite_commandee"],
+                DocumentType.FACTURE: line["quantite_facturee"],
+                DocumentType.BON_RECEPTION: line["quantite_recue"],
+            }.get(doc_type)
+            line_models.append(DocumentLine(
+                numero_ligne=line["numero_ligne"], reference_produit=line["reference_produit"],
+                designation=line["designation"], quantite=generic_quantity,
+                quantite_commandee=line["quantite_commandee"], quantite_recue=line["quantite_recue"],
+                quantite_acceptee=line["quantite_acceptee"], restant_a_livrer=line["restant_a_livrer"],
+                unite=line["unite"], prix_unitaire_ht=line["prix_unitaire_ht"],
+                remise_pct=line["remise_pct"], taux_tva=line["taux_tva"],
+                montant_ligne_ht=line["montant_ligne_ht"], page_source=line["page_source"] or 1,
+            ))
+        totals = None
+        if doc_type != DocumentType.BON_RECEPTION and any(
+            doc[key] is not None for key in ("total_ht", "total_tva", "total_ttc")
+        ):
+            totals = DocumentTotals(total_ht=doc["total_ht"], total_tva=doc["total_tva"], total_ttc=doc["total_ttc"])
+        docs.append(DocumentMetadata(
+            document_id=doc_id, type_document=doc_type, numero=doc["numero_piece"],
+            date=doc["date_piece"].isoformat() if doc["date_piece"] else None,
+            reference_commande=doc["reference_commande"], reference_bl=doc["reference_bl"],
+            file=doc["fichier_nom"], source_format=doc["source_format"],
+            moteur_extraction=doc["moteur_extraction"],
+            version_moteur_extraction=doc["version_moteur_extraction"], sha256=doc["sha256"],
+            s3_chemin=doc["s3_chemin"], lignes=line_models, totaux=totals,
+        ))
+        if doc_type == DocumentType.FACTURE and doc["sha256"]:
+            invoice_hashes[doc_id] = doc["sha256"]
+
+    dossier = DossierAchat(
+        case_id=case_row["reference_dossier"], currency=case_row["devise"] or "MAD",
+        supplier=company("supplier"), buyer=company("buyer"), documents=docs,
+    )
+    if _has_required_values(dossier):
+        cursor.execute("""
+            SELECT COALESCE(e.ice, LOWER(TRIM(e.raison_sociale))) AS supplier_key,
+                   d.numero_piece, d.sha256
+            FROM prod.document d
+            JOIN prod.dossier_achat c ON c.id=d.dossier_id
+            JOIN prod.entreprise e ON e.id=c.fournisseur_id
+            WHERE d.type_document='facture' AND c.reference_dossier <> %s
+        """, (dossier.case_id,))
+        known_rows = cursor.fetchall()
+        known_numbers = {f"{row['supplier_key']}_{row['numero_piece']}" for row in known_rows if row["numero_piece"]}
+        known_hashes = {row["sha256"].lower() for row in known_rows if row["sha256"]}
+        result = ReconciliationEngine(
+            price_tolerance_mad=Decimal(os.getenv("PRICE_TOLERANCE_MAD", "0.00")),
+            total_tolerance_mad=Decimal(os.getenv("TOTAL_TOLERANCE_MAD", "0.05")),
+        ).reconcile(
+            dossier, known_invoices_registry=known_numbers,
+            known_invoice_hashes=known_hashes, invoice_hashes=invoice_hashes,
+        )
+    else:
+        result = ReconciliationResult(
+            case_id=dossier.case_id, status=ReconciliationStatus.EXTRACTION_A_VERIFIER, alerts=[]
+        )
+    # English: the shared persistence helper expects tuple rows, so keep its cursor separate from Streamlit's dict cursor.
+    with cursor.connection.cursor() as persistence_cursor:
+        _result_to_database(persistence_cursor, dossier, result, {
+            "dossier_id": case_row["dossier_id"], "document_ids": document_ids, "line_ids": line_ids,
+        })
+
+
+def save_review_corrections(
+    document: dict[str, Any], values: dict[str, Any], line_updates: list[dict[str, Any]], comment: str
+) -> None:
+    """Save reviewer edits with before/after audit data, then re-run deterministic rules only."""
+    metadata_columns = {"numero_piece", "date_piece", "total_ht", "total_tva", "total_ttc", "type_document"}
+    line_columns = {
+        "quantite_commandee", "quantite_facturee", "quantite_recue", "quantite_acceptee",
+        "prix_unitaire_ht", "montant_ligne_ht",
+    }
+    values = {key: value for key, value in values.items() if key in metadata_columns}
+    # A goods receipt cannot store financial totals under the existing PostgreSQL constraint.
+    if values.get("type_document") == "bon_reception":
+        values.update({"total_ht": None, "total_tva": None, "total_ttc": None})
+    if not values and not line_updates:
+        raise ValueError("There are no review corrections to save.")
+    # English: establish the notification baseline before the correction creates a new rules execution.
+    notifications_ready = False
+    try:
+        prepare_alert_notifications(DATABASE_URL)
+        notifications_ready = True
+    except Exception as exc:
+        print(f"Alert email setup unavailable during manual review: {exc}")
+    with database_connection(DATABASE_URL) as connection:
+        with connection.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("SELECT id::text, dossier_id, json_brut_extraction FROM prod.document WHERE id=%s FOR UPDATE", (document["id"],))
+            current = cursor.fetchone()
+            if not current:
+                raise ValueError("Document not found in PostgreSQL.")
+            old_metadata = {}
+            if values:
+                cursor.execute(
+                    "SELECT " + ", ".join(values) + " FROM prod.document WHERE id=%s", (document["id"],)
+                )
+                old_metadata = dict(cursor.fetchone())
+                assignments = ", ".join(f"{column}=%s" for column in values)
+                cursor.execute(f"UPDATE prod.document SET {assignments} WHERE id=%s", (*values.values(), document["id"]))
+
+            audited_lines = []
+            for update in line_updates:
+                line_id = update["id"]
+                fields = {key: value for key, value in update.items() if key in line_columns}
+                if not fields:
+                    continue
+                cursor.execute(
+                    "SELECT " + ", ".join(fields) + " FROM prod.ligne_document WHERE id=%s AND document_id=%s FOR UPDATE",
+                    (line_id, document["id"]),
+                )
+                before = cursor.fetchone()
+                if not before:
+                    raise ValueError("A line item no longer belongs to this document.")
+                assignment = ", ".join(f"{key}=%s" for key in fields)
+                cursor.execute(
+                    f"UPDATE prod.ligne_document SET {assignment}, corrige_manuellement=TRUE, audit_correction_manuelle=%s WHERE id=%s AND document_id=%s",
+                    (*fields.values(), Json({"before": dict(before), "after": fields, "comment": comment,
+                                             "reviewed_at": datetime.now().astimezone().isoformat()},
+                                            dumps=lambda item: json.dumps(item, ensure_ascii=False, default=str)),
+                     line_id, document["id"]),
+                )
+                audited_lines.append({"line_id": line_id, "before": dict(before), "after": fields})
+
+            audit_entry = {
+                "metadata_before": old_metadata, "metadata_after": values,
+                "lines": audited_lines, "comment": comment,
+                "reviewed_at": datetime.now().astimezone().isoformat(),
+            }
+            cursor.execute("""
+                UPDATE prod.document SET json_brut_extraction=COALESCE(json_brut_extraction,'{}'::jsonb) ||
+                    jsonb_build_object('manual_review_history',
+                      COALESCE(json_brut_extraction->'manual_review_history','[]'::jsonb) || jsonb_build_array(%s::jsonb)),
+                    statut_traitement=CASE
+                      WHEN numero_piece IS NULL OR date_piece IS NULL OR type_document IS NULL THEN 'a_relire'
+                      WHEN type_document IN ('bon_commande','facture') AND
+                        (total_ht IS NULL OR total_tva IS NULL OR total_ttc IS NULL OR NOT EXISTS (
+                          SELECT 1 FROM prod.ligne_document l WHERE l.document_id=prod.document.id
+                        ) OR EXISTS (SELECT 1 FROM prod.ligne_document l WHERE l.document_id=prod.document.id AND
+                          ((type_document='bon_commande' AND (quantite_commandee IS NULL OR prix_unitaire_ht IS NULL OR montant_ligne_ht IS NULL)) OR
+                           (type_document='facture' AND (quantite_facturee IS NULL OR prix_unitaire_ht IS NULL OR montant_ligne_ht IS NULL)))))
+                        THEN 'a_relire'
+                      WHEN type_document='bon_reception' AND (NOT EXISTS (
+                          SELECT 1 FROM prod.ligne_document l WHERE l.document_id=prod.document.id
+                        ) OR EXISTS (SELECT 1 FROM prod.ligne_document l WHERE l.document_id=prod.document.id AND quantite_acceptee IS NULL))
+                        THEN 'a_relire' ELSE 'extrait' END
+                WHERE id=%s
+            """, (Json(audit_entry, dumps=lambda item: json.dumps(item, ensure_ascii=False, default=str)), document["id"]))
+            cursor.execute("SELECT reference_dossier FROM prod.dossier_achat WHERE id=%s", (current["dossier_id"],))
+            _reconcile_case_after_correction(cursor, cursor.fetchone()["reference_dossier"])
+    # English: email any newly raised critical/warning rule after the correction transaction is committed.
+    if notifications_ready:
+        try:
+            send_pending_alert_notifications(DATABASE_URL)
+        except Exception as exc:
+            print(f"Alert email dispatch failed; the saved correction and rules result remain in PostgreSQL: {exc}")
+
+
 @st.dialog("Review document", width="large")
 def open_review_dialog(document: dict[str, Any]) -> None:
+    """Edit only uncertain values, preserve an audit trail, and refresh matching alerts."""
+    st.markdown(f"**{escape(str(document.get('name', 'Document')))}**")
+    st.caption(f"{escape(str(document.get('case', 'Case')))} · {escape(str(document.get('kind', 'Document')))}")
+    missing = document.get("missing", [])
+    line_issues = document.get("line_issues", [])
+    if not missing and not line_issues:
+        st.info("No missing extraction fields were detected for this document.")
+        return
+    st.markdown(
+        '<div class="review-hint">Only fields missing or incomplete in PostgreSQL are shown. Verify each value against the source document.</div>',
+        unsafe_allow_html=True,
+    )
+    field_map = {
+        "Document number": ("numero_piece", "text"), "Document date": ("date_piece", "date"),
+        "Subtotal (excl. tax)": ("total_ht", "number"), "Tax total": ("total_tva", "number"),
+        "Total (incl. tax)": ("total_ttc", "number"), "Document type": ("type_document", "type"),
+    }
+    editable = [field for field in missing if field in field_map]
+    if "No line items were extracted" in missing:
+        st.warning("No item rows were extracted from this file. This form can correct detected fields, but cannot recreate an unreadable table. Upload a clearer copy for processing.")
+    if not editable and not line_issues:
+        st.info("There are no editable extracted values here. Replace the source file with a clearer copy, then process it again.")
+        return
+    with st.form(f"review-dialog-{document['id']}"):
+        entered: dict[str, Any] = {}
+        if editable:
+            columns = st.columns(2)
+            for index, field_name in enumerate(editable):
+                db_field, kind = field_map[field_name]
+                column = columns[index % 2]
+                if kind == "date":
+                    entered[db_field] = column.text_input(field_name, placeholder="YYYY-MM-DD", key=f"edit-{document['id']}-{db_field}")
+                elif kind == "number":
+                    entered[db_field] = column.text_input(field_name, key=f"edit-{document['id']}-{db_field}")
+                elif kind == "type":
+                    entered[db_field] = column.selectbox(field_name, ["Invoice", "Purchase order", "Goods receipt"], key=f"edit-{document['id']}-{db_field}")
+                else:
+                    entered[db_field] = column.text_input(field_name, key=f"edit-{document['id']}-{db_field}")
+        if line_issues:
+            st.markdown("**Incomplete line-item values**")
+        line_values: dict[str, dict[str, Any]] = {}
+        for issue in line_issues:
+            line = issue["line"]
+            line_id = line["id"]
+            st.caption(f"Line {line.get('numero_ligne') or '—'} · {line.get('designation') or 'Unnamed item'}")
+            cols = st.columns(min(3, len(issue["missing"])))
+            line_values[line_id] = {}
+            for index, (key, label) in enumerate(issue["missing"]):
+                line_values[line_id][key] = cols[index % len(cols)].text_input(
+                    label, key=f"edit-line-{line_id}-{key}",
+                )
+        comment = st.text_area("Review note", placeholder="Optional: source of the correction")
+        submitted = st.form_submit_button("Save corrections and rerun checks", type="primary", use_container_width=True)
+    if not submitted:
+        return
+    if any(not str(value).strip() for value in entered.values()) or any(
+        not str(value).strip() for fields in line_values.values() for value in fields.values()
+    ):
+        st.error("Complete every displayed missing field before saving.")
+        return
+    try:
+        parsed: dict[str, Any] = {}
+        for key, value in entered.items():
+            if key == "date_piece":
+                parsed[key] = date.fromisoformat(value.strip())
+            elif key in {"total_ht", "total_tva", "total_ttc"}:
+                parsed[key] = Decimal(value.replace(",", ".").strip())
+            elif key == "type_document":
+                parsed[key] = {"Invoice": "facture", "Purchase order": "bon_commande", "Goods receipt": "bon_reception"}[value]
+            else:
+                parsed[key] = value.strip()
+        updates: list[dict[str, Any]] = []
+        for line_id, fields in line_values.items():
+            update: dict[str, Any] = {"id": line_id}
+            for key, value in fields.items():
+                update[key] = Decimal(value.replace(",", ".").strip())
+            updates.append(update)
+        save_review_corrections(document, parsed, updates, comment.strip())
+        get_dashboard_data.clear()
+        st.success("Corrections saved. Deterministic checks were rerun and the new result was recorded in PostgreSQL.")
+        st.rerun()
+    except (psycopg2.Error, ValueError, InvalidOperation) as exc:
+        st.error(f"Could not save the review: {exc}")
+
+
+@st.dialog("Legacy review form", width="large")
+def _open_review_dialog_legacy(document: dict[str, Any]) -> None:
+    # Previous form retained as reference; the new form also edits missing line fields and re-runs deterministic checks.
     """Open a focused editor for one selected document instead of a page-wide form."""
     st.markdown(f"**{escape(str(document.get('name', 'Document')))}**")
     st.caption(f"{escape(str(document.get('case', 'Case')))} · {escape(str(document.get('kind', 'Document')))}")
@@ -370,7 +738,8 @@ def open_review_dialog(document: dict[str, Any]) -> None:
                 parsed[key] = Decimal(value.replace(",", ".").strip())
             else:
                 parsed[key] = {"Invoice": "facture", "Purchase order": "bon_commande", "Goods receipt": "bon_reception"}.get(value.strip(), value.strip()) if key == "type_document" else value.strip()
-        save_document_correction(document["id"], parsed, comment.strip())
+        # Previous call retained for reference: save_document_correction(document["id"], parsed, comment.strip())
+        _save_document_correction_legacy(document["id"], parsed, comment.strip())
         get_dashboard_data.clear()
         st.success("Correction saved to PostgreSQL.")
         st.rerun()
@@ -436,10 +805,21 @@ def render_recent_documents(documents: list[dict[str, Any]]) -> None:
             css, label = status_badge(str(document.get("status", "pending")))
             cells = st.columns([3.2, 1.35, 1.3, 1.25, 1.05], vertical_alignment="center")
             with cells[0]:
+                details = []
+                metadata_missing = [field for field in document.get("missing", []) if not field.startswith("Missing line-item data")]
+                if metadata_missing:
+                    details.append("Missing extraction: " + ", ".join(metadata_missing))
+                for line_issue in document.get("line_issues", [])[:2]:
+                    line = line_issue["line"]
+                    labels = ", ".join(label for _, label in line_issue["missing"])
+                    details.append(f"Line {line.get('numero_ligne') or '—'}: {labels}")
+                for rule_issue in document.get("rule_issues", [])[:2]:
+                    details.append(f"{rule_issue['code_regle']} · {rule_issue['message_anomalie']}")
+                details_html = "".join(f"<span class='doc-issue'>{escape(str(detail))}</span>" for detail in details[:3])
                 st.markdown(
                     f'<div class="doc-name"><span class="doc-icon">{svg_icon("file", "#55727e", 17)}</span>'
                     f'<span style="min-width:0"><span class="doc-title">{escape(str(document.get("name", "Unnamed document")))}</span>'
-                    f'<span class="doc-meta">{escape(str(document.get("case", "Unassigned case")))}</span></span></div>',
+                    f'<span class="doc-meta">{escape(str(document.get("case", "Unassigned case")))}</span>{details_html}</span></div>',
                     unsafe_allow_html=True,
                 )
             with cells[1]:
@@ -520,6 +900,8 @@ def render_pipeline(stages: list[dict[str, Any]]) -> None:
 
 def main() -> None:
     apply_styles()
+    # Previous UI-side poller call retained for reference: start_alert_email_worker(DATABASE_URL)
+    # English: Airflow's existing pipeline sends mail only after it commits a newly detected alert.
     try:
         payload = get_dashboard_data(DATABASE_URL)
         mode = "postgres"
@@ -545,7 +927,7 @@ def main() -> None:
         st.markdown(
             f'<div class="panel"><div class="watch-row"><span>{svg_icon("clock", "#b77927", 18)} Documents to review</span>'
             f'<strong>{review_count}</strong></div><div class="watch-row"><span>{svg_icon("alert", "#a34f48", 18)} Processing failures</span>'
-            f'<strong>{failed_count}</strong></div><div class="watch-note">Automated notifications still require SMTP configuration.</div></div>',
+            f'<strong>{failed_count}</strong></div><div class="watch-note">New critical and warning control alerts are emailed automatically when SMTP is configured.</div></div>',
             unsafe_allow_html=True,
         )
 
