@@ -1,0 +1,312 @@
+{
+  "fichier_nom": "br.pdf",
+  "sha256": "bdd1e830e68b8bf90ccafdb99b7875341841cd8b0d7e662e68e45acf31dd971e",
+  "nb_pages": 1,
+  "source_format": "pdf_scan",
+  "statut_traitement": "extrait",
+  "erreur_message": null,
+  "moteur_extraction": "gemini-3.5-flash-lite",
+  "version_moteur_extraction": "google-genai-2.10.0",
+  "date_extraction": "2026-12-01T00:36:57.444676+00:00",
+  "duree_ms": 20524,
+  "donnees_extraites": {
+    "type_document": "bon_reception",
+    "numero_piece": "BR-2026-003",
+    "date_piece": "2026-10-11",
+    "reference_commande": "BC-2026-003",
+    "reference_bl": null,
+    "fournisseur": {
+      "nom": "PAPETERIE DU CENTRE SARL",
+      "ice": "002134567000034",
+      "if_fiscal": "25489012",
+      "rc": "RC Rabat 198450",
+      "adresse": "12, Avenue Mohammed V, 10010 Rabat - Maroc",
+      "telephone": "+212 5 37 70 80 90"
+    },
+    "client": {
+      "nom": "ATLAS TECH SOLUTIONS SARL AU",
+      "ice": "002456789000012",
+      "if_fiscal": "40215890",
+      "rc": "RC Casablanca 412089",
+      "adresse": "145, Boulevard Zerktouni, 4ème étage, 20100 Casablanca - Maroc",
+      "telephone": null
+    },
+    "lignes": [
+      {
+        "numero_ligne": 1,
+        "reference_produit": "PAP-RAM-A4",
+        "designation": "Rame de papier A4 80g (500 feuilles)",
+        "unite": "rame",
+        "quantite_commandee": 50,
+        "quantite_facturee": null,
+        "quantite_recue": 40,
+        "quantite_acceptee": 40,
+        "restant_a_livrer": 10,
+        "prix_unitaire_ht": null,
+        "remise_pct": null,
+        "taux_tva": null,
+        "montant_ligne_ht": null,
+        "page_source": 1,
+        "bbox_normalisee": [
+          0.057,
+          0.304,
+          0.933,
+          0.323
+        ],
+        "score_confiance": 0.99,
+        "attributs_additionnels": []
+      },
+      {
+        "numero_ligne": 2,
+        "reference_produit": "PAP-STYL-BL",
+        "designation": "Boîte de 50 stylos à bille bleu",
+        "unite": "boite",
+        "quantite_commandee": 10,
+        "quantite_facturee": null,
+        "quantite_recue": 10,
+        "quantite_acceptee": 10,
+        "restant_a_livrer": 0,
+        "prix_unitaire_ht": null,
+        "remise_pct": null,
+        "taux_tva": null,
+        "montant_ligne_ht": null,
+        "page_source": 1,
+        "bbox_normalisee": [
+          0.057,
+          0.325,
+          0.933,
+          0.344
+        ],
+        "score_confiance": 0.99,
+        "attributs_additionnels": []
+      }
+    ],
+    "totaux": null,
+    "traces_manuscrites": [
+      {
+        "trace_id": "trace-001",
+        "type_trace": "note",
+        "effet": "reserve_note",
+        "champ_cible": "date_reception",
+        "valeur_imprimee": null,
+        "valeur_manuscrite": null,
+        "texte_lu": "Réserve : 2 cartons abîmés à l'arrivée",
+        "couleur_encre": "red",
+        "page": 1,
+        "bbox_normalisee": [
+          0.585,
+          0.38,
+          0.963,
+          0.395
+        ]
+      },
+      {
+        "trace_id": "trace-002",
+        "type_trace": "signature",
+        "effet": "proof_of_receipt",
+        "champ_cible": "receptionnaire",
+        "valeur_imprimee": null,
+        "valeur_manuscrite": null,
+        "texte_lu": null,
+        "couleur_encre": "blue",
+        "page": 1,
+        "bbox_normalisee": [
+          0.595,
+          0.44,
+          0.643,
+          0.46
+        ]
+      }
+    ],
+    "champs_additionnels": [
+      {
+        "cle": "magasin_stockage",
+        "valeur": "Dépôt Central Ain Sebaâ"
+      },
+      {
+        "cle": "statut_controle",
+        "valeur": "Vérification quantitative et qualitative"
+      },
+      {
+        "cle": "receptionnaire",
+        "valeur": "Service Réception & Logistique"
+      },
+      {
+        "cle": "rib",
+        "valeur": "101 810 2111122233344455 66"
+      },
+      {
+        "cle": "banque",
+        "valeur": "Crédit Populaire Marocain (Fictif)"
+      },
+      {
+        "cle": "patente",
+        "valeur": "19450823"
+      },
+      {
+        "cle": "cnss",
+        "valeur": "5894123"
+      }
+    ]
+  },
+  "json_brut_extraction": {
+    "type_document": "bon_reception",
+    "numero_piece": "BR-2026-003",
+    "date_piece": "2026-10-11",
+    "reference_commande": "BC-2026-003",
+    "reference_bl": null,
+    "fournisseur": {
+      "nom": "PAPETERIE DU CENTRE SARL",
+      "ice": "002134567000034",
+      "if_fiscal": "25489012",
+      "rc": "RC Rabat 198450",
+      "adresse": "12, Avenue Mohammed V, 10010 Rabat - Maroc",
+      "telephone": "+212 5 37 70 80 90"
+    },
+    "client": {
+      "nom": "ATLAS TECH SOLUTIONS SARL AU",
+      "ice": "002456789000012",
+      "if_fiscal": "40215890",
+      "rc": "RC Casablanca 412089",
+      "adresse": "145, Boulevard Zerktouni, 4ème étage, 20100 Casablanca - Maroc",
+      "telephone": null
+    },
+    "lignes": [
+      {
+        "numero_ligne": 1,
+        "reference_produit": "PAP-RAM-A4",
+        "designation": "Rame de papier A4 80g (500 feuilles)",
+        "unite": "rame",
+        "quantite_commandee": 50,
+        "quantite_facturee": null,
+        "quantite_recue": 40,
+        "quantite_acceptee": 40,
+        "restant_a_livrer": 10,
+        "prix_unitaire_ht": null,
+        "remise_pct": null,
+        "taux_tva": null,
+        "montant_ligne_ht": null,
+        "page_source": 1,
+        "bbox_normalisee": [
+          0.057,
+          0.304,
+          0.933,
+          0.323
+        ],
+        "score_confiance": 0.99,
+        "attributs_additionnels": []
+      },
+      {
+        "numero_ligne": 2,
+        "reference_produit": "PAP-STYL-BL",
+        "designation": "Boîte de 50 stylos à bille bleu",
+        "unite": "boite",
+        "quantite_commandee": 10,
+        "quantite_facturee": null,
+        "quantite_recue": 10,
+        "quantite_acceptee": 10,
+        "restant_a_livrer": 0,
+        "prix_unitaire_ht": null,
+        "remise_pct": null,
+        "taux_tva": null,
+        "montant_ligne_ht": null,
+        "page_source": 1,
+        "bbox_normalisee": [
+          0.057,
+          0.325,
+          0.933,
+          0.344
+        ],
+        "score_confiance": 0.99,
+        "attributs_additionnels": []
+      }
+    ],
+    "totaux": null,
+    "traces_manuscrites": [
+      {
+        "trace_id": "trace-001",
+        "type_trace": "note",
+        "effet": "reserve_note",
+        "champ_cible": "date_reception",
+        "valeur_imprimee": null,
+        "valeur_manuscrite": null,
+        "texte_lu": "Réserve : 2 cartons abîmés à l'arrivée",
+        "couleur_encre": "red",
+        "page": 1,
+        "bbox_normalisee": [
+          0.585,
+          0.38,
+          0.963,
+          0.395
+        ]
+      },
+      {
+        "trace_id": "trace-002",
+        "type_trace": "signature",
+        "effet": "proof_of_receipt",
+        "champ_cible": "receptionnaire",
+        "valeur_imprimee": null,
+        "valeur_manuscrite": null,
+        "texte_lu": null,
+        "couleur_encre": "blue",
+        "page": 1,
+        "bbox_normalisee": [
+          0.595,
+          0.44,
+          0.643,
+          0.46
+        ]
+      }
+    ],
+    "champs_additionnels": [
+      {
+        "cle": "magasin_stockage",
+        "valeur": "Dépôt Central Ain Sebaâ"
+      },
+      {
+        "cle": "statut_controle",
+        "valeur": "Vérification quantitative et qualitative"
+      },
+      {
+        "cle": "receptionnaire",
+        "valeur": "Service Réception & Logistique"
+      },
+      {
+        "cle": "rib",
+        "valeur": "101 810 2111122233344455 66"
+      },
+      {
+        "cle": "banque",
+        "valeur": "Crédit Populaire Marocain (Fictif)"
+      },
+      {
+        "cle": "patente",
+        "valeur": "19450823"
+      },
+      {
+        "cle": "cnss",
+        "valeur": "5894123"
+      }
+    ]
+  },
+  "case_id": "dossier-003",
+  "nature_detectee": "scan_pur",
+  "inspection_technique": {
+    "fichier_nom": "br.pdf",
+    "chemin_complet": "C:\\Users\\Admin\\OneDrive\\Desktop\\Projects\\AchatClair\\corpus_final\\cases\\dossier-003\\br.pdf",
+    "extension": ".pdf",
+    "nature": "scan_pur",
+    "nb_pages": 1,
+    "total_caracteres_texte": 0,
+    "total_images_integrees": 1,
+    "requires_vlm": true,
+    "recommandation_moteur": "vlm_gemini (multimodal - scan without extractable text)",
+    "details_pages": [
+      {
+        "page": 1,
+        "caracteres": 0,
+        "images": 1
+      }
+    ]
+  }
+}

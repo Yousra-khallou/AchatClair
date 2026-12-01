@@ -4,15 +4,23 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from contextlib import contextmanager
 from html import escape
 from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
+from pathlib import Path
 from typing import Any
 
 import psycopg2
 from psycopg2.extras import RealDictCursor, Json
 import streamlit as st
+
+# Streamlit starts Python with /app/ui on sys.path; add the project root so shared modules under /app/scripts resolve.
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 
 
 DATABASE_URL = os.getenv("DATABASE_URL", "")
@@ -160,6 +168,11 @@ def apply_styles() -> None:
         div[data-testid="stAlert"] p, div[data-testid="stAlert"] span,
         div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] { color:#71372f !important; }
         div[data-testid="stAlert"] svg { fill:#a34f48 !important; color:#a34f48 !important; }
+        /* Force native bordered Streamlit containers to use the dashboard's light surface. */
+        div[data-testid="stVerticalBlockBorderWrapper"],
+        div[data-testid="stVerticalBlockBorderWrapper"] > div {
+            background:#fffefa !important; border:1px solid #e3e9e3 !important; border-radius:17px !important;
+        }
         @keyframes rise { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
         @media (max-width:750px) { .doc-row { grid-template-columns:1fr 1fr; } .page-title {font-size:24px;} .top-actions {display:none;} }
         </style>
@@ -449,12 +462,19 @@ def render_alerts(alerts: list[dict[str, Any]]) -> None:
         '<div class="section-caption">Discrepancies detected by the matching rules</div></div></div>',
         unsafe_allow_html=True,
     )
-    if st.button("Preview alert email", key="email-preview"):
-        open_email_preview()
     if not alerts:
         st.markdown('<div class="panel empty-state">No open alerts.</div>', unsafe_allow_html=True)
         return
-    for alert in alerts[:4]:
+    # Previous test-email button removed here; English: email delivery belongs to automated backend processing,
+    # while the dashboard should help company staff prioritize existing control alerts.
+    filter_labels = {"All alerts": None, "Critical": "Critical", "Needs review": "Review", "Information": "Information"}
+    selected_filter = st.selectbox("Filter alerts", list(filter_labels), key="alert-severity-filter")
+    severity = filter_labels[selected_filter]
+    visible_alerts = [alert for alert in alerts if severity is None or alert.get("severity") == severity]
+    if not visible_alerts:
+        st.markdown('<div class="panel empty-state">No alerts match this filter.</div>', unsafe_allow_html=True)
+        return
+    for alert in visible_alerts[:4]:
         st.markdown(
             f'<div class="alert-card"><span class="alert-icon">{svg_icon("alert", "#a54d45", 18)}</span>'
             f'<div><div class="alert-title">{escape(str(alert.get("title", "Discrepancy to review")))}</div>'
@@ -462,38 +482,6 @@ def render_alerts(alerts: list[dict[str, Any]]) -> None:
             f'<span class="alert-severity">{escape(str(alert.get("severity", "Review")))}</span></div>',
             unsafe_allow_html=True,
         )
-
-
-@st.dialog("Automated email preview", width="large")
-def open_email_preview() -> None:
-    """Show the actual email layout template; this preview does not send mail."""
-    st.markdown(
-        """
-        <div style="max-width:680px;margin:8px auto;background:#f4f6f5;padding:24px;border-radius:18px;color:#243b3a;font-family:Arial,sans-serif">
-          <div style="background:#174b45;color:white;padding:19px 22px;border-radius:13px 13px 0 0">
-            <div style="font-size:11px;letter-spacing:2px;color:#cfe2d6">ACHATCLAIR · PURCHASE CONTROL</div>
-            <div style="font-size:22px;font-weight:700;margin-top:9px">A discrepancy needs your attention</div>
-          </div>
-          <div style="background:white;padding:24px;border:1px solid #e1e8e4;border-radius:0 0 13px 13px">
-            <p style="font-size:14px;line-height:1.6">Hello,</p>
-            <p style="font-size:14px;line-height:1.6">AchatClair's automated checks detected a discrepancy in a purchase case.</p>
-            <div style="background:#fff7e8;border-left:4px solid #c58a32;padding:13px 15px;margin:18px 0;border-radius:5px">
-              <strong>R01 · Unit price discrepancy</strong><br>
-              <span style="color:#64736d;font-size:13px">The invoiced unit price differs from the price agreed in the purchase order.</span>
-            </div>
-            <table style="width:100%;border-collapse:collapse;font-size:13px">
-              <tr><td style="padding:9px;border-bottom:1px solid #edf0ee;color:#6b7973">Case</td><td style="padding:9px;border-bottom:1px solid #edf0ee;text-align:right">[Case reference]</td></tr>
-              <tr><td style="padding:9px;border-bottom:1px solid #edf0ee;color:#6b7973">Document</td><td style="padding:9px;border-bottom:1px solid #edf0ee;text-align:right">[File name]</td></tr>
-              <tr><td style="padding:9px;border-bottom:1px solid #edf0ee;color:#6b7973">Detected difference</td><td style="padding:9px;border-bottom:1px solid #edf0ee;text-align:right">[Compared value]</td></tr>
-            </table>
-            <div style="text-align:center;margin:23px 0 10px"><span style="display:inline-block;background:#176c61;color:white;padding:12px 20px;border-radius:8px;font-weight:700">Open AchatClair</span></div>
-            <p style="font-size:11px;color:#85918b;line-height:1.5;margin-top:22px">This is an automated message from AchatClair. No reply is needed.</p>
-          </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    st.caption("Template preview. Bracketed fields will be replaced with actual PostgreSQL data. This preview does not send an email.")
 
 
 def render_pipeline(stages: list[dict[str, Any]]) -> None:
@@ -512,7 +500,9 @@ def render_pipeline(stages: list[dict[str, Any]]) -> None:
     if not stages:
         st.markdown('<div class="panel empty-state">No processing data is available.</div>', unsafe_allow_html=True)
         return
-    with st.container(border=True):
+    # Previous wrapper kept for reference: with st.container(border=True):
+    # English: the native border created the long dark outline visible around the processing cards.
+    with st.container():
         columns = st.columns(len(stages), gap="small")
         for index, (column, stage) in enumerate(zip(columns, stages)):
             kind = stage.get("kind", "waiting")

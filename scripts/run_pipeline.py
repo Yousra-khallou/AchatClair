@@ -58,7 +58,8 @@ def _existing_invoice_registry(cursor, dossier: DossierAchat) -> tuple[set[str],
            JOIN prod.entreprise AS e ON e.id = c.fournisseur_id
            WHERE d.type_document = 'facture'
              AND c.reference_dossier <> %s
-             AND d.numero_piece IS NOT NULL""",
+           -- Previous filter, kept for reference: AND d.numero_piece IS NOT NULL
+           -- English: do not exclude numberless invoices; their SHA-256 can still detect R06 duplicates.""",
         (dossier.case_id,),
     )
     rows = cursor.fetchall()

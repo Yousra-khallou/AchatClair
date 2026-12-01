@@ -1,9 +1,9 @@
 [
   {
-    "case_id": "dossier-002",
+    "case_id": "dossier-003",
     "fichier": "br.pdf",
     "nature": "scan_pur",
     "statut": "extrait",
-    "duree_ms": 109691
+    "duree_ms": 20524
   }
 ]

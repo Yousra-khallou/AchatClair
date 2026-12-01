@@ -87,6 +87,7 @@ def write_state(client, dossier: str, state: dict) -> None:
     start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
     catchup=False,
     max_active_runs=1,                        # never two overlapping checks
+    max_active_tasks=1,                       # process one mapped dossier at a time
     default_args={"owner": "achatclair"},
     tags=["achatclair", "minio"],
 )
@@ -105,7 +106,10 @@ def achatclair_minio_trigger():
         print(f"Ready dossiers: {ready}")
         return ready
 
-    @task(pool="llm_extraction", retries=0, execution_timeout=timedelta(hours=2))
+    # Previous task setting kept for reference: @task(pool="llm_extraction", retries=0, ...)
+    # English: that custom pool was never created, so tasks could remain unscheduled.
+    # The DAG-level max_active_tasks=1 serializes dossier processing without a custom pool.
+    @task(retries=0, execution_timeout=timedelta(hours=2))
     def process_dossier(dossier_id: str) -> dict:
         client = s3()
         objs = group_by_dossier(list_objects(client, prefix=f"{dossier_id}/")).get(dossier_id, [])

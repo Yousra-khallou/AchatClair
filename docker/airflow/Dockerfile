@@ -1,12 +1,14 @@
 FROM apache/airflow:3.1.8-python3.11
 
 USER root
-RUN apt-get update && apt-get install -y --no-install-recommends curl \
-    && rm -rf /var/lib/apt/lists/*
-# MinIO client "mc": your MinIOClient(alias="myminio") may call it
-RUN ARCH=$(dpkg --print-architecture) \
-    && curl -fsSL "https://dl.min.io/aistor/mc/release/linux-${ARCH}/mc" -o /usr/local/bin/mc \
-    && chmod +x /usr/local/bin/mc
+# Previous mc installation kept as comments for reference:
+# RUN apt-get update && apt-get install -y --no-install-recommends curl \
+#     && rm -rf /var/lib/apt/lists/*
+# RUN ARCH=$(dpkg --print-architecture) \
+#     && curl -fsSL "https://dl.min.io/aistor/mc/release/linux-${ARCH}/mc" -o /usr/local/bin/mc \
+#     && chmod +x /usr/local/bin/mc
+# English: this download failed when the HTTP/2 connection was interrupted. The Airflow DAG uses boto3,
+# and the pipeline accesses MinIO through its Python SDK, so no Airflow task needs the mc executable.
 
 USER airflow
 # boto3 is used by the DAG itself (Airflow stays pinned so pip never changes it)
