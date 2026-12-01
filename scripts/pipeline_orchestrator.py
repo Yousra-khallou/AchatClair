@@ -33,6 +33,8 @@ from decimal import Decimal
 from typing import Dict, Any, List, Optional
 from datetime import datetime, timezone
 
+import time
+
 from dotenv import load_dotenv
 
 # Project root setup
@@ -58,6 +60,7 @@ from achatclair.models import (
 from achatclair.reconciliation.engine import ReconciliationEngine
 from scripts.db import connect_database, persist_dossier
 from scripts.run_pipeline import _existing_invoice_registry, _result_to_database
+from scripts.metrics_log import emit
 
 
 class PipelineOrchestrator:
@@ -107,6 +110,15 @@ class PipelineOrchestrator:
         return files_map
 
     def route_and_extract_document(self, file_path: Path) -> Dict[str, Any]:
+        t0 = time.perf_counter()
+        raw_data = self._route_and_extract_document_impl(file_path)
+        extra = raw_data.pop("_metrics", None) or {}
+        emit("document", file=file_path.name, engine=raw_data.get("moteur_extraction"),
+             nature=raw_data.get("nature_detectee"), seconds=round(time.perf_counter() - t0, 2),
+             lines=len(raw_data.get("lignes") or []), **extra)
+        return raw_data
+
+    def _route_and_extract_document_impl(self, file_path: Path) -> Dict[str, Any]:
         """
         Intelligent routing:
         - Analyzes physical document structure (PyMuPDF).
@@ -125,12 +137,17 @@ class PipelineOrchestrator:
             raw_data["nature_detectee"] = inspection.nature.value
             return raw_data
         else:
-            print(f"     ⚡ [ROUTING] -> Dispatched to Fast Native Extraction (Vector PDF/Text)")
-            # For 100% native vector documents, use native parser or structured fallback
-            extractor = self._get_vlm_extractor()
-            result = extractor.extract_document(file_path)
-            raw_data = result.get("donnees_extraites", {})
-            raw_data["moteur_extraction"] = "native_vector_vlm"
+            if os.getenv("NATIVE_ENGINE", "local") == "gemini":
+                print(f"     ⚡ [ROUTING] -> Native path via Gemini (old behaviour)")
+                extractor = self._get_vlm_extractor()
+                result = extractor.extract_document(file_path)
+                raw_data = result.get("donnees_extraites", {})
+                raw_data["moteur_extraction"] = "native_vector_vlm"
+            else:
+                print(f"     ⚡ [ROUTING] -> Native pipeline (Markdown + local LLM)")
+                from scripts.LLM.native_extractor import extract_native
+                raw_data = extract_native(file_path)
+                raw_data["moteur_extraction"] = "native_md_llm:" + os.getenv("OLLAMA_MODEL", "qwen2.5:3b-instruct")
             raw_data["nature_detectee"] = inspection.nature.value
             return raw_data
 
@@ -362,8 +379,9 @@ def parse_args():
 def main():
     args = parse_args()
     orchestrator = PipelineOrchestrator(host=args.host, dry_run=args.dry_run)
-    orchestrator.process_dossier(args.dossier, source=args.source)
-
+    result = orchestrator.process_dossier(args.dossier, source=args.source)
+    if result.get("status") == "error":
+        sys.exit(1)          # tell Airflow that this run failed
 
 if __name__ == "__main__":
     main()

@@ -455,14 +455,14 @@ def run_evaluation() -> Tuple[List[DocumentMetrics], Dict[str, Any]]:
         if not img_name:
             continue
 
-        # 1. Évaluation MinerU
+        # 1. Evaluate MinerU
         mineru_pred = load_mineru_prediction(img_name)
         m_lat = latencies["MinerU"].get(img_name)
         if mineru_pred:
             m_res = evaluate_text_engine(img_name, doc, mineru_pred["text"], "MinerU", m_lat)
             all_metrics.append(m_res)
 
-        # 2. Évaluation Docling
+        # 2. Evaluate Docling
         docling_pred = load_docling_prediction(img_name)
         d_lat = latencies["Docling"].get(img_name)
         if docling_pred:
@@ -471,13 +471,13 @@ def run_evaluation() -> Tuple[List[DocumentMetrics], Dict[str, Any]]:
             )
             all_metrics.append(d_res)
 
-        # 3. Évaluation VLM
+        # 3. Evaluate VLM
         vlm_pred = load_vlm_prediction(img_name)
         v_lat = latencies["VLM"].get(img_name)
         v_res = evaluate_vlm_document(doc, vlm_pred, v_lat)
         all_metrics.append(v_res)
 
-    # Export CSV (Fichier clé attendu pour le rôle P3 et l'UI P4)
+    # Export CSV (Key file expected for role P3 and UI P4)
     with open(OUTPUT_CSV_PATH, mode="w", newline="", encoding="utf-8") as f:
         fieldnames = [
             "filename", "document_type", "engine", "tp", "fp", "fn",
@@ -489,14 +489,14 @@ def run_evaluation() -> Tuple[List[DocumentMetrics], Dict[str, Any]]:
         for m in all_metrics:
             writer.writerow(asdict(m))
 
-    print(f"\n[+] Fichier CSV généré avec succès : {OUTPUT_CSV_PATH}")
+    print(f"\n[+] CSV file generated successfully: {OUTPUT_CSV_PATH}")
 
-    # Calcul des moyennes agrégées par moteur
+    # Compute aggregate averages per engine
     engines = ["MinerU", "Docling", "VLM"]
     summary: Dict[str, Any] = {}
 
     print("\n" + "=" * 95)
-    print(f"{'Moteur':<12} | {'Précision':<11} | {'Rappel':<10} | {'F1-Score':<10} | {'En-têtes':<10} | {'Lignes':<10} | {'Latence (s)'}")
+    print(f"{'Engine':<12} | {'Precision':<11} | {'Recall':<10} | {'F1-Score':<10} | {'Headers':<10} | {'Lines':<10} | {'Latency (s)'}")
     print("-" * 95)
 
     for eng in engines:
@@ -529,14 +529,14 @@ def run_evaluation() -> Tuple[List[DocumentMetrics], Dict[str, Any]]:
     print("=" * 95)
 
     OUTPUT_JSON_PATH.write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"[+] Rapport de synthèse JSON enregistré : {OUTPUT_JSON_PATH}\n")
+    print(f"[+] JSON summary report saved: {OUTPUT_JSON_PATH}\n")
 
     return all_metrics, summary
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Évaluation de Précision/Rappel des moteurs OCR & VLM pour AchatClair.")
-    parser.add_argument("-v", "--verbose", action="store_true", help="Mode verbeux")
+    parser = argparse.ArgumentParser(description="Precision/Recall evaluation of OCR & VLM engines for AchatClair.")
+    parser.add_argument("-v", "--verbose", action="store_true", help="Verbose mode")
     args = parser.parse_args()
     setup_logging(args.verbose)
     run_evaluation()

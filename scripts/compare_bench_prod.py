@@ -303,7 +303,7 @@ def fetch_prod_alertes(cursor, execution_id: Optional[str]) -> List[Dict[str, An
         WHERE a.execution_id = %s
     """, (execution_id,))
     cols = [desc[0] for desc in cursor.description]
-    # Dédoublonner par (alerte_id, code_regle) en gardant ligne_ref si présente
+    # Deduplicate by (alerte_id, code_regle) while keeping ligne_ref if present
     by_alert: Dict[str, Dict[str, Any]] = {}
     for row in cursor.fetchall():
         rec = dict(zip(cols, row))
@@ -314,7 +314,7 @@ def fetch_prod_alertes(cursor, execution_id: Optional[str]) -> List[Dict[str, An
 
 
 # =============================================================================
-# APPARIEMENT DES LIGNES ET DES ALERTES
+# LINE ITEM AND ALERT MATCHING
 # =============================================================================
 def match_lines(
     bench_lines: List[Dict[str, Any]],
