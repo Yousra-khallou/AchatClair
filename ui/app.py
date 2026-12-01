@@ -134,8 +134,17 @@ def apply_styles() -> None:
         .doc-name { display:flex; gap:9px; align-items:center; min-width:0; }
         .doc-icon { width:33px; height:36px; border-radius:9px; background:#f0f4f5; display:grid; place-items:center; color:#55727e; flex:0 0 auto; }
         .doc-title { color:#304855; font-size:12px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .doc-meta { color:#99a3a8; font-size:10px; margin-top:3px; }
-        .doc-issue { display:block; color:#8b5148; font-size:10px; line-height:1.4; margin-top:5px; white-space:normal; }
+        .doc-meta { display:block; color:#849198; font-size:10px; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .doc-issue-row { display:flex; align-items:flex-start; gap:7px; max-width:100%; margin-top:7px; padding:7px 9px;
+            border:1px solid #eee1d6; border-radius:10px; background:#fff9f4; }
+        .doc-issue-row.review-only { border-color:#eee4ce; background:#fffbf2; }
+        .doc-issue-mark { width:17px; height:17px; flex:0 0 17px; display:grid; place-items:center; border-radius:6px;
+            background:#f8e8e2; color:#a34f48; font-size:10px; font-weight:800; }
+        .review-only .doc-issue-mark { background:#f7efd9; color:#9a6816; }
+        .doc-issue-copy { min-width:0; flex:1; color:#80534c; font-size:10px; line-height:1.4; display:-webkit-box;
+            -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+        .review-only .doc-issue-copy { color:#786641; }
+        .doc-issue-count { flex:0 0 auto; color:#846e68; background:#f3eae4; border-radius:999px; padding:2px 6px; font-size:9px; font-weight:700; }
         .doc-type,.doc-time { color:#71808a; font-size:11px; }
         .status { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 9px; font-size:10px; font-weight:650; white-space:nowrap; }
         .status-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
@@ -163,6 +172,49 @@ def apply_styles() -> None:
         .watch-row strong { color:#243e3c; font-size:17px; }
         .watch-note { color:#8a9690; line-height:1.55; font-size:10px; padding-top:12px; }
         .review-hint { background:#f8f4e9; border:1px solid #ece1c8; color:#746747; padding:12px 14px; border-radius:12px; font-size:11px; line-height:1.5; margin:4px 0 12px; }
+        /* Force the review modal to use the dashboard's light palette even when Streamlit follows a dark OS theme. */
+        [data-testid="stDialog"], [data-testid="stDialog"] > div, [data-testid="stDialog"] > div > div,
+        [data-testid="stDialog"] [role="dialog"], [data-testid="stDialog"] [data-testid="stDialogContent"] {
+            background:#f5f4ee !important; color:#18343a !important; border-color:#e3e9e3 !important; color-scheme:light;
+        }
+        [data-testid="stDialog"] h1, [data-testid="stDialog"] h2, [data-testid="stDialog"] h3,
+        [data-testid="stDialog"] p, [data-testid="stDialog"] label,
+        [data-testid="stDialog"] [data-testid="stWidgetLabel"] p { color:#18343a !important; }
+        [data-testid="stDialog"] [data-testid="stDialogContent"] { padding:26px 30px 28px !important; }
+        [data-testid="stDialog"] input, [data-testid="stDialog"] textarea,
+        [data-testid="stDialog"] [data-baseweb="input"], [data-testid="stDialog"] [data-baseweb="textarea"],
+        [data-testid="stDialog"] [data-baseweb="input"] > div,
+        [data-testid="stDialog"] [data-baseweb="textarea"] > div,
+        [data-testid="stDialog"] [data-baseweb="select"] > div {
+            background:#fffefa !important; color:#18343a !important; border-color:#dce5df !important;
+            border-radius:10px !important; box-shadow:none !important;
+        }
+        [data-testid="stDialog"] input, [data-testid="stDialog"] textarea,
+        [data-testid="stDialog"] [data-baseweb="select"] *,
+        [data-testid="stDialog"] [data-baseweb="input"] *,
+        [data-testid="stDialog"] [data-baseweb="textarea"] * { color:#18343a !important; }
+        [data-testid="stDialog"] input::placeholder, [data-testid="stDialog"] textarea::placeholder { color:#9aa5a1 !important; }
+        [data-testid="stDialog"] [data-testid="stForm"] { background:#fffefa !important; border:1px solid #e3e9e3 !important;
+            border-radius:16px !important; padding:21px !important; box-shadow:0 8px 22px #18343a0b; }
+        [data-testid="stDialog"] [data-testid="stFormSubmitButton"] button,
+        [data-testid="stDialog"] div[data-testid="stButton"] button[kind="primary"] {
+            color:#fffefa !important; background:#176a60 !important; border:1px solid #176a60 !important;
+            border-radius:11px !important; font-weight:700 !important; min-height:44px;
+        }
+        [data-testid="stDialog"] [data-testid="stFormSubmitButton"] button:hover,
+        [data-testid="stDialog"] div[data-testid="stButton"] button[kind="primary"]:hover {
+            background:#11564f !important; border-color:#11564f !important; box-shadow:0 5px 14px #176a6026;
+        }
+        .review-file-card { display:flex; align-items:center; gap:13px; padding:14px 16px; margin:3px 0 14px;
+            border:1px solid #e3e9e3; border-radius:14px; background:#fffefa; }
+        .review-file-icon { width:38px; height:42px; flex:0 0 38px; display:grid; place-items:center; border-radius:10px;
+            background:#edf3f2; color:#426b69; }
+        .review-file-name { color:#18343a; font-size:15px; font-weight:750; }
+        .review-file-meta { color:#7b8985; font-size:11px; margin-top:3px; }
+        .review-section-title { color:#264742; font-size:12px; font-weight:750; letter-spacing:.04em; text-transform:uppercase; margin:13px 0 8px; }
+        .review-line-label { padding:8px 10px; margin:8px 0 4px; border-left:3px solid #6c9c8d; border-radius:0 8px 8px 0;
+            background:#f1f6f2; color:#38564f; font-size:11px; font-weight:650; }
+        [data-testid="stDialog"] button[aria-label="Close"] { color:#536862 !important; }
         .empty-state { color:#8c999f; text-align:center; padding:25px 10px; font-size:12px; }
         .footer-note { border-top:1px solid #e4e9eb; margin-top:28px; padding-top:13px; color:#9aa4aa; font-size:10px; display:flex; justify-content:space-between; }
         div[data-testid="stForm"] { border:1px solid var(--line); border-radius:14px; padding:15px; background:#fff; }
@@ -180,7 +232,8 @@ def apply_styles() -> None:
             background:#fffefa !important; border:1px solid #e3e9e3 !important; border-radius:17px !important;
         }
         @keyframes rise { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
-        @media (max-width:750px) { .doc-row { grid-template-columns:1fr 1fr; } .page-title {font-size:24px;} .top-actions {display:none;} }
+        @media (max-width:750px) { .doc-row { grid-template-columns:1fr 1fr; } .page-title {font-size:24px;} .top-actions {display:none;}
+            [data-testid="stDialog"] [data-testid="stDialogContent"] { padding:18px 16px 20px !important; } }
         </style>
         """,
         unsafe_allow_html=True,
@@ -595,8 +648,16 @@ def save_review_corrections(
 @st.dialog("Review document", width="large")
 def open_review_dialog(document: dict[str, Any]) -> None:
     """Edit only uncertain values, preserve an audit trail, and refresh matching alerts."""
-    st.markdown(f"**{escape(str(document.get('name', 'Document')))}**")
-    st.caption(f"{escape(str(document.get('case', 'Case')))} · {escape(str(document.get('kind', 'Document')))}")
+    # Previous plain heading kept for reference:
+    # st.markdown(f"**{escape(str(document.get('name', 'Document')))}**")
+    # st.caption(f"{escape(str(document.get('case', 'Case')))} · {escape(str(document.get('kind', 'Document')))}")
+    st.markdown(
+        f'<div class="review-file-card"><span class="review-file-icon">{svg_icon("file", "#426b69", 20)}</span>'
+        f'<span><span class="review-file-name">{escape(str(document.get("name", "Document")))}</span>'
+        f'<span class="review-file-meta">{escape(str(document.get("case", "Case")))} · '
+        f'{escape(str(document.get("kind", "Document")))}</span></span></div>',
+        unsafe_allow_html=True,
+    )
     missing = document.get("missing", [])
     line_issues = document.get("line_issues", [])
     if not missing and not line_issues:
@@ -620,6 +681,7 @@ def open_review_dialog(document: dict[str, Any]) -> None:
     with st.form(f"review-dialog-{document['id']}"):
         entered: dict[str, Any] = {}
         if editable:
+            st.markdown('<div class="review-section-title">Document details</div>', unsafe_allow_html=True)
             columns = st.columns(2)
             for index, field_name in enumerate(editable):
                 db_field, kind = field_map[field_name]
@@ -633,12 +695,16 @@ def open_review_dialog(document: dict[str, Any]) -> None:
                 else:
                     entered[db_field] = column.text_input(field_name, key=f"edit-{document['id']}-{db_field}")
         if line_issues:
-            st.markdown("**Incomplete line-item values**")
+            st.markdown('<div class="review-section-title">Incomplete line items</div>', unsafe_allow_html=True)
         line_values: dict[str, dict[str, Any]] = {}
         for issue in line_issues:
             line = issue["line"]
             line_id = line["id"]
-            st.caption(f"Line {line.get('numero_ligne') or '—'} · {line.get('designation') or 'Unnamed item'}")
+            st.markdown(
+                f'<div class="review-line-label">Line {escape(str(line.get("numero_ligne") or "—"))} · '
+                f'{escape(str(line.get("designation") or "Unnamed item"))}</div>',
+                unsafe_allow_html=True,
+            )
             cols = st.columns(min(3, len(issue["missing"])))
             line_values[line_id] = {}
             for index, (key, label) in enumerate(issue["missing"]):
@@ -815,7 +881,18 @@ def render_recent_documents(documents: list[dict[str, Any]]) -> None:
                     details.append(f"Line {line.get('numero_ligne') or '—'}: {labels}")
                 for rule_issue in document.get("rule_issues", [])[:2]:
                     details.append(f"{rule_issue['code_regle']} · {rule_issue['message_anomalie']}")
-                details_html = "".join(f"<span class='doc-issue'>{escape(str(detail))}</span>" for detail in details[:3])
+                if details:
+                    full_details = "\n".join(details)
+                    preview = details[0]
+                    count_label = f"{len(details)} item{'s' if len(details) != 1 else ''}"
+                    issue_kind = "" if document.get("rule_issues") else " review-only"
+                    details_html = (
+                        f'<div class="doc-issue-row{issue_kind}" title="{escape(full_details, quote=True)}">'
+                        f'<span class="doc-issue-mark">!</span><span class="doc-issue-copy">{escape(str(preview))}</span>'
+                        f'<span class="doc-issue-count">{count_label}</span></div>'
+                    )
+                else:
+                    details_html = ""
                 st.markdown(
                     f'<div class="doc-name"><span class="doc-icon">{svg_icon("file", "#55727e", 17)}</span>'
                     f'<span style="min-width:0"><span class="doc-title">{escape(str(document.get("name", "Unnamed document")))}</span>'
