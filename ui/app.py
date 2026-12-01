@@ -68,176 +68,102 @@ def svg_icon(name: str, color: str = "currentColor", size: int = 22) -> str:
     )
 
 
-def apply_styles() -> None:
-    """Apply a restrained white, ink, teal, and amber design with subtle motion."""
-    st.markdown(
-        """
-        <style>
-        :root {
-            --ink: #18343a; --muted: #788883; --line: #e3e9e3;
-            --paper: #fffefa; --canvas: #f1f0e9; --teal: #16776d;
-            --teal-soft: #e7f2ed; --amber: #b77927; --amber-soft: #fff2dc;
-            --red: #a34f48; --red-soft: #f8e9e5; --blue: #527b91; --blue-soft: #eaf1f3;
-        }
-        html, body, [class*="stApp"] { background: var(--canvas); color: var(--ink); }
-        .block-container { max-width: 1440px; padding-top: 1.6rem; padding-bottom: 3rem; }
-        #MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; height: 0; }
-        [data-testid="stToolbar"] { visibility: hidden; }
-        h1,h2,h3,p,span,label { font-family: Inter, "Segoe UI", sans-serif; }
-        .brand-row { display:flex; align-items:center; justify-content:space-between; margin: 0 0 1.6rem; }
-        .brand-left { display:flex; gap:12px; align-items:center; }
-        .brand-mark { width:44px; height:44px; border-radius:14px; background:linear-gradient(145deg,#143c3a,#24665b); color:#f3e6c9;
-            display:grid; place-items:center; font-size:12px; font-weight:850; letter-spacing:.08em;
-            border:1px solid #ffffff20; box-shadow:0 8px 19px #17384a24; }
-        .brand-name { font-size:17px; font-weight:750; letter-spacing:-.02em; color:#172b3a; }
-        .brand-sub { color:#85929a; font-size:11px; margin-top:2px; letter-spacing:.09em; text-transform:uppercase; }
-        .top-actions { display:flex; gap:10px; align-items:center; }
-        .sync-pill { border:1px solid #dce6e7; border-radius:999px; background:#fff; padding:8px 12px;
-            color:#60727c; font-size:12px; display:flex; align-items:center; gap:8px; }
-        .sync-dot { width:7px; height:7px; border-radius:50%; background:#d79a36; box-shadow:0 0 0 3px #fff3de; }
-        .intro { margin: 0 0 1.2rem; animation: rise .38s ease both; }
-        .eyebrow { color:#71818a; text-transform:uppercase; font-size:10px; letter-spacing:.14em; font-weight:700; }
-        .page-title { font-size:29px; font-weight:740; line-height:1.2; letter-spacing:-.045em; margin:7px 0 5px; color:#183242; }
-        .page-description { margin:0; color:#71808c; font-size:13px; }
-        .hero-panel { position:relative; overflow:hidden; min-height:188px; padding:26px 29px; margin:4px 0 18px;
-            border-radius:22px; color:#f7f4eb; background:linear-gradient(112deg,#153c3a 0%,#205a51 63%,#70865e 100%);
-            box-shadow:0 15px 34px #153c3a22; animation:rise .4s ease both; }
-        .hero-panel:before { content:""; position:absolute; width:270px;height:270px;border:1px solid #ffffff25;border-radius:50%;right:8%;top:-120px; }
-        .hero-panel:after { content:""; position:absolute; width:180px;height:180px;border:1px solid #d2dca344;border-radius:50%;right:12%;top:-74px; }
-        .hero-content { position:relative; z-index:1; max-width:690px; }
-        .hero-label { color:#d4dfc5; text-transform:uppercase; font-size:10px; letter-spacing:.17em; font-weight:700; }
-        .hero-title { font-size:27px; line-height:1.2; letter-spacing:-.04em; font-weight:740; margin:9px 0 7px; color:#fffdf5; }
-        .hero-copy { color:#d5e1d9; font-size:12px; max-width:510px; line-height:1.6; }
-        .hero-stamp { position:absolute; right:30px; bottom:24px; border:1px solid #ffffff47; border-radius:13px; padding:10px 14px;
-            color:#eef0dc; background:#ffffff10; font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
-        .hero-stamp strong { display:block;font-size:19px;letter-spacing:-.04em;color:#fff;margin-top:4px; }
-        .demo-banner { display:flex; align-items:center; gap:10px; padding:11px 14px; border:1px solid #e8d6ad;
-            border-radius:12px; background:#fff9ec; color:#755b2b; font-size:11px; margin:0 0 17px; }
-        .demo-mark { width:20px; height:20px; flex:0 0 20px; display:grid; place-items:center; border:1px solid #e7cf9c;
-            border-radius:50%; font-size:11px; font-weight:700; }
-        .metric-card { background:var(--paper); border:1px solid var(--line); border-radius:17px; padding:17px 18px;
-            min-height:118px; box-shadow:0 5px 15px #263e3210; transition:transform .2s ease, box-shadow .2s ease;
-            animation: rise .38s ease both; }
-        .metric-card:hover { transform:translateY(-3px); box-shadow:0 10px 24px #17384a0d; }
-        .metric-top { display:flex; justify-content:space-between; align-items:center; color:#73828d; font-size:11px; font-weight:600; }
-        .metric-icon { width:34px; height:34px; display:grid; place-items:center; border-radius:10px; }
-        .metric-value { font-size:27px; font-weight:760; letter-spacing:-.04em; margin-top:11px; color:#183242; }
-        .metric-foot { color:#8a969d; font-size:10px; margin-top:2px; }
-        .section-head { display:flex; justify-content:space-between; align-items:end; margin:26px 0 11px; }
-        .section-title { color:#1a3443; font-weight:720; font-size:16px; letter-spacing:-.02em; }
-        .section-caption { color:#87939a; font-size:11px; margin-top:3px; }
-        .section-link { color:#147d78; font-size:11px; font-weight:650; }
-        .panel { background:var(--paper); border:1px solid var(--line); border-radius:17px; padding:15px; box-shadow:0 5px 15px #263e320d; }
-        .doc-row { display:grid; grid-template-columns: minmax(165px,1.5fr) minmax(90px,.8fr) minmax(110px,1fr) minmax(115px,.9fr);
-            gap:10px; align-items:center; padding:12px 10px; border-top:1px solid #f0f2f3; }
-        .doc-row:first-child { border-top:0; }
-        .doc-name { display:flex; gap:9px; align-items:center; min-width:0; }
-        .doc-icon { width:33px; height:36px; border-radius:9px; background:#f0f4f5; display:grid; place-items:center; color:#55727e; flex:0 0 auto; }
-        .doc-title { color:#304855; font-size:12px; font-weight:650; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .doc-meta { display:block; color:#849198; font-size:10px; margin-top:3px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-        .doc-issue-row { display:flex; align-items:flex-start; gap:7px; max-width:100%; margin-top:7px; padding:7px 9px;
-            border:1px solid #eee1d6; border-radius:10px; background:#fff9f4; }
-        .doc-issue-row.review-only { border-color:#eee4ce; background:#fffbf2; }
-        .doc-issue-mark { width:17px; height:17px; flex:0 0 17px; display:grid; place-items:center; border-radius:6px;
-            background:#f8e8e2; color:#a34f48; font-size:10px; font-weight:800; }
-        .review-only .doc-issue-mark { background:#f7efd9; color:#9a6816; }
-        .doc-issue-copy { min-width:0; flex:1; color:#80534c; font-size:10px; line-height:1.4; display:-webkit-box;
-            -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-        .review-only .doc-issue-copy { color:#786641; }
-        .doc-issue-count { flex:0 0 auto; color:#846e68; background:#f3eae4; border-radius:999px; padding:2px 6px; font-size:9px; font-weight:700; }
-        .doc-type,.doc-time { color:#71808a; font-size:11px; }
-        .status { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:6px 9px; font-size:10px; font-weight:650; white-space:nowrap; }
-        .status-dot { width:6px; height:6px; border-radius:50%; background:currentColor; }
-        .status-ok { color:#14756f; background:#eaf6f3; }
-        .status-review { color:#9a6816; background:#fff5e3; }
-        .status-error { color:#a64b47; background:#fbefee; }
-        .status-running { color:#426d9a; background:#edf3f9; }
-        .alert-card { display:flex; gap:12px; padding:13px; border-radius:14px; border:1px solid #edddd3; background:#fffaf6; margin:8px 0; transition:transform .16s ease; }
-        .alert-card:hover { transform:translateX(3px); }
-        .alert-icon { width:34px; height:34px; flex:0 0 34px; display:grid; place-items:center; border-radius:10px; color:#a54d45; background:#faeeeb; }
-        .alert-title { color:#3d4e56; font-size:12px; font-weight:680; }
-        .alert-detail { color:#829098; font-size:10px; margin-top:4px; line-height:1.45; }
-        .alert-severity { color:#a64b47; background:#f9e9e7; border-radius:999px; padding:4px 7px; font-size:9px; font-weight:700; margin-left:auto; height:fit-content; }
-        .pipeline-card { min-height:127px; border:1px solid #e7e9e0; border-radius:14px; background:#fffefa; padding:13px 12px; transition:transform .18s ease,box-shadow .18s ease; }
-        .pipeline-card:hover { transform:translateY(-2px); box-shadow:0 8px 18px #263e3211; }
-        .pipeline-top { display:flex; justify-content:space-between; align-items:center; gap:5px; }
-        .pipeline-number { color:#a6aaa0; font-size:10px; letter-spacing:.12em; font-weight:750; }
-        .pipeline-state { border-radius:999px; padding:4px 7px; font-size:9px; font-weight:700; }
-        .pipeline-name { color:#344c4b; font-size:11px; line-height:1.35; font-weight:700; margin-top:14px; min-height:29px; }
-        .pipeline-count { color:#8b9690; font-size:10px; margin-top:2px; }
-        .pipeline-track { height:3px; border-radius:99px; background:#edf0eb; margin-top:12px; overflow:hidden; }
-        .pipeline-track span { display:block; height:100%; border-radius:99px; transition:width .4s ease; }
-        .watch-row { display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #edf0eb; padding:12px 2px; color:#566963; font-size:12px; }
-        .watch-row span { display:flex; align-items:center; gap:9px; }
-        .watch-row strong { color:#243e3c; font-size:17px; }
-        .watch-note { color:#8a9690; line-height:1.55; font-size:10px; padding-top:12px; }
-        .review-hint { background:#f8f4e9; border:1px solid #ece1c8; color:#746747; padding:12px 14px; border-radius:12px; font-size:11px; line-height:1.5; margin:4px 0 12px; }
-        /* Force the review modal to use the dashboard's light palette even when Streamlit follows a dark OS theme. */
-        [data-testid="stDialog"], [data-testid="stDialog"] > div, [data-testid="stDialog"] > div > div,
-        [data-testid="stDialog"] [role="dialog"], [data-testid="stDialog"] [data-testid="stDialogContent"] {
-            background:#f5f4ee !important; color:#18343a !important; border-color:#e3e9e3 !important; color-scheme:light;
-        }
-        [data-testid="stDialog"] h1, [data-testid="stDialog"] h2, [data-testid="stDialog"] h3,
-        [data-testid="stDialog"] p, [data-testid="stDialog"] label,
-        [data-testid="stDialog"] [data-testid="stWidgetLabel"] p { color:#18343a !important; }
-        [data-testid="stDialog"] [data-testid="stDialogContent"] { padding:26px 30px 28px !important; }
-        [data-testid="stDialog"] input, [data-testid="stDialog"] textarea,
-        [data-testid="stDialog"] [data-baseweb="input"], [data-testid="stDialog"] [data-baseweb="textarea"],
-        [data-testid="stDialog"] [data-baseweb="input"] > div,
-        [data-testid="stDialog"] [data-baseweb="textarea"] > div,
-        [data-testid="stDialog"] [data-baseweb="select"] > div {
-            background:#fffefa !important; color:#18343a !important; border-color:#dce5df !important;
-            border-radius:10px !important; box-shadow:none !important;
-        }
-        [data-testid="stDialog"] input, [data-testid="stDialog"] textarea,
-        [data-testid="stDialog"] [data-baseweb="select"] *,
-        [data-testid="stDialog"] [data-baseweb="input"] *,
-        [data-testid="stDialog"] [data-baseweb="textarea"] * { color:#18343a !important; }
-        [data-testid="stDialog"] input::placeholder, [data-testid="stDialog"] textarea::placeholder { color:#9aa5a1 !important; }
-        [data-testid="stDialog"] [data-testid="stForm"] { background:#fffefa !important; border:1px solid #e3e9e3 !important;
-            border-radius:16px !important; padding:21px !important; box-shadow:0 8px 22px #18343a0b; }
-        [data-testid="stDialog"] [data-testid="stFormSubmitButton"] button,
-        [data-testid="stDialog"] div[data-testid="stButton"] button[kind="primary"] {
-            color:#fffefa !important; background:#176a60 !important; border:1px solid #176a60 !important;
-            border-radius:11px !important; font-weight:700 !important; min-height:44px;
-        }
-        [data-testid="stDialog"] [data-testid="stFormSubmitButton"] button:hover,
-        [data-testid="stDialog"] div[data-testid="stButton"] button[kind="primary"]:hover {
-            background:#11564f !important; border-color:#11564f !important; box-shadow:0 5px 14px #176a6026;
-        }
-        .review-file-card { display:flex; align-items:center; gap:13px; padding:14px 16px; margin:3px 0 14px;
-            border:1px solid #e3e9e3; border-radius:14px; background:#fffefa; }
-        .review-file-icon { width:38px; height:42px; flex:0 0 38px; display:grid; place-items:center; border-radius:10px;
-            background:#edf3f2; color:#426b69; }
-        .review-file-name { color:#18343a; font-size:15px; font-weight:750; }
-        .review-file-meta { color:#7b8985; font-size:11px; margin-top:3px; }
-        .review-section-title { color:#264742; font-size:12px; font-weight:750; letter-spacing:.04em; text-transform:uppercase; margin:13px 0 8px; }
-        .review-line-label { padding:8px 10px; margin:8px 0 4px; border-left:3px solid #6c9c8d; border-radius:0 8px 8px 0;
-            background:#f1f6f2; color:#38564f; font-size:11px; font-weight:650; }
-        [data-testid="stDialog"] button[aria-label="Close"] { color:#536862 !important; }
-        .empty-state { color:#8c999f; text-align:center; padding:25px 10px; font-size:12px; }
-        .footer-note { border-top:1px solid #e4e9eb; margin-top:28px; padding-top:13px; color:#9aa4aa; font-size:10px; display:flex; justify-content:space-between; }
-        div[data-testid="stForm"] { border:1px solid var(--line); border-radius:14px; padding:15px; background:#fff; }
-        .stButton > button, div[data-testid="stFormSubmitButton"] > button { border-radius:11px; min-height:39px; font-weight:650; border-color:#d7e0da; }
-        .stButton > button[kind="primary"], div[data-testid="stFormSubmitButton"] > button[kind="primary"] { background:#17534b; border-color:#17534b; }
-        div[data-testid="stSelectbox"] label, div[data-testid="stTextInput"] label { color:#52646e; font-size:11px; font-weight:650; }
-        /* Keep Streamlit notices readable even when the user's theme sets light text. */
-        div[data-testid="stAlert"] { background:#fff0ee !important; border:1px solid #e7b7b0 !important; border-radius:12px !important; }
-        div[data-testid="stAlert"] p, div[data-testid="stAlert"] span,
-        div[data-testid="stAlert"] [data-testid="stMarkdownContainer"] { color:#71372f !important; }
-        div[data-testid="stAlert"] svg { fill:#a34f48 !important; color:#a34f48 !important; }
-        /* Force native bordered Streamlit containers to use the dashboard's light surface. */
-        div[data-testid="stVerticalBlockBorderWrapper"],
-        div[data-testid="stVerticalBlockBorderWrapper"] > div {
-            background:#fffefa !important; border:1px solid #e3e9e3 !important; border-radius:17px !important;
-        }
-        @keyframes rise { from { opacity:0; transform:translateY(7px); } to { opacity:1; transform:translateY(0); } }
-        @media (max-width:750px) { .doc-row { grid-template-columns:1fr 1fr; } .page-title {font-size:24px;} .top-actions {display:none;}
-            [data-testid="stDialog"] [data-testid="stDialogContent"] { padding:18px 16px 20px !important; } }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+def apply_styles():
+    st.markdown("""<style>
+    .stApp {background:#f4f3ee;color:#18343a;}
+    .block-container {max-width:1320px;padding:2.5rem 2.5rem 3rem;}
+    [data-testid="stSidebar"] {background:#183f3b;}
+    [data-testid="stSidebar"] * {color:#eef5ef !important;}
+    [data-testid="stSidebar"] [role="radiogroup"] {gap:12px;}
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 {color:white!important;}
+    h1,h2,h3 {letter-spacing:-.035em;color:#18343a;}
+    .section-head {margin:24px 0 12px;}
+    .section-title {font-size:21px;font-weight:700;color:#18343a;}
+    .section-caption,.comparison-note {font-size:14px;color:#536963;line-height:1.6;}
+    .metric-card {background:white;border:1px solid #e0e7e1;border-radius:12px;padding:20px;min-height:140px;}
+    .metric-top {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;color:#536963;}
+    .metric-icon {display:grid;place-items:center;width:36px;height:36px;border-radius:9px;flex-shrink:0;}
+    .metric-value {font-size:34px;font-weight:750;margin-top:12px;color:#18343a;}
+    .metric-foot {font-size:12px;color:#536963;}
+    .source-card,.panel,.review-file-card {background:white;border:1px solid #dce5df;border-radius:12px;padding:18px;}
+    .source-card.missing {border-style:dashed;}
+    .source-title,.review-section-title {font-weight:700;font-size:15px;margin-bottom:10px;}
+    .source-file {font-size:14px;font-weight:600;overflow-wrap:anywhere;margin-top:10px;}
+    .source-meta,.review-file-meta {font-size:13px;color:#536963;display:block;}
+    .source-missing {color:#9a641b;font-size:14px;}
+    .alert-card {display:flex;gap:12px;background:white;border:1px solid #e0e7e1;border-left:4px solid #c76b43;border-radius:8px;padding:16px;margin:10px 0;}
+    .alert-title {font-size:15px;font-weight:700;}.alert-detail {font-size:14px;line-height:1.65;color:#536963;overflow-wrap:anywhere;}
+    .alert-severity {font-size:12px;font-weight:600;margin-left:auto;}.alert-icon {flex-shrink:0;}
+    .review-file-card {display:flex;gap:12px;align-items:center;}.review-file-name {font-weight:700;display:block;}
+    .review-hint,.review-line-label {background:#edf5ef;padding:12px;border-radius:8px;color:#34564e;margin:8px 0;}
+    .empty-state {text-align:center;color:#536963;}.footer-note {display:flex;justify-content:space-between;color:#64748b;font-size:12px;margin-top:32px;}
+    .stButton button, [data-testid="stFormSubmitButton"] button {border-radius:8px;min-height:42px;font-weight:600;}
+    button[kind="primary"] {background:#176a60!important;color:white!important;border-color:#176a60!important;}
+    [data-testid="stDialog"] [role="dialog"] {background:white;color:#18343a;}
+    [data-testid="stVerticalBlockBorderWrapper"] {border-color:#e0e7e1;border-radius:12px;}
+
+    .stApp {color-scheme:light;}
+    [data-testid="stMain"] {background:#f4f3ee;color:#18343a;}
+    [data-testid="stMain"] p, [data-testid="stMain"] label, [data-testid="stMain"] h1, [data-testid="stMain"] h2, [data-testid="stMain"] h3 {color:#18343a;}
+    [data-testid="stSidebar"] {background:#fafbf8;border-right:1px solid #dce5df;}
+    [data-testid="stSidebar"] * {color:#18343a !important;}
+    [data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h2 {color:#18343a!important;}
+    [data-testid="stHeader"] {background:#f4f3ee;}
+    [data-baseweb="input"], [data-baseweb="input"] > div, [data-baseweb="select"] > div, [data-baseweb="textarea"], input, textarea {background:#fff!important;color:#18343a!important;border-color:#d3dfd7!important;}
+    [data-baseweb="select"] *, [data-baseweb="input"] *, [data-baseweb="textarea"] * {color:#18343a!important;}
+    [data-baseweb="popover"], [role="listbox"], [role="option"] {background:white!important;color:#18343a!important;}
+    [role="option"] * {color:#18343a!important;}
+    [role="option"]:hover {background:#e7f1eb!important;}
+    .stButton button, [data-testid="stFormSubmitButton"] button {background:#fff!important;color:#176a60!important;border:1px solid #bfd3c8!important;}
+    .stButton button *, [data-testid="stFormSubmitButton"] button * {color:inherit!important;}
+    .stButton button[kind="primary"], [data-testid="stFormSubmitButton"] button[kind="primary"] {background:#176a60!important;color:white!important;border-color:#176a60!important;}
+    .stButton button:hover {border-color:#176a60!important;}
+    [data-testid="stDialog"], [data-testid="stDialog"] [role="dialog"], [data-testid="stDialogContent"] {background:#fff!important;color:#18343a!important;color-scheme:light;}
+    [data-testid="stDialog"] p, [data-testid="stDialog"] label {color:#18343a!important;}
+    .ac-hero {background:linear-gradient(112deg,#153c3a,#205a51 65%,#70865e);border-radius:18px;padding:25px 30px;margin:0 0 22px;color:#fff;}
+    .ac-hero strong {display:block;font-size:29px;letter-spacing:-.03em;color:white;}
+    .ac-hero span {display:block;color:#e0ebe2;font-size:14px;margin-top:8px;}
+    .ac-table-wrap {overflow:auto;max-height:490px;border:1px solid #dce5df;border-radius:12px;background:white;margin:10px 0 18px;}
+    .ac-table {border-collapse:separate;border-spacing:0;width:100%;font-size:14px;color:#18343a;background:white;}
+    .ac-table th {position:sticky;top:0;z-index:1;background:#eaf2ed;color:#34564e;text-align:left;font-weight:650;padding:13px 16px;border-bottom:1px solid #dce5df;}
+    .ac-table td {padding:14px 16px;border-bottom:1px solid #edf0ed;vertical-align:top;overflow-wrap:anywhere;min-width:100px;max-width:380px;}
+    .ac-table tr:last-child td {border-bottom:0;}.ac-table tbody tr:hover td {background:#f5faf6;}
+    .ac-tag {display:inline-block;padding:5px 9px;border-radius:6px;font-size:12px;font-weight:650;background:#eef1ef;color:#536963;}
+    .ac-tag.good {background:#e5f3e9;color:#176044;}.ac-tag.bad {background:#fbe9e6;color:#a13d36;}.ac-tag.warn {background:#fff1d8;color:#80570e;}
+
+    /* English: align the app chrome with the supplied mockup and keep the workspace bright and compact. */
+    .block-container {max-width:1380px;padding:1.1rem 2rem 2.5rem;}
+    [data-testid="stSidebar"], [data-testid="collapsedControl"] {display:none!important;}
+    [data-testid="stHeader"] {background:transparent;}
+    .brand-lockup {display:flex;align-items:center;gap:12px;min-height:56px;}
+    .brand-mark {display:grid;place-items:center;width:52px;height:52px;border-radius:15px;background:#176a60;color:#fff;font-size:14px;font-weight:800;box-shadow:0 8px 18px #123e3324;}
+    .brand-name {font-size:19px;font-weight:750;color:#18343a;line-height:1.1;}
+    .brand-sub {font-size:11px;letter-spacing:.13em;color:#78908a;margin-top:5px;}
+    .connection-pill {display:inline-flex;align-items:center;gap:9px;float:right;background:#fff;border:1px solid #dce5df;border-radius:24px;padding:10px 14px;color:#536963;font-size:13px;white-space:nowrap;}
+    .connection-dot {width:9px;height:9px;border-radius:50%;background:#d99a36;box-shadow:0 0 0 4px #fff0d5;}
+    .ac-hero {position:relative;overflow:hidden;min-height:205px;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(112deg,#153c3a,#205a51 65%,#70865e);border-radius:22px;padding:30px 36px;margin:16px 0 24px;color:#fff;box-shadow:0 16px 36px #23483b1f;}
+    .ac-hero:after,.ac-hero:before {content:"";position:absolute;border:1px solid #d5e5ca38;border-radius:50%;pointer-events:none;}
+    .ac-hero:before {width:290px;height:290px;right:9%;top:-180px;}
+    .ac-hero:after {width:205px;height:205px;right:12%;top:-138px;}
+    .ac-hero .hero-kicker {font-size:11px;font-weight:750;letter-spacing:.18em;color:#d7e5d1;text-transform:uppercase;margin-bottom:12px;}
+    .ac-hero strong {position:relative;z-index:1;display:block;font-size:30px;letter-spacing:-.035em;color:white;}
+    .ac-hero span {position:relative;z-index:1;display:block;max-width:660px;color:#e0ebe2;font-size:14px;line-height:1.65;margin-top:9px;}
+    .metric-card {min-height:132px;border-radius:15px;padding:18px 20px;box-shadow:0 4px 14px #23483b08;}
+    .metric-value {font-size:32px;}
+    .section-head {margin:24px 0 10px;}
+    .priority-row {padding:8px 0;border-bottom:1px solid #e5ebe6;}
+    .priority-row:last-child {border-bottom:0;}
+    .document-missing {font-size:12px;color:#956b2b;line-height:1.5;}
+    .ac-tag.neutral {background:#eaf0f2;color:#42606c;}
+    .stButton button {transition:background .16s ease,border-color .16s ease,transform .16s ease;}
+    .stButton button:hover {transform:translateY(-1px);}
+    @media (max-width:800px) {
+      .block-container {padding:1rem 1rem 2rem;}
+      .ac-hero {min-height:175px;padding:24px;border-radius:17px;}
+      .ac-hero strong {font-size:24px;}
+      .brand-sub {display:none;}
+    }
+    </style>""",unsafe_allow_html=True)
 
 
 def _missing_fields(document: dict[str, Any]) -> list[str]:
@@ -273,100 +199,198 @@ def _missing_line_fields(document_type: str | None, line: dict[str, Any]) -> lis
 
 @st.cache_data(ttl=10, show_spinner=False)
 def get_dashboard_data(database_url: str) -> dict[str, Any]:
-    """Read live counters, recent files, and alerts from the production schema."""
+    """Load purchase-case summaries; the dashboard is organized around buying decisions, not file counts."""
     if not database_url:
         raise RuntimeError("DATABASE_URL is not configured for Streamlit.")
     with database_connection(database_url) as connection:
         with connection.cursor(cursor_factory=RealDictCursor) as cursor:
-            cursor.execute("""SELECT COUNT(*) AS total,
-                COUNT(*) FILTER (WHERE statut_traitement = 'extrait') AS processed,
-                COUNT(*) FILTER (WHERE statut_traitement = 'a_relire') AS review,
-                COUNT(*) FILTER (WHERE statut_traitement = 'echec_extraction') AS failed
-                FROM prod.document""")
-            kpis = dict(cursor.fetchone())
-            cursor.execute("""SELECT d.id::text AS id, d.fichier_nom AS name,
-                d.type_document, d.numero_piece, d.date_piece, d.total_ht, d.total_tva, d.total_ttc,
-                d.statut_traitement, d.created_at, d.date_extraction, c.reference_dossier AS case,
-                (SELECT COUNT(*) FROM prod.ligne_document l WHERE l.document_id=d.id) AS line_count,
-                (SELECT COUNT(*) FROM prod.ligne_document l WHERE l.document_id=d.id AND (
-                  (d.type_document='bon_commande' AND (l.quantite_commandee IS NULL OR l.prix_unitaire_ht IS NULL OR l.montant_ligne_ht IS NULL)) OR
-                  (d.type_document='facture' AND (l.quantite_facturee IS NULL OR l.prix_unitaire_ht IS NULL OR l.montant_ligne_ht IS NULL)) OR
-                  (d.type_document='bon_reception' AND l.quantite_acceptee IS NULL)
-                )) AS incomplete_line_count
-                FROM prod.document d JOIN prod.dossier_achat c ON c.id=d.dossier_id
-                ORDER BY COALESCE(d.date_extraction,d.created_at) DESC LIMIT 5""")
-            recent = []
-            for row in cursor.fetchall():
-                item = dict(row)
-                item["kind"] = {"bon_commande": "Purchase order", "bon_reception": "Goods receipt", "facture": "Invoice"}.get(item["type_document"], "Uncertain type")
-                item["status"] = {"extrait": "ok", "a_relire": "review", "echec_extraction": "error", "en_cours": "running"}.get(item["statut_traitement"], "pending")
-                moment = item["date_extraction"] or item["created_at"]
-                item["updated"] = moment.strftime("%d/%m/%Y %H:%M") if moment else "—"
-                item["missing"] = _missing_fields(item)
-                cursor.execute("""SELECT id::text, numero_ligne, reference_produit, designation, unite,
-                    quantite_commandee, quantite_facturee, quantite_recue, quantite_acceptee,
-                    restant_a_livrer, prix_unitaire_ht, remise_pct, taux_tva, montant_ligne_ht
-                    FROM prod.ligne_document WHERE document_id=%s ORDER BY numero_ligne NULLS LAST, id""", (item["id"],))
-                item["lines"] = [dict(line) for line in cursor.fetchall()]
-                item["line_issues"] = [
-                    {"line": line, "missing": _missing_line_fields(item["type_document"], line)}
-                    for line in item["lines"]
-                    if _missing_line_fields(item["type_document"], line)
-                ]
-                recent.append(item)
-
-            # English: expose the latest matching-rule findings beside each recent document.
             cursor.execute("""
                 WITH latest_execution AS (
-                    SELECT DISTINCT ON (dossier_id) id, dossier_id
+                    SELECT DISTINCT ON (dossier_id) id, dossier_id, date_execution, statut_resultat
                     FROM prod.rapprochement_execution
                     ORDER BY dossier_id, date_execution DESC, id DESC
+                ), line_review AS (
+                    SELECT d.id AS document_id, COUNT(l.id) AS line_count,
+                           COUNT(l.id) FILTER (WHERE
+                             (d.type_document='bon_commande' AND (l.quantite_commandee IS NULL OR l.prix_unitaire_ht IS NULL OR l.montant_ligne_ht IS NULL)) OR
+                             (d.type_document='facture' AND (l.quantite_facturee IS NULL OR l.prix_unitaire_ht IS NULL OR l.montant_ligne_ht IS NULL)) OR
+                             (d.type_document='bon_reception' AND l.quantite_acceptee IS NULL)
+                           ) AS incomplete_line_count
+                    FROM prod.document d LEFT JOIN prod.ligne_document l ON l.document_id=d.id
+                    GROUP BY d.id,d.type_document
+                ), document_summary AS (
+                    SELECT d.dossier_id, COUNT(*) AS document_count,
+                           COUNT(*) FILTER (WHERE statut_traitement='a_relire' OR numero_piece IS NULL OR date_piece IS NULL
+                             OR type_document IS NULL
+                             OR (type_document IN ('bon_commande','facture') AND (total_ht IS NULL OR total_tva IS NULL OR total_ttc IS NULL))
+                             OR COALESCE(lr.line_count,0)=0 OR COALESCE(lr.incomplete_line_count,0)>0) AS documents_to_review,
+                           COUNT(*) FILTER (WHERE d.statut_traitement='echec_extraction') AS failed_documents,
+                           SUM(d.total_ttc) FILTER (WHERE d.type_document='facture') AS invoice_total,
+                           MAX(d.numero_piece) FILTER (WHERE d.type_document='facture') AS invoice_number,
+                           BOOL_OR(d.type_document='bon_commande') AS has_purchase_order,
+                           BOOL_OR(d.type_document='bon_reception') AS has_goods_receipt,
+                           BOOL_OR(d.type_document='facture') AS has_invoice
+                    FROM prod.document d
+                    LEFT JOIN line_review lr ON lr.document_id=d.id
+                    GROUP BY d.dossier_id
+                ), alert_summary AS (
+                    SELECT execution_id, COUNT(*) AS alert_count,
+                           COUNT(*) FILTER (WHERE severite='critical') AS critical_count,
+                           COUNT(*) FILTER (WHERE severite='warning') AS warning_count,
+                           COUNT(*) FILTER (WHERE severite='info') AS information_count
+                    FROM prod.alerte_controle GROUP BY execution_id
                 )
-                SELECT al.document_id::text AS document_id, a.code_regle, a.severite,
-                       a.message_anomalie, c.reference_dossier
-                FROM latest_execution le
-                JOIN prod.alerte_controle a ON a.execution_id=le.id
-                JOIN prod.dossier_achat c ON c.id=le.dossier_id
-                JOIN prod.alerte_ligne al ON al.alerte_id=a.id
+                SELECT c.id::text AS id, c.reference_dossier, c.devise,
+                       COALESCE(s.raison_sociale, 'Supplier not identified') AS supplier_name,
+                       COALESCE(ds.document_count, 0) AS document_count,
+                       COALESCE(ds.documents_to_review, 0) AS documents_to_review,
+                       COALESCE(ds.failed_documents, 0) AS failed_documents,
+                       ds.invoice_total, ds.invoice_number,
+                       COALESCE(ds.has_purchase_order, FALSE) AS has_purchase_order,
+                       COALESCE(ds.has_goods_receipt, FALSE) AS has_goods_receipt,
+                       COALESCE(ds.has_invoice, FALSE) AS has_invoice,
+                       le.id::text AS execution_id, le.date_execution, le.statut_resultat,
+                       COALESCE(a.alert_count, 0) AS alert_count,
+                       COALESCE(a.critical_count, 0) AS critical_count,
+                       COALESCE(a.warning_count, 0) AS warning_count,
+                       COALESCE(a.information_count, 0) AS information_count,
+                       primary_alert.code_regle AS primary_alert_code,
+                       primary_alert.message_anomalie AS primary_alert_message,
+                       vh.decision AS human_decision, vh.validateur_nom
+                FROM prod.dossier_achat c
+                LEFT JOIN prod.entreprise s ON s.id=c.fournisseur_id
+                LEFT JOIN document_summary ds ON ds.dossier_id=c.id
+                LEFT JOIN latest_execution le ON le.dossier_id=c.id
+                LEFT JOIN alert_summary a ON a.execution_id=le.id
+                LEFT JOIN LATERAL (
+                    SELECT ac.code_regle, ac.message_anomalie
+                    FROM prod.alerte_controle ac
+                    WHERE ac.execution_id=le.id
+                    ORDER BY CASE ac.severite WHEN 'critical' THEN 1 WHEN 'warning' THEN 2 ELSE 3 END, ac.code_regle
+                    LIMIT 1
+                ) primary_alert ON TRUE
+                LEFT JOIN prod.validation_humaine vh ON vh.execution_id=le.id
+                ORDER BY COALESCE(le.date_execution, c.updated_at, c.created_at) DESC
             """)
-            rule_issues: dict[str, list[dict[str, str]]] = {}
-            for issue_row in cursor.fetchall():
-                issue = dict(issue_row)
-                rule_issues.setdefault(issue["document_id"], []).append(issue)
-            for item in recent:
-                item["rule_issues"] = rule_issues.get(item["id"], [])
-            cursor.execute("""SELECT a.id::text AS id, a.code_regle, a.severite,
-                a.message_anomalie, a.ecart_valeur, a.unite_ecart, a.action_recommandee,
-                c.reference_dossier, d.fichier_nom
-                FROM prod.alerte_controle a
-                JOIN prod.rapprochement_execution e ON e.id=a.execution_id
-                JOIN prod.dossier_achat c ON c.id=e.dossier_id
-                JOIN (SELECT DISTINCT ON (dossier_id) id, dossier_id
-                      FROM prod.rapprochement_execution ORDER BY dossier_id, date_execution DESC, id DESC) latest
-                  ON latest.id=e.id
-                LEFT JOIN prod.alerte_ligne al ON al.alerte_id=a.id
-                LEFT JOIN prod.document d ON d.id=al.document_id
-                ORDER BY e.date_execution DESC LIMIT 8""")
-            alerts = []
-            seen = set()
-            for row in cursor.fetchall():
-                alert = dict(row)
-                if alert["id"] in seen:
-                    continue
-                seen.add(alert["id"])
-                alert["title"] = f"{alert['code_regle']} · {alert['message_anomalie']}"
-                delta = f" · Difference: {alert['ecart_valeur']} {alert['unite_ecart'] or ''}" if alert["ecart_valeur"] is not None else ""
-                alert["detail"] = f"{alert['fichier_nom'] or alert['reference_dossier']} · Case {alert['reference_dossier']}{delta}"
-                alert["severity"] = {"critical": "Critical", "warning": "Review", "info": "Information"}.get(alert["severite"], "Review")
-                alerts.append(alert)
-    kpis = {key: int(value or 0) for key, value in kpis.items()}
-    stages = [
-        {"name": "Documents stored", "state": "PostgreSQL", "count": f"{kpis['total']} files", "kind": "done"},
-        {"name": "Extraction completed", "state": "Processed", "count": f"{kpis['processed']} files", "kind": "active"},
-        {"name": "Review required", "state": "Needs review", "count": f"{kpis['review']} files", "kind": "review"},
-        {"name": "Processing failures", "state": "Failed", "count": f"{kpis['failed']} files", "kind": "waiting"},
-    ]
-    return {"kpis": kpis, "recent_documents": recent, "alerts": alerts, "pipeline_stages": stages}
+            cases = [dict(row) for row in cursor.fetchall()]
+
+    for case in cases:
+        if case["critical_count"]:
+            case["status_label"], case["status_class"] = "Critical discrepancy", "case-critical"
+        elif case["warning_count"]:
+            case["status_label"], case["status_class"] = "Discrepancy to review", "case-review"
+        elif case["failed_documents"]:
+            case["status_label"], case["status_class"] = "Processing failed", "case-neutral"
+        elif case["documents_to_review"]:
+            case["status_label"], case["status_class"] = "Extraction needs review", "case-review"
+        elif case["statut_resultat"] == "pieces_manquantes":
+            case["status_label"], case["status_class"] = "Required document missing", "case-review"
+        elif case["statut_resultat"] == "aucun_ecart_detecte":
+            case["status_label"], case["status_class"] = "No discrepancy found", "case-clear"
+        elif case["statut_resultat"] == "extraction_a_verifier":
+            case["status_label"], case["status_class"] = "Extraction needs review", "case-review"
+        elif case["statut_resultat"] == "ecart_detecte":
+            case["status_label"], case["status_class"] = "Discrepancy detected", "case-review"
+        else:
+            case["status_label"], case["status_class"] = "Awaiting processing", "case-neutral"
+        is_anomaly = bool(case["critical_count"] or case["warning_count"] or case["statut_resultat"] == "ecart_detecte")
+        is_review = bool(
+            case["failed_documents"] or case["documents_to_review"]
+            or case["statut_resultat"] in ("pieces_manquantes", "extraction_a_verifier")
+        )
+        is_pending = case["statut_resultat"] is None and not is_review
+        case["dashboard_group"] = "anomaly" if is_anomaly else "review" if is_review else "pending" if is_pending else "clear"
+        case["needs_action"] = bool(
+            case["critical_count"] or case["warning_count"] or case["failed_documents"]
+            or case["documents_to_review"] or case["statut_resultat"] in ("pieces_manquantes", "extraction_a_verifier", "ecart_detecte")
+        )
+
+    kpis = {
+        "total_cases": len(cases),
+        "anomaly_cases": sum(case["dashboard_group"] == "anomaly" for case in cases),
+        "review_cases": sum(case["dashboard_group"] == "review" for case in cases),
+        "clear_cases": sum(case["dashboard_group"] == "clear" for case in cases),
+    }
+    return {"kpis": kpis, "cases": cases}
+
+
+@st.cache_data(ttl=10, show_spinner=False)
+def get_case_detail(database_url: str, case_id: str) -> dict[str, Any]:
+    """Load one case's source documents, lines, current alerts, and saved human decision."""
+    with database_connection(database_url) as connection:
+        with connection.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("""
+                WITH latest_execution AS (
+                    SELECT DISTINCT ON (dossier_id) id, dossier_id, statut_resultat
+                    FROM prod.rapprochement_execution
+                    WHERE dossier_id=%s::uuid
+                    ORDER BY dossier_id, date_execution DESC, id DESC
+                )
+                SELECT c.id::text AS id,c.reference_dossier,c.devise,
+                       COALESCE(s.raison_sociale,'Supplier not identified') AS supplier_name,
+                       le.id::text AS execution_id,le.statut_resultat,
+                       vh.decision AS human_decision,vh.validateur_nom,vh.date_validation,vh.commentaire
+                FROM prod.dossier_achat c
+                LEFT JOIN prod.entreprise s ON s.id=c.fournisseur_id
+                LEFT JOIN latest_execution le ON le.dossier_id=c.id
+                LEFT JOIN prod.validation_humaine vh ON vh.execution_id=le.id
+                WHERE c.id=%s::uuid
+            """, (case_id, case_id))
+            case_row = cursor.fetchone()
+            if not case_row:
+                return {}
+            case = dict(case_row)
+            cursor.execute("""
+                SELECT id::text AS id,fichier_nom AS name,type_document,numero_piece,date_piece,
+                       total_ht,total_tva,total_ttc,statut_traitement,created_at,date_extraction
+                FROM prod.document WHERE dossier_id=%s::uuid
+                ORDER BY CASE type_document WHEN 'bon_commande' THEN 1 WHEN 'bon_reception' THEN 2 WHEN 'facture' THEN 3 ELSE 4 END, created_at
+            """, (case_id,))
+            documents = [dict(row) for row in cursor.fetchall()]
+            for document in documents:
+                cursor.execute("""
+                    SELECT id::text AS id,numero_ligne,reference_produit,designation,unite,
+                           quantite_commandee,quantite_facturee,quantite_recue,quantite_acceptee,
+                           restant_a_livrer,prix_unitaire_ht,remise_pct,taux_tva,montant_ligne_ht
+                    FROM prod.ligne_document WHERE document_id=%s::uuid
+                    ORDER BY numero_ligne NULLS LAST,id
+                """, (document["id"],))
+                document["lines"] = [dict(line) for line in cursor.fetchall()]
+                document["type_label"] = {
+                    "bon_commande": "Purchase order", "bon_reception": "Goods receipt", "facture": "Invoice"
+                }.get(document["type_document"], "Uncertain document type")
+                document["missing"] = _missing_fields({
+                    **document,
+                    "line_count": len(document["lines"]),
+                    "incomplete_line_count": sum(bool(_missing_line_fields(document["type_document"], line)) for line in document["lines"]),
+                })
+                document["line_issues"] = [
+                    {"line": line, "missing": _missing_line_fields(document["type_document"], line)}
+                    for line in document["lines"] if _missing_line_fields(document["type_document"], line)
+                ]
+                document["kind"] = document["type_label"]
+                document["case"] = case["reference_dossier"]
+                document["status"] = "review" if document["statut_traitement"] == "a_relire" or document["missing"] else "ok"
+
+            if case["execution_id"]:
+                cursor.execute("""
+                    SELECT a.id::text AS id,a.code_regle,a.severite,a.message_anomalie,
+                           a.ecart_valeur,a.unite_ecart,a.valeurs_comparees,a.action_recommandee,
+                           COALESCE(array_agg(DISTINCT d.fichier_nom) FILTER (WHERE d.fichier_nom IS NOT NULL),ARRAY[]::text[]) AS documents,
+                           COALESCE(array_agg(DISTINCT l.designation) FILTER (WHERE l.designation IS NOT NULL),ARRAY[]::text[]) AS affected_lines
+                    FROM prod.alerte_controle a
+                    LEFT JOIN prod.alerte_ligne al ON al.alerte_id=a.id
+                    LEFT JOIN prod.document d ON d.id=al.document_id
+                    LEFT JOIN prod.ligne_document l ON l.id=al.ligne_document_id
+                    WHERE a.execution_id=%s::uuid
+                    GROUP BY a.id
+                    ORDER BY CASE a.severite WHEN 'critical' THEN 1 WHEN 'warning' THEN 2 ELSE 3 END,a.code_regle
+                """, (case["execution_id"],))
+                case["alerts"] = [dict(row) for row in cursor.fetchall()]
+            else:
+                case["alerts"] = []
+    case["documents"] = documents
+    return case
 
 
 def _save_document_correction_legacy(document_id: str, values: dict[str, Any], comment: str) -> None:
@@ -645,6 +669,23 @@ def save_review_corrections(
             print(f"Alert email dispatch failed; the saved correction and rules result remain in PostgreSQL: {exc}")
 
 
+def save_human_decision(execution_id: str, decision: str, reviewer_name: str, comment: str) -> None:
+    """Record the accountant's decision in the existing validation_humaine table."""
+    if decision not in {"approuve_pour_paiement", "bloque_pour_avoir", "rejet"}:
+        raise ValueError("Unsupported decision.")
+    if not reviewer_name.strip():
+        raise ValueError("Le nom du validateur est obligatoire.")
+    with database_connection(DATABASE_URL) as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO prod.validation_humaine (execution_id,decision,validateur_nom,commentaire)
+                VALUES (%s::uuid,%s,%s,%s)
+                ON CONFLICT (execution_id) DO UPDATE SET
+                  decision=EXCLUDED.decision,validateur_nom=EXCLUDED.validateur_nom,
+                  date_validation=CURRENT_TIMESTAMP,commentaire=EXCLUDED.commentaire
+            """, (execution_id, decision, reviewer_name.strip(), comment.strip() or None))
+
+
 @st.dialog("Review document", width="large")
 def open_review_dialog(document: dict[str, Any]) -> None:
     """Edit only uncertain values, preserve an audit trail, and refresh matching alerts."""
@@ -813,35 +854,46 @@ def _open_review_dialog_legacy(document: dict[str, Any]) -> None:
         st.error(f"Could not save the correction: {exc}")
 
 
+def _navigate_to(page: str) -> None:
+    """Update the selected view before Streamlit reruns the page."""
+    st.session_state["active_page"] = page
+    st.session_state["selected_case_id"] = None
+
+
 def render_header(mode: str) -> None:
-    connection_text = "PostgreSQL connected" if mode == "postgres" else "PostgreSQL unavailable"
-    st.markdown(
-        f"""
-        <div class="brand-row">
-          <div class="brand-left"><div class="brand-mark">AC</div><div>
-            <div class="brand-name">AchatClair</div><div class="brand-sub">Purchase control</div>
-          </div></div>
-          <div class="top-actions"><div class="sync-pill"><span class="sync-dot"></span>{connection_text}</div></div>
-        </div>
-        <div class="hero-panel"><div class="hero-content">
-          <div class="hero-label">A clear view of every purchase</div>
-          <div class="hero-title">Your documents, under control.</div>
-          <div class="hero-copy">AchatClair compares purchase orders, goods receipts, and invoices to highlight discrepancies and speed up review.</div>
-        </div><div class="hero-stamp">Three-way match<strong>3 documents</strong></div>
-        </div>
-        """,
+    current = st.session_state.get("active_page", "Dashboard")
+    pages = ("Dashboard", "Purchase cases", "Documents")
+    columns = st.columns([2.25, 1.05, 1.35, 1.05, 1.75], gap="small", vertical_alignment="center")
+    columns[0].markdown(
+        '<div class="brand-lockup"><div class="brand-mark">AC</div><div>'
+        '<div class="brand-name">AchatClair</div><div class="brand-sub">PURCHASE CONTROL</div></div></div>',
         unsafe_allow_html=True,
     )
+    for column, page in zip(columns[1:4], pages):
+        column.button(
+            page,
+            key=f"top-nav-{page}",
+            type="primary" if current == page else "secondary",
+            use_container_width=True,
+            on_click=_navigate_to,
+            args=(page,),
+        )
+    connection_label = "PostgreSQL connected" if mode == "postgres" else "PostgreSQL unavailable"
+    columns[4].markdown(
+        f'<div class="connection-pill"><span class="connection-dot"></span>{connection_label}</div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown("<div style='height:10px'></div>", unsafe_allow_html=True)
     if mode != "postgres":
-        st.error("PostgreSQL is unavailable. No sample figures are shown. Check DATABASE_URL and make sure the PostgreSQL service is running.")
+        st.error("Database unavailable. Check DATABASE_URL and PostgreSQL.")
 
 
 def render_metrics(kpis: dict[str, Any]) -> None:
     cards = [
-        ("total", "Documents received", "file", "#eaf0f2", "#42606c", "All uploaded documents"),
-        ("processed", "Processed", "check", "#e8f5f3", "#147d78", "Extraction completed"),
-        ("review", "Needs review", "clock", "#fff5e4", "#b87918", "Some information is uncertain"),
-        ("failed", "Failed", "alert", "#fbefee", "#ad4b48", "Action required"),
+        ("total_cases", "Purchase cases", "file", "#eaf0f2", "#42606c", "Cases recorded in PostgreSQL"),
+        ("clear_cases", "No discrepancy", "shield", "#e8f5f3", "#147d78", "No rule difference detected"),
+        ("anomaly_cases", "With discrepancies", "alert", "#fbefee", "#ad4b48", "Control differences detected"),
+        ("review_cases", "Needs review", "clock", "#fff5e4", "#b87918", "Extraction or processing needs attention"),
     ]
     columns = st.columns(4, gap="medium")
     for column, (key, label, icon, bg, color, foot) in zip(columns, cards):
@@ -852,6 +904,529 @@ def render_metrics(kpis: dict[str, Any]) -> None:
             f'<div class="metric-value">{value}</div><div class="metric-foot">{foot}</div></div>',
             unsafe_allow_html=True,
         )
+
+
+def _page_title(title: str, subtitle: str) -> None:
+    st.markdown(
+        f'<div class="section-head"><div><div class="section-title">{escape(title)}</div>'
+        f'<div class="section-caption">{escape(subtitle)}</div></div></div>',
+        unsafe_allow_html=True,
+    )
+
+
+def _open_case(case_id: str) -> None:
+    st.session_state["selected_case_id"] = case_id
+    st.session_state["active_page"] = "Purchase cases"
+    st.session_state["sync_navigation"] = True
+    st.rerun()
+
+
+def render_dashboard(cases, kpis):
+    st.markdown(
+        '<div class="ac-hero"><div class="hero-kicker">A clear view of every purchase</div>'
+        '<strong>Your documents, under control.</strong>'
+        '<span>Compare what was ordered, received, and invoiced. Review exceptions before approving a purchase for payment.</span></div>',
+        unsafe_allow_html=True,
+    )
+    render_metrics(kpis)
+    pending_count = sum(c["dashboard_group"] == "pending" for c in cases)
+    st.markdown(
+        f'<div class="section-head"><div><div class="section-title">Cases requiring your attention</div>'
+        f'<div class="section-caption">Discrepancies and extraction issues · {pending_count} awaiting processing</div></div></div>',
+        unsafe_allow_html=True,
+    )
+    attention = sorted(
+        [case for case in cases if case["needs_action"]],
+        key=lambda case: (-bool(case["critical_count"]), -bool(case["warning_count"])),
+    )
+    _case_table(attention, "priority", True)
+
+
+def render_light_table(rows):
+    """Read-only HTML table, independent of Streamlit's canvas theme."""
+    if not rows:
+        return
+    headers = list(dict.fromkeys(k for row in rows for k in row))
+    def cell(key, value):
+        label = str(value) if value is not None else "—"
+        safe = escape(label)
+        if key in {"Status", "Control status", "Decision"}:
+            low = label.casefold()
+            tone = "good" if low in {"processed", "approved", "no discrepancy found"} else "bad" if any(x in low for x in ("critical", "failed", "rejected")) else "warn" if any(x in low for x in ("review", "discrepancy", "missing", "hold")) else ""
+            return f'<span class="ac-tag {tone}">{safe}</span>'
+        return safe
+    head = "".join(f"<th>{escape(str(k))}</th>" for k in headers)
+    body = "".join("<tr>" + "".join(f"<td>{cell(k, row.get(k))}</td>" for k in headers) + "</tr>" for row in rows)
+    st.markdown(f'<div class="ac-table-wrap"><table class="ac-table"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>', unsafe_allow_html=True)
+
+
+def _case_table(cases, key, show_issue=False):
+    if not cases:
+        empty_message = "No cases require attention." if key == "priority" else "No cases match these filters."
+        st.markdown(f'<div class="panel empty-state">{empty_message}</div>', unsafe_allow_html=True)
+        return
+    if show_issue:
+        widths = [1.2, 1.5, 2.4, 1.2, 1.2, .9]
+        titles = ("Reference", "Supplier", "Issue", "Invoice total", "Status", "Action")
+    else:
+        widths = [1.3, 2, 1.4, 1.5, .9]
+        titles = ("Reference", "Supplier", "Invoice total", "Status", "Action")
+    header = st.columns(widths, gap="small")
+    for column, title in zip(header, titles):
+        column.caption(title.upper())
+    for case in cases:
+        with st.container():
+            columns = st.columns(widths, gap="small", vertical_alignment="center")
+            columns[0].markdown(f"**{escape(str(case['reference_dossier']))}**")
+            columns[1].write(case["supplier_name"])
+            if show_issue:
+                columns[2].write(case.get("primary_alert_message") or case["status_label"])
+                columns[3].write(_format_amount(case.get("invoice_total"), case.get("devise") or "MAD"))
+                status_column, action_column = columns[4], columns[5]
+            else:
+                columns[2].write(_format_amount(case.get("invoice_total"), case.get("devise") or "MAD"))
+                status_column, action_column = columns[3], columns[4]
+            tone = {"anomaly": "bad", "review": "warn", "clear": "good", "pending": "neutral"}.get(case["dashboard_group"], "neutral")
+            status_column.markdown(
+                f'<span class="ac-tag {tone}">'
+                f'{escape(str(case["status_label"]))}</span>',
+                unsafe_allow_html=True,
+            )
+            if action_column.button("View", key=f"{key}-open-{case['id']}", type="primary", use_container_width=True):
+                _open_case(case["id"])
+        st.markdown('<div class="priority-row"></div>', unsafe_allow_html=True)
+
+
+def render_case_worklist(cases: list[dict[str, Any]]) -> None:
+    st.title("Purchase cases")
+    st.caption("Search for a case and open its comparison.")
+    query_col, status_col = st.columns([2, 1])
+    search = query_col.text_input("Search cases", placeholder="Reference, supplier, or invoice number", key="case-search")
+    options = ["All statuses", "No discrepancy", "Discrepancy", "Needs review", "Pending"]
+    status_filter = status_col.selectbox("Status", options, key="case-status-filter")
+    filtered = []
+    normalized_query = search.casefold().strip()
+    for case in cases:
+        if normalized_query and normalized_query not in " ".join((
+            str(case.get("reference_dossier") or ""), str(case.get("supplier_name") or ""), str(case.get("invoice_number") or "")
+        )).casefold():
+            continue
+        if case["dashboard_group"] == "clear":
+            group_label = "No discrepancy"
+        elif case["dashboard_group"] == "anomaly":
+            group_label = "Discrepancy"
+        elif case["dashboard_group"] == "pending":
+            group_label = "Pending"
+        else:
+            group_label = "Needs review"
+        if status_filter != "All statuses" and group_label != status_filter:
+            continue
+        filtered.append(case)
+
+    _case_table(filtered, "worklist")
+
+
+@st.cache_data(ttl=10, show_spinner=False)
+def get_documents_data(database_url: str) -> list[dict[str, Any]]:
+    """Load real document status from PostgreSQL for the document-tracking view."""
+    with database_connection(database_url) as connection:
+        with connection.cursor(cursor_factory=RealDictCursor) as cursor:
+            cursor.execute("""
+                SELECT d.id::text AS id,d.dossier_id::text AS dossier_id,c.reference_dossier,
+                       COALESCE(e.raison_sociale,'Unknown supplier') AS supplier_name,
+                       d.fichier_nom AS file_name,d.type_document,d.numero_piece,d.date_piece,
+                       d.statut_traitement,d.created_at,d.total_ttc,
+                       COALESCE(lines.line_count,0) AS line_count,
+                       COALESCE(lines.incomplete_line_count,0) AS incomplete_line_count
+                FROM prod.document d
+                JOIN prod.dossier_achat c ON c.id=d.dossier_id
+                LEFT JOIN prod.entreprise e ON e.id=c.fournisseur_id
+                LEFT JOIN LATERAL (
+                    SELECT COUNT(*) AS line_count,
+                           COUNT(*) FILTER (WHERE
+                             (d.type_document='bon_commande' AND (l.quantite_commandee IS NULL OR l.prix_unitaire_ht IS NULL OR l.montant_ligne_ht IS NULL)) OR
+                             (d.type_document='facture' AND (l.quantite_facturee IS NULL OR l.prix_unitaire_ht IS NULL OR l.montant_ligne_ht IS NULL)) OR
+                             (d.type_document='bon_reception' AND l.quantite_acceptee IS NULL)
+                           ) AS incomplete_line_count
+                    FROM prod.ligne_document l WHERE l.document_id=d.id
+                ) lines ON TRUE
+                ORDER BY d.created_at DESC,d.id
+            """)
+            documents = [dict(row) for row in cursor.fetchall()]
+    for document in documents:
+        document["missing"] = _missing_fields(document)
+        status = document.get("statut_traitement")
+        if status == "echec_extraction":
+            document["status_label"] = "Failed"
+        elif status == "a_relire" or document["missing"]:
+            document["status_label"] = "Needs review"
+        elif status == "extrait":
+            document["status_label"] = "Processed"
+        elif status == "en_cours":
+            document["status_label"] = "Processing"
+        else:
+            document["status_label"] = "Pending"
+    return documents
+
+
+def render_documents_page(documents: list[dict[str, Any]]) -> None:
+    _page_title("Documents", "Track extraction status and correct missing information")
+    if not documents:
+        st.markdown('<div class="panel empty-state">No documents are recorded in PostgreSQL.</div>', unsafe_allow_html=True)
+        return
+    search_col, filter_col = st.columns([2, 1])
+    query = search_col.text_input("Search documents", placeholder="File, case, or supplier", key="document-search").casefold().strip()
+    status_filter = filter_col.selectbox("Document status", ["All statuses", "Processed", "Needs review", "Failed", "Processing", "Pending"], key="document-status-filter")
+    filtered_documents = [doc for doc in documents if
+        (not query or query in " ".join((str(doc["file_name"]), str(doc["reference_dossier"]), str(doc["supplier_name"]))).casefold())
+        and (status_filter == "All statuses" or doc["status_label"] == status_filter)
+    ]
+    if not filtered_documents:
+        st.markdown('<div class="panel empty-state">No documents match these filters.</div>', unsafe_allow_html=True)
+        return
+    kinds = {"bon_commande":"Purchase order", "bon_reception":"Goods receipt", "facture":"Invoice"}
+    heading = st.columns([2.2, 1.15, 1.35, 1.25, 1])
+    for column, label in zip(heading, ("Document / case", "Type", "Received", "Status", "Action")):
+        column.caption(label.upper())
+    for document in filtered_documents:
+        columns = st.columns([2.2, 1.15, 1.35, 1.25, 1], vertical_alignment="center")
+        missing_summary = ", ".join(document["missing"][:2])
+        name_html = f'<strong>{escape(str(document["file_name"]))}</strong><br><span class="section-caption">{escape(str(document["reference_dossier"]))} · {escape(str(document["supplier_name"]))}</span>'
+        if missing_summary:
+            name_html += f'<br><span class="document-missing">Missing: {escape(missing_summary)}</span>'
+        columns[0].markdown(name_html, unsafe_allow_html=True)
+        columns[1].write(kinds.get(document.get("type_document"), "Uncertain type"))
+        received = document.get("created_at")
+        columns[2].write(received.strftime("%d %b %Y · %H:%M") if received else "—")
+        state = document["status_label"]
+        tone = "good" if state == "Processed" else "bad" if state == "Failed" else "warn" if state == "Needs review" else ""
+        columns[3].markdown(f'<span class="ac-tag {tone}">{escape(state)}</span>', unsafe_allow_html=True)
+        if state == "Needs review":
+            if columns[4].button("Correct", key=f"document-correct-{document['id']}", type="primary", use_container_width=True):
+                detail = get_case_detail(DATABASE_URL, document["dossier_id"])
+                selected = next((item for item in detail.get("documents", []) if item["id"] == document["id"]), None)
+                if selected:
+                    open_review_dialog(selected)
+                else:
+                    st.error("Document not found in its purchase case.")
+        elif columns[4].button("View case", key=f"document-case-{document['id']}", use_container_width=True):
+            _open_case(document["dossier_id"])
+        st.markdown('<div class="priority-row"></div>', unsafe_allow_html=True)
+
+
+def _format_amount(value: Any, currency: str = "MAD") -> str:
+    if value is None:
+        return "—"
+    try:
+        return f"{Decimal(str(value)):,.2f} {currency}"
+    except (InvalidOperation, ValueError):
+        return f"{value} {currency}"
+
+
+def _format_quantity(value: Any) -> str:
+    if value is None:
+        return "—"
+    try:
+        return format(Decimal(str(value)).normalize(), "f")
+    except (InvalidOperation, ValueError):
+        return str(value)
+
+
+def _comparison_decimal(value: Any) -> Decimal | None:
+    """Parse database numbers defensively so one malformed extracted value cannot crash the dashboard."""
+    if value is None:
+        return None
+    if isinstance(value, Decimal):
+        return value if value.is_finite() else None
+    text = str(value).strip().replace("\u00a0", "").replace("\u202f", "").replace(" ", "")
+    if not text:
+        return None
+    # Extraction payloads can contain localized amounts even though PostgreSQL numeric columns are preferred.
+    text = "".join(char for char in text if char.isdigit() or char in "+-.,")
+    if "," in text and "." in text:
+        if text.rfind(",") > text.rfind("."):
+            text = text.replace(".", "").replace(",", ".")
+        else:
+            text = text.replace(",", "")
+    elif "," in text:
+        tail = text.rsplit(",", 1)[-1]
+        text = text.replace(",", ".") if len(tail) in (1, 2) else text.replace(",", "")
+    try:
+        parsed = Decimal(text)
+        return parsed if parsed.is_finite() else None
+    except (InvalidOperation, ValueError):
+        return None
+
+
+def _render_case_worklist_legacy(cases: list[dict[str, Any]]) -> None:
+    # Previous dashboard worklist retained for reference; the three-view page above replaces it with search and status filters.
+    st.markdown(
+        '<div class="section-head"><div><div class="section-title">Purchase cases</div>'
+        '<div class="section-caption">One row per purchase, with the next action made clear</div></div></div>',
+        unsafe_allow_html=True,
+    )
+    if not cases:
+        st.markdown('<div class="panel empty-state">No purchase cases have been recorded yet.</div>', unsafe_allow_html=True)
+        return
+
+    view = st.session_state.get("case-worklist-filter", "Needs action")
+    action_count = sum(bool(case["needs_action"]) for case in cases)
+    filter_columns = st.columns([1.25, 1, 5])
+    if filter_columns[0].button(
+        f"Needs action · {action_count}", key="filter-cases-action",
+        type="primary" if view == "Needs action" else "secondary",
+    ):
+        st.session_state["case-worklist-filter"] = "Needs action"
+        st.rerun()
+    if filter_columns[1].button(
+        "All cases", key="filter-cases-all",
+        type="primary" if view == "All cases" else "secondary",
+    ):
+        st.session_state["case-worklist-filter"] = "All cases"
+        st.rerun()
+    visible = [case for case in cases if view == "All cases" or case["needs_action"]]
+    if not visible:
+        st.markdown('<div class="panel empty-state">There are no purchase cases waiting for action.</div>', unsafe_allow_html=True)
+        return
+
+    for case in visible:
+        with st.container(border=True):
+            columns = st.columns([2.2, 1.25, 1.25, 0.8], vertical_alignment="center")
+            columns[0].markdown(
+                f'<div class="case-ref">{escape(str(case["reference_dossier"]))}</div>'
+                f'<div class="case-supplier">{escape(str(case["supplier_name"]))}</div>',
+                unsafe_allow_html=True,
+            )
+            columns[1].markdown(
+                f'<span class="case-status {case["status_class"]}">{escape(case["status_label"])}</span>',
+                unsafe_allow_html=True,
+            )
+            with columns[2]:
+                total = _format_amount(case.get("invoice_total"), case.get("devise") or "MAD")
+                columns[2].markdown(
+                    f'<div class="case-amount-label">Invoice total</div><div class="case-amount">{escape(total)}</div>'
+                    f'<div class="case-file-count">{int(case.get("document_count") or 0)} source file(s) · '
+                    f'{int(case.get("critical_count") or 0) + int(case.get("warning_count") or 0)} control alert(s)</div>',
+                    unsafe_allow_html=True,
+                )
+            is_selected = st.session_state.get("selected_case_id") == case["id"]
+            if columns[3].button(
+                "Viewing case" if is_selected else "Open case",
+                key=f"open-case-{case['id']}", type="primary" if is_selected else "secondary",
+                use_container_width=True, disabled=is_selected,
+            ):
+                st.session_state["selected_case_id"] = case["id"]
+                st.rerun()
+
+
+def _build_line_comparison(documents: list[dict[str, Any]], currency: str = "MAD") -> list[dict[str, Any]]:
+    """Use the same product-reference/description key as the deterministic matching engine."""
+    grouped: dict[str, dict[str, Any]] = {}
+    quantities = {
+        "bon_commande": (("ordered", "quantite_commandee"),),
+        "bon_reception": (("received", "quantite_recue"), ("accepted", "quantite_acceptee")),
+        "facture": (("invoiced", "quantite_facturee"),),
+    }
+    for document in documents:
+        doc_type = document.get("type_document")
+        if doc_type not in quantities:
+            continue
+        for line in document.get("lines", []):
+            designation = str(line.get("designation") or "Unlabelled item").strip()
+            match_key = str(line.get("reference_produit") or designation).strip().lower()
+            row = grouped.setdefault(match_key, {
+                "Item": designation,
+                "Product reference": line.get("reference_produit") or "—",
+                "Unit": line.get("unite") or "piece",
+                "Ordered qty (PO)": None,
+                "Received qty (GR)": None,
+                "Accepted qty (GR)": None,
+                "Invoiced qty": None,
+                "PO unit price": None,
+                "Invoice unit price": None,
+                "_unreadable_quantity": False,
+            })
+            for quantity_key, field in quantities[doc_type]:
+                raw_quantity = line.get(field)
+                if raw_quantity is not None:
+                    current = _comparison_decimal(row.get(quantity_key)) or Decimal("0")
+                    parsed_quantity = _comparison_decimal(raw_quantity)
+                    if parsed_quantity is not None:
+                        row[quantity_key] = current + parsed_quantity
+                    else:
+                        row["_unreadable_quantity"] = True
+            price_key = {"bon_commande": "PO unit price", "facture": "Invoice unit price"}.get(doc_type)
+            if price_key and line.get("prix_unitaire_ht") is not None:
+                row[price_key] = line["prix_unitaire_ht"]
+            if not row.get("Product reference") or row["Product reference"] == "—":
+                row["Product reference"] = line.get("reference_produit") or "—"
+
+    output = []
+    for row in grouped.values():
+        ordered, received = row.get("ordered"), row.get("received")
+        accepted, invoiced = row.get("accepted"), row.get("invoiced")
+        effective_received = accepted if accepted is not None else received
+        row["Ordered qty (PO)"] = _format_quantity(ordered)
+        row["Received qty (GR)"] = _format_quantity(received)
+        row["Accepted qty (GR)"] = _format_quantity(accepted)
+        row["Invoiced qty"] = _format_quantity(invoiced)
+        row["PO unit price"] = _format_amount(row.get("PO unit price"), currency) if row.get("PO unit price") is not None else "—"
+        row["Invoice unit price"] = _format_amount(row.get("Invoice unit price"), currency) if row.get("Invoice unit price") is not None else "—"
+        flags = []
+        if ordered is None or effective_received is None or invoiced is None or row["_unreadable_quantity"]:
+            flags.append("Quantity comparison incomplete or unreadable")
+        else:
+            if accepted is not None and received is not None and accepted > received:
+                flags.append("Accepted quantity exceeds received quantity")
+            if effective_received > ordered:
+                flags.append("Received quantity exceeds ordered quantity")
+            if invoiced > effective_received:
+                flags.append("Invoiced quantity exceeds received/accepted quantity")
+        po_price = _comparison_decimal(row.get("PO unit price"))
+        invoice_price = _comparison_decimal(row.get("Invoice unit price"))
+        if po_price is not None and invoice_price is not None:
+            if po_price != invoice_price:
+                flags.append("Unit price differs")
+        else:
+            flags.append("Price comparison incomplete or unreadable")
+        row["Comparison"] = "; ".join(flags) if flags else "No discrepancy in available values"
+        row["Unit"] = row.get("Unit") or "piece"
+        output.append({
+            "Item": row["Item"],
+            "Product reference": row["Product reference"],
+            "Unit": row["Unit"],
+            "Ordered": row["Ordered qty (PO)"],
+            "Received": row["Received qty (GR)"],
+            "Accepted": row["Accepted qty (GR)"],
+            "Invoiced": row["Invoiced qty"],
+            "PO unit price": row["PO unit price"],
+            "Invoice unit price": row["Invoice unit price"],
+            "Result": row["Comparison"],
+        })
+    return output
+
+
+def _document_summary(document: dict[str, Any], currency: str) -> str:
+    details = []
+    if document.get("numero_piece"):
+        details.append("No. " + str(document["numero_piece"]))
+    if document.get("date_piece"):
+        details.append("Date " + document["date_piece"].strftime("%d %b %Y"))
+    if document.get("total_ttc") is not None:
+        details.append("Total " + _format_amount(document["total_ttc"], currency))
+    return " · ".join(details) or "No document details extracted"
+
+
+def render_case_detail(database_url: str, case_id: str) -> None:
+    case = get_case_detail(database_url, case_id)
+    if not case:
+        st.info("This purchase case is no longer available.")
+        return
+
+    if st.button("← Back to cases", key="back-to-cases"):
+        st.session_state["selected_case_id"] = None
+        st.rerun()
+    st.markdown(
+        f'<div class="section-head"><div><div class="section-title">Case {escape(case["reference_dossier"])}</div>'
+        f'<div class="section-caption">Supplier: {escape(case["supplier_name"])}</div></div></div>',
+        unsafe_allow_html=True,
+    )
+    st.markdown(
+        '<div class="comparison-note">Verify the detected document types before relying on this comparison. '
+        'No detected difference does not mean the purchase is approved for payment.</div>',
+        unsafe_allow_html=True,
+    )
+    if case.get("human_decision"):
+        decision_labels = {
+            "approuve_pour_paiement": "Approved for payment",
+            "bloque_pour_avoir": "On hold for a credit note",
+            "rejet": "Rejected",
+        }
+        st.info(
+            f"Recorded decision: {decision_labels.get(case['human_decision'], case['human_decision'])}"
+            + (f" · {case['validateur_nom']}" if case.get("validateur_nom") else "")
+        )
+
+    roles = [
+        ("bon_commande", "Purchase order"),
+        ("bon_reception", "Goods receipt"),
+        ("facture", "Invoice"),
+    ]
+    columns = st.columns(3, gap="medium")
+    for column, (role, label) in zip(columns, roles):
+        role_documents = [doc for doc in case["documents"] if doc["type_document"] == role]
+        if not role_documents:
+            column.markdown(
+                f'<div class="source-card missing"><div class="source-title">{label}</div>'
+                '<div class="source-missing">No document identified for this role</div></div>',
+                unsafe_allow_html=True,
+            )
+            continue
+        with column:
+            st.markdown(
+                f'<div class="source-card"><div class="source-title">{label}</div>'
+                + "".join(
+                    f'<div class="source-file">{escape(str(doc["name"]))}</div>'
+                    f'<div class="source-meta">{escape(_document_summary(doc, case.get("devise") or "MAD"))}</div>'
+                    for doc in role_documents
+                )
+                + '</div>',
+                unsafe_allow_html=True,
+            )
+            for doc in role_documents:
+                if doc.get("missing"):
+                    st.caption("Missing or incomplete: " + ", ".join(doc["missing"]))
+                if doc.get("status") == "review":
+                    if st.button("Correct extracted fields", key=f"case-review-{doc['id']}"):
+                        open_review_dialog(doc)
+
+    unexpected = [doc for doc in case["documents"] if doc["type_document"] not in {role for role, _ in roles}]
+    if unexpected:
+        st.markdown("**Files with uncertain document type**")
+        for doc in unexpected:
+            st.caption(f"{doc['name']} · {doc['statut_traitement'] or 'status unavailable'}")
+
+    st.markdown('<div class="section-head"><div><div class="section-title">Matching results</div>'
+                '<div class="section-caption">Quantities and prices from this case’s documents</div></div></div>',
+                unsafe_allow_html=True)
+    comparison_rows = _build_line_comparison(case["documents"], case.get("devise") or "MAD")
+    if comparison_rows:
+        render_light_table(comparison_rows)
+    else:
+        st.markdown('<div class="panel empty-state">No extracted item lines are available to compare.</div>', unsafe_allow_html=True)
+
+    render_alerts(case.get("alerts", []))
+    st.markdown("### Accountant decision")
+    if not case.get("execution_id"):
+        st.info("A decision can be recorded after the matching run is complete.")
+    else:
+        with st.form(f"human-decision-{case['execution_id']}"):
+            decision_labels = {
+                "approuve_pour_paiement": "Approve for payment",
+                "bloque_pour_avoir": "Hold for a credit note",
+                "rejet": "Reject the case",
+            }
+            decision_options = [None, *decision_labels]
+            current_decision = case.get("human_decision")
+            decision = st.selectbox(
+                "Decision", decision_options,
+                format_func=lambda value: "Choose a decision" if value is None else decision_labels[value],
+                index=decision_options.index(current_decision) if current_decision in decision_options else 0,
+            )
+            reviewer = st.text_input("Accountant name", value=case.get("validateur_nom") or "")
+            comment = st.text_area("Comment", value=case.get("commentaire") or "", placeholder="Reason for this decision")
+            submitted = st.form_submit_button("Save decision", type="primary")
+        if submitted:
+            try:
+                if decision is None:
+                    raise ValueError("Choose a decision before saving.")
+                save_human_decision(case["execution_id"], decision, reviewer, comment)
+                get_dashboard_data.clear()
+                get_case_detail.clear()
+                st.success("Decision saved to PostgreSQL.")
+                st.rerun()
+            except (psycopg2.Error, ValueError) as exc:
+                st.error(f"Could not save the decision: {exc}")
 
 
 def render_recent_documents(documents: list[dict[str, Any]]) -> None:
@@ -916,7 +1491,7 @@ def render_recent_documents(documents: list[dict[str, Any]]) -> None:
 def render_alerts(alerts: list[dict[str, Any]]) -> None:
     st.markdown(
         '<div class="section-head"><div><div class="section-title">Control alerts</div>'
-        '<div class="section-caption">Discrepancies detected by the matching rules</div></div></div>',
+        '<div class="section-caption">Discrepancies detected in this purchase case</div></div></div>',
         unsafe_allow_html=True,
     )
     if not alerts:
@@ -924,19 +1499,30 @@ def render_alerts(alerts: list[dict[str, Any]]) -> None:
         return
     # Previous test-email button removed here; English: email delivery belongs to automated backend processing,
     # while the dashboard should help company staff prioritize existing control alerts.
-    filter_labels = {"All alerts": None, "Critical": "Critical", "Needs review": "Review", "Information": "Information"}
-    selected_filter = st.selectbox("Filter alerts", list(filter_labels), key="alert-severity-filter")
-    severity = filter_labels[selected_filter]
-    visible_alerts = [alert for alert in alerts if severity is None or alert.get("severity") == severity]
-    if not visible_alerts:
-        st.markdown('<div class="panel empty-state">No alerts match this filter.</div>', unsafe_allow_html=True)
-        return
-    for alert in visible_alerts[:4]:
+    visible_alerts = alerts
+    for alert in visible_alerts:
+        severity_label = {"critical": "Critical", "warning": "Review", "info": "Information"}.get(alert.get("severite"), "Review")
+        title = alert.get("title") or f"{alert.get('code_regle', 'Control')} · {alert.get('message_anomalie', 'Discrepancy to review')}"
+        detail_parts = []
+        if alert.get("documents"):
+            detail_parts.append("Documents: " + ", ".join(str(value) for value in alert["documents"]))
+        if alert.get("affected_lines"):
+            detail_parts.append("Item: " + ", ".join(str(value) for value in alert["affected_lines"]))
+        if alert.get("ecart_valeur") is not None:
+            detail_parts.append(f"Difference: {alert['ecart_valeur']} {alert.get('unite_ecart') or ''}".strip())
+        compared = alert.get("valeurs_comparees") or {}
+        if isinstance(compared, dict) and compared:
+            detail_parts.append("Compared values: " + " · ".join(f"{key} = {value}" for key, value in compared.items()))
+        elif compared:
+            detail_parts.append("Compared values: " + str(compared))
+        if alert.get("action_recommandee"):
+            detail_parts.append("Recommended action: " + str(alert["action_recommandee"]))
+        detail = "<br>".join(escape(str(part)) for part in detail_parts) or escape(str(alert.get("detail", "Open the source documents and verify the values.")))
         st.markdown(
             f'<div class="alert-card"><span class="alert-icon">{svg_icon("alert", "#a54d45", 18)}</span>'
-            f'<div><div class="alert-title">{escape(str(alert.get("title", "Discrepancy to review")))}</div>'
-            f'<div class="alert-detail">{escape(str(alert.get("detail", "Open the related case for more details.")))}</div></div>'
-            f'<span class="alert-severity">{escape(str(alert.get("severity", "Review")))}</span></div>',
+            f'<div><div class="alert-title">{escape(str(title))}</div>'
+            f'<div class="alert-detail">{detail}</div></div>'
+            f'<span class="alert-severity">{escape(str(severity_label))}</span></div>',
             unsafe_allow_html=True,
         )
 
@@ -944,7 +1530,7 @@ def render_alerts(alerts: list[dict[str, Any]]) -> None:
 def render_pipeline(stages: list[dict[str, Any]]) -> None:
     """Show the document journey through storage, extraction, matching, and review."""
     st.markdown(
-        '<div class="section-head"><div><div class="section-title">Parcours de traitement</div>'
+        '<div class="section-head"><div><div class="section-title">Processing journey</div>'
         '<div class="section-caption">Track each step, from file upload through review</div></div></div>',
         unsafe_allow_html=True,
     )
@@ -983,33 +1569,32 @@ def main() -> None:
         payload = get_dashboard_data(DATABASE_URL)
         mode = "postgres"
     except (psycopg2.Error, RuntimeError) as exc:
-        payload = {"kpis": {"total": 0, "processed": 0, "review": 0, "failed": 0}, "recent_documents": [], "alerts": [], "pipeline_stages": []}
+        payload = {"kpis": {"total_cases": 0, "action_cases": 0, "critical_alerts": 0, "clear_cases": 0}, "cases": []}
         mode = "offline"
     render_header(mode)
-    render_metrics(payload.get("kpis", {}))
-
-    render_recent_documents(payload.get("recent_documents", []))
-    render_pipeline(payload.get("pipeline_stages", []))
-    left, right = st.columns([1.05, 0.95], gap="large")
-    with left:
-        render_alerts(payload.get("alerts", []))
-    with right:
-        st.markdown(
-            '<div class="section-head"><div><div class="section-title">Needs attention</div>'
-            '<div class="section-caption">Items that need your attention</div></div></div>',
-            unsafe_allow_html=True,
-        )
-        review_count = payload.get("kpis", {}).get("review", 0)
-        failed_count = payload.get("kpis", {}).get("failed", 0)
-        st.markdown(
-            f'<div class="panel"><div class="watch-row"><span>{svg_icon("clock", "#b77927", 18)} Documents to review</span>'
-            f'<strong>{review_count}</strong></div><div class="watch-row"><span>{svg_icon("alert", "#a34f48", 18)} Processing failures</span>'
-            f'<strong>{failed_count}</strong></div><div class="watch-note">New critical and warning control alerts are emailed automatically when SMTP is configured.</div></div>',
-            unsafe_allow_html=True,
-        )
+    if mode != "postgres":
+        return
+    cases = payload.get("cases", [])
+    page = st.session_state.get("active_page", "Dashboard")
+    if page == "Dashboard":
+        render_dashboard(cases, payload.get("kpis", {}))
+    elif page == "Purchase cases":
+        selected_case_id = st.session_state.get("selected_case_id")
+        valid_ids = {case["id"] for case in cases}
+        if selected_case_id in valid_ids:
+            render_case_detail(DATABASE_URL, selected_case_id)
+        else:
+            st.session_state["selected_case_id"] = None
+            render_case_worklist(cases)
+    elif page == "Documents":
+        try:
+            documents = get_documents_data(DATABASE_URL) if mode == "postgres" else []
+            render_documents_page(documents)
+        except psycopg2.Error as exc:
+            st.error(f"Could not load documents from PostgreSQL: {exc}")
 
     st.markdown(
-        '<div class="footer-note"><span>AchatClair · Purchase document control</span>'
+        '<div class="footer-note"><span>AchatClair · Purchase control</span>'
         f'<span>Source: {"PostgreSQL" if mode == "postgres" else "Unavailable"}</span></div>',
         unsafe_allow_html=True,
     )
