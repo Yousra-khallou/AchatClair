@@ -61,6 +61,8 @@ from achatclair.reconciliation.engine import ReconciliationEngine
 from scripts.db import connect_database, persist_dossier
 from scripts.run_pipeline import _existing_invoice_registry, _result_to_database
 from scripts.metrics_log import emit
+# English: the existing orchestrator already owns reconciliation; this adds email dispatch only after its DB commit.
+from scripts.email_notifications import prepare_alert_notifications, send_pending_alert_notifications
 
 
 class PipelineOrchestrator:
@@ -76,9 +78,20 @@ class PipelineOrchestrator:
             total_tolerance_mad=Decimal(os.getenv("TOTAL_TOLERANCE_MAD", "0.05")),
         )
 
-    def _get_vlm_extractor(self) -> VLMExtractor:
+    def _get_vlm_extractor(self) -> Any:
         if self.vlm_extractor is None:
-            self.vlm_extractor = VLMExtractor(model_name="gemini-3.5-flash", temperature=0.0)
+            # Previous provider switch kept for reference:
+            # provider = os.getenv("VLM_PROVIDER", "ollama").strip().lower()
+            # if provider == "ollama":
+            #     from scripts.vlm.ollama_extractor import OllamaVLMExtractor
+            #     self.vlm_extractor = OllamaVLMExtractor()
+            # elif provider == "gemini":
+            #     self.vlm_extractor = VLMExtractor(model_name=os.getenv("GEMINI_MODEL", "gemini-3.5-flash"), temperature=0.0)
+            # English: restore the pipeline's original Gemini VLM route; the teammate's .env has no provider selector.
+            self.vlm_extractor = VLMExtractor(
+                model_name=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+                temperature=0.0,
+            )
         return self.vlm_extractor
 
     def fetch_dossier_files(self, dossier_id: str, source: str) -> Dict[str, Path]:
@@ -129,11 +142,18 @@ class PipelineOrchestrator:
               f"(Pages={inspection.nb_pages}, Chars={inspection.total_caracteres_texte}, Images={inspection.total_images_integrees})")
 
         if inspection.requires_vlm:
-            print(f"     🚀 [ROUTING] -> Dispatched to Multimodal VLM (Gemini Vision) [Stamps/Corrections/Scans]")
+            # Previous provider-aware route kept for reference:
+            # provider = os.getenv("VLM_PROVIDER", "ollama").strip().lower()
+            # print(f"     🚀 [ROUTING] -> Dispatched to Multimodal VLM ({provider}) [Stamps/Corrections/Scans]")
+            # English: the teammate's original pipeline sends scanned and mixed documents to Gemini.
+            print(f"     🚀 [ROUTING] -> Dispatched to Multimodal VLM (Gemini) [Stamps/Corrections/Scans]")
             extractor = self._get_vlm_extractor()
             result = extractor.extract_document(file_path)
             raw_data = result.get("donnees_extraites", {})
-            raw_data["moteur_extraction"] = "vlm_gemini_3.5_flash"
+            # Previous dynamic label kept for reference:
+            # raw_data["moteur_extraction"] = f"vlm_{provider}:{os.getenv('VLM_MODEL', os.getenv('GEMINI_MODEL', 'gemini-3.5-flash'))}"
+            # English: store the actual Gemini model used for audit and comparison.
+            raw_data["moteur_extraction"] = f"vlm_gemini:{os.getenv('GEMINI_MODEL', 'gemini-3.5-flash-lite')}"
             raw_data["nature_detectee"] = inspection.nature.value
             return raw_data
         else:
@@ -305,16 +325,15 @@ class PipelineOrchestrator:
                 bucket="achats-processed"
             )
 
-        # 4. 3-Way Matching Reconciliation (Evaluate Business Rules)
+        # The old call evaluated the dossier before looking up prior invoices:
+        # reconciliation_result = self.engine.evaluate(dossier)
+        # That meant R06 could not see invoices already stored in PostgreSQL.
+        # In dry-run mode there is no database lookup; in production, load the
+        # duplicate registries first and pass them into the deterministic rules.
         print(f"\n⚖️  Evaluating 3-Way Matching Rules (R01-R07, F06)...")
-        reconciliation_result = self.engine.evaluate(dossier)
-        print(f"   Reconciliation Status: {reconciliation_result.status.value.upper()}")
-        print(f"   Alerts Count         : {len(reconciliation_result.alerts)}")
-        for alert in reconciliation_result.alerts:
-            print(f"   ⚠️ [{alert.rule}] ({alert.severity.value}) : {alert.note}")
-
-        # 5. Relational Database Ingestion into PostgreSQL (prod.*)
-        if not self.dry_run:
+        if self.dry_run:
+            reconciliation_result = self.engine.evaluate(dossier)
+        else:
             print(f"\n💾 Persisting to PostgreSQL ({self.host}:5432)...")
             os.environ["DATABASE_URL"] = (
                 f"postgresql://{os.getenv('POSTGRES_USER', 'achatclair_user')}:"
@@ -323,18 +342,43 @@ class PipelineOrchestrator:
                 f"{os.getenv('POSTGRES_DB', 'achatclair')}"
             )
             source_root = (PROJECT_ROOT / "data" / "from_minio") if source == "minio" else (PROJECT_ROOT / "corpus_final" / "cases")
+            # English: mark pre-existing alerts before this run so only newly detected issues are emailed.
+            email_notifications_ready = False
+            try:
+                prepare_alert_notifications(os.environ["DATABASE_URL"])
+                email_notifications_ready = True
+            except Exception as exc:
+                # Email setup must never prevent documents from being stored or checked.
+                print(f"⚠️ Email notification setup unavailable; continuing without email: {exc}")
             conn = connect_database()
             try:
                 with conn:
                     with conn.cursor() as cur:
                         known_invoices, known_hashes = _existing_invoice_registry(cur, dossier)
+                        reconciliation_result = self.engine.reconcile(
+                            dossier,
+                            known_invoices_registry=known_invoices,
+                            known_invoice_hashes=known_hashes,
+                        )
                         ids = persist_dossier(cur, dossier, raw_dossier_dict, source_root)
                         execution_id = _result_to_database(cur, dossier, reconciliation_result, ids)
                         print(f"✅ Dossier successfully persisted in PostgreSQL (Execution ID: {execution_id})")
             finally:
                 conn.close()
-        else:
+            # Previous behavior ended after PostgreSQL persistence with no automatic alert email.
+            # English: send new critical/warning findings only after the transaction has committed.
+            if email_notifications_ready:
+                try:
+                    send_pending_alert_notifications(os.environ["DATABASE_URL"])
+                except Exception as exc:
+                    print(f"⚠️ Alert email dispatch failed; PostgreSQL results remain saved: {exc}")
+        if self.dry_run:
             print(f"\n🧪 [SIMULATION MODE] In-memory execution, no database writes.")
+
+        print(f"   Reconciliation Status: {reconciliation_result.status.value.upper()}")
+        print(f"   Alerts Count         : {len(reconciliation_result.alerts)}")
+        for alert in reconciliation_result.alerts:
+            print(f"   ⚠️ [{alert.rule}] ({alert.severity.value}) : {alert.note}")
 
         print(f"\n{'='*75}")
         print(f" ✔ PROCESSING COMPLETED: {dossier_id} -> {reconciliation_result.status.value.upper()}")

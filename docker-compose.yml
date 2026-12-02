@@ -4,15 +4,21 @@
 # =============================================================================
 # Configuration commune aux services Airflow
 x-airflow-common: &airflow-common
-  build:
-    context: ./docker/airflow
-    dockerfile: Dockerfile
+  # Previous shared build setting kept for reference:
+  # build:
+  #   context: ./docker/airflow
+  #   dockerfile: Dockerfile
+  # English: sharing `build` made Compose export the same image concurrently for every Airflow service.
+  # Keep the build on airflow-init only; the other Airflow services reuse the same image tag.
   image: achatclair-airflow:local
   env_file:
     - .env
   environment: &airflow-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
-    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://achatclair_user:${POSTGRES_PASSWORD}@postgres:5432/achatclair
+    # Previous fixed connection kept for reference:
+    # AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://achatclair_user:${POSTGRES_PASSWORD}@postgres:5432/achatclair
+    # English: derive all connection parts from the same PostgreSQL settings used by the app.
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-achatclair_user}:${POSTGRES_PASSWORD:-achatclair_secret_pass}@postgres:5432/${POSTGRES_DB:-achatclair}
     AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
     AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_USERS: admin:admin
     AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_PASSWORDS_FILE: /opt/airflow/logs/simple_auth_passwords.json
@@ -24,6 +30,10 @@ x-airflow-common: &airflow-common
     MC_HOST_myminio: http://${MINIO_ROOT_USER:-minioadmin}:${MINIO_ROOT_PASSWORD:-minioadmin}@minio:9000
     PIPELINE_POSTGRES_HOST: postgres
     POSTGRES_PORT: '5432'
+    # Safe by default: set PIPELINE_DRY_RUN=false in .env only for a real persistence run.
+    PIPELINE_DRY_RUN: ${PIPELINE_DRY_RUN:-true}
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
   volumes:
     - ./airflow/dags:/opt/airflow/dags
     - airflow_logs:/opt/airflow/logs
@@ -151,6 +161,10 @@ services:
         condition: service_healthy
     env_file:
       - .env
+    # Previous configuration only loaded .env and could leave DATABASE_URL unset.
+    # English: build the in-network URL from Compose's PostgreSQL settings so the dashboard reads the same database.
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://${POSTGRES_USER:-achatclair_user}:${POSTGRES_PASSWORD:-achatclair_secret_pass}@postgres:5432/${POSTGRES_DB:-achatclair}}
     ports:
       - "${STREAMLIT_PORT:-8501}:8501"
     volumes:
@@ -161,6 +175,9 @@ services:
   # 6. Initialisation de la base Airflow
   airflow-init:
     <<: *airflow-common
+    build:
+      context: ./docker/airflow
+      dockerfile: Dockerfile
     command: ['airflow', 'db', 'migrate']
     restart: 'no'
     networks:
@@ -171,7 +188,9 @@ services:
     <<: *airflow-common
     command: ['airflow', 'api-server']
     ports:
-      - '127.0.0.1:8080:8080'
+      # Previous mapping kept for reference: '127.0.0.1:8080:8080'
+      # English: Windows could not bind host port 8080; expose Airflow on 8081 instead.
+      - '127.0.0.1:8081:8080'
     depends_on:
       postgres:
         condition: service_healthy
