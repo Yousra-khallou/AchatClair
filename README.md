@@ -1,234 +1,191 @@
-# AchatClair 🧾
-> **Automated 3-Way Matching System** · Purchase Order (BC) × Goods Receipt (BR) × Supplier Invoice  
-> Multimodal VLM Ingestion (Gemini 3.5 Flash) · MinIO S3 Object Storage · Decoupled PostgreSQL 16 · Streamlit Human-in-the-Loop UI
+# AchatClair
+
+> **Automated 3-Way Matching Platform** · Purchase Order (`BC`) × Goods Receipt (`BR`) × Supplier Invoice  
+> Bimodal AI Extraction (Gemini Text LLM & Gemini Vision VLM) · MinIO S3 · Apache Airflow · PostgreSQL 16 · Streamlit Human-in-the-Loop UI
 
 [![Python](https://img.shields.io/badge/Python-3.11-blue.svg)](https://python.org)
-[![Gemini](https://img.shields.io/badge/Google-Gemini_3.5_Flash-orange.svg)](https://ai.google.dev)
-[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](https://docker.com)
+[![Gemini](https://img.shields.io/badge/Google-Gemini_LLM_%26_VLM-orange.svg)](https://ai.google.dev)
+[![Airflow](https://img.shields.io/badge/Apache_Airflow-3.1.8-017CEE.svg)](https://airflow.apache.org)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791.svg)](https://postgresql.org)
 [![MinIO](https://img.shields.io/badge/MinIO-S3_Storage-C72C48.svg)](https://min.io)
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED.svg)](https://docker.com)
 
-> **Core System Principle:**  
-> *"AI extracts, code controls, human validates."*
-
----
-
-## 🏛️ End-to-End System Architecture
-
-```mermaid
-flowchart TD
-    subgraph S3_Input ["1. Document Landing Zone (MinIO S3)"]
-        Raw["Bucket 'achats-raw'\n(30 purchase dossiers: bc.pdf, br.pdf, facture.pdf, docx)"]
-    end
-
-    subgraph Router ["2. Autonomous Intelligent Router (PyMuPDF)"]
-        Decision{"Document Physical Nature?"}
-        Raw -->|"S3 Stream Download"| Decision
-        Decision -->|"NATIF_PUR / DOCX (Pure Vector Text)"| NativeExt["Fast Native Extractor\n(PyMuPDF / Vector text parsing)"]
-        Decision -->|"SCAN_PUR / MIXTE / IMAGE\n(Crossed-out values, stamps, scans, photos)"| VLMExt["Multimodal VLM Extractor\n(Gemini 3.5 Flash + Accounting Prompt)"]
-    end
-
-    subgraph Pivot ["3. Normalization & Intermediate S3 Storage"]
-        NativeExt --> Norm["Canonical Pivot Model (DossierAchat)"]
-        VLMExt --> Norm
-        Norm -->|"JSON Archival"| S3_Out[("Bucket MinIO 'achats-processed'\n(Extracted JSONs for audit & replay)")]
-    end
-
-    subgraph Matching ["4. Deterministic 3-Way Matching Engine"]
-        Norm --> Engine["ReconciliationEngine\n(Rules R01 to R07 + F06)"]
-        Engine --> Alerts["Detected Discrepancies\n(Price delta, quantity mismatches, crossed-out lines, duplicates, VAT)"]
-    end
-
-    subgraph DB ["5. Relational Database PostgreSQL 16"]
-        Alerts --> SQL_Prod[("Schema prod.* (10 production tables)\n- prod.dossier_achat\n- prod.document & ligne_document\n- prod.rapprochement_execution\n- prod.alerte_controle & alerte_ligne")]
-        Truth["Ground Truth (truth.json)"] --> SQL_Bench[("Schema bench.* (5 benchmark tables)\n- bench.dossier_verite\n- bench.piece_verite\n- bench.ligne_verite\n- bench.alerte_attendue")]
-    end
-
-    subgraph UI ["6. User Interface & Evaluation"]
-        SQL_Prod --> Streamlit["Streamlit UI (Port 8501)\nSide-by-side inspection & human validation"]
-        SQL_Prod -.-> Eval["Benchmark Evaluation (P3)\nprod.* vs bench.* comparison (Precision, Recall)"]
-        SQL_Bench -.-> Eval
-    end
-```
+> **Core Design Principle:**  
+> *"AI extracts. Code verifies. Human validates."*
 
 ---
 
-## 📁 Repository Structure
+## Architecture Overview
 
-```
-AchatClair/
-├── achatclair/                         # Core Application Package (Business Logic & Models)
-│   ├── models/                         # Pydantic v2 domain models (PO, Receipt, Invoice, Dossier)
-│   ├── reconciliation/                 # Deterministic 3-Way Matching Engine
-│   │   └── engine.py                   # Strict arithmetic implementation of rules R01-R07 and F06
-│   └── storage/                        # MinIO / S3 Object Storage Interface
-│       └── s3.py                       # MinIO S3 Client (upload, download, listing)
-│
-├── corpus_final/                       # Official Synthetic Evaluation Corpus
-│   ├── cases/                          # 30 purchase dossiers (dossier-001 to dossier-030)
-│   │   └── dossier-XXX/                # Source PDF files + truth.json
-│   ├── manifest.csv                    # Complete catalog of 94 documents with SHA-256 digests
-│   └── splits.json                     # Train / Dev / Eval_final partition splits
-│
-├── docker/                             # Infrastructure and Containerization
-│   ├── postgres/                       # PostgreSQL 16
-│   │   └── init.sql                    # Full initialization for prod.* and bench.* schemas
-│   ├── minio/                          # S3 MinIO Initializer (Python SDK)
-│   │   └── create-buckets.py           # Automated creation of the 3 buckets
-│   └── streamlit/                      # Streamlit UI Dockerfile
-│
-├── scripts/                            # Operational Pipeline & Utility Scripts
-│   ├── pipeline_orchestrator.py        # 🚀 END-TO-END MASTER PIPELINE ORCHESTRATOR
-│   ├── sync_minio.py                   # CLI tool to synchronize dossiers with MinIO S3
-│   ├── load_bench.py                   # Ingests 30 ground truth files into bench.* schema
-│   ├── extract_vlm.py                  # Standalone autonomous VLM extractor
-│   ├── test_vlm_pipeline.py            # Unit & schema tests for VLM extraction
-│   ├── prompts/                        # Specialized accounting prompts
-│   │   └── extraction_system_prompt.txt # Prompt handling Moroccan fiscal IDs & handwritten ink
-│   └── vlm/                            # Multimodal VLM Python package
-│       ├── detector.py                 # Autonomous document nature classifier
-│       ├── schemas.py                  # Pydantic Structured Outputs schemas
-│       ├── extractor.py                # Gemini VLM client with exponential backoff
-│       └── converter.py                # High-fidelity PDF rasterizer (PyMuPDF)
-│
-├── ui/                                 # Human-in-the-Loop Web Interface
-│   └── app.py                          # Streamlit application (visual audit & alert review)
-│
-├── legacy_archive/                     # Archived initial prototypes (MinerU, Docling, Ollama)
-├── docker-compose.yml                  # Multi-service stack (Postgres, MinIO, Streamlit)
-└── requirements.txt                    # Python runtime dependencies
-```
+![AchatClair Enterprise Architecture](docs/achatclair_architecture.png)
+
+### How the Pipeline Works
+1. **Object Storage Landing Zone (`MinIO S3`)**: Incoming purchase dossiers (`bc.pdf`/`bc.docx`, `br.pdf`, `facture.pdf`, images) land in the `achats-raw` bucket. Ground-truth files (`truth.json`) are strictly excluded at ingestion time.
+2. **Event-Driven Orchestration (`Apache Airflow`)**: The `achatclair_minio_trigger` DAG monitors `achats-raw`, enforces a configurable quiet period (`QUIET_SECONDS=120`) so incomplete uploads are never processed prematurely, guarantees SHA-256 idempotency, and tracks latency/token/cost metrics in PostgreSQL (`metrics.*`).
+3. **Autonomous Physical Routing (`PyMuPDF`)**: `scripts/vlm/detector.py` inspects every incoming document deterministically (text character count + embedded raster image count) without relying on `manifest.csv`:
+   - **Native Path (`NATIF_PUR`, `DOCX` — 69% of corpus)**: Converts clean vector PDFs/DOCX to Markdown and extracts structured JSON via a fast text LLM (`gemini-3.1-flash-lite` by default, or local Ollama via `NATIVE_LLM_PROVIDER=ollama`).
+   - **Vision Path (`SCAN_PUR`, `MIXTE`, `IMAGE_BRUTE` — 31% of corpus)**: Rasterizes pages at `200 DPI`, computes binary `SHA-256` digests, and runs multimodal extraction via **Gemini Vision (`gemini-3.5-flash`)** with Pydantic Structured Outputs—capturing Moroccan fiscal IDs (`ICE`, `IF`, `RC`), stamps, signatures, and crossed-out handwritten corrections (`printed` vs. `handwritten`), while enforcing zero prices on Goods Receipts.
+4. **Deterministic 3-Way Matching (`Decimal` Arithmetic)**: `achatclair/reconciliation/engine.py` evaluates rules `R01`–`R07` and `F06` with zero probabilistic guessing, including cross-dossier duplicate detection (`R06`) against PostgreSQL.
+5. **Two-Schema PostgreSQL Storage (`prod.*` vs `bench.*`)**:
+   - `prod.*` (**10 tables**): Stores companies, dossiers, extracted documents (`SHA-256` + raw JSONB), line items, handwritten traces, reconciliation runs, alerts, and human validation decisions.
+   - `bench.*` (**5 tables**): Stores isolated ground truth (`truth.json`) for quantitative evaluation (`scripts/compare_bench_prod.py`).
+6. **Human Review & Notifications**: **Streamlit** (`ui/app.py`) provides side-by-side document inspection, alert review, and human validation (`prod.validation_humaine`), while `scripts/email_notifications.py` dispatches SMTP alerts for new warning/critical findings.
 
 ---
 
-## ⚖️ Reconciliation Engine: Deterministic Rules
+## Corpus & Evaluation Dataset
 
-All controls are executed in strict `Decimal` arithmetic, completely immune to AI hallucinations:
+- **30 purchase dossiers** (`94` documents total) tailored to Moroccan SME purchasing workflows (`MAD` currency, 20% VAT, `ICE` / `IF` / `RC` identifiers):
+  - **Splits**: `dev` (`18` dossiers / `54` documents) and `eval_final` (`12` dossiers / `40` documents).
+  - **Document Types**: `30` Purchase Orders (`bon_commande`), `31` Goods Receipts (`bon_reception`), `33` Supplier Invoices (`facture`).
+  - **Physical Degradation Mix**: `61` digital vector PDFs (`original`), `4` Word files (`original_docx`), `8` `scan_light`, `7` `scan_medium`, `7` `photo_hard`, and `7` `mixed` PDFs (vector text overlaid with bitmap stamps, signatures, or handwritten ink).
+  - **15 Realistic Business Scenarios (`S01`–`S14`)**: Nominal cases, unit price discrepancies, overbilling, over-delivery, missing receipts/invoices, duplicate invoices, unordered items, calculation errors, partial deliveries, and missing product references.
 
-| Rule Code | Control Name | Severity | Business Description |
+---
+
+## Deterministic Reconciliation Rules
+
+| Code | Rule | Severity | Verification Logic |
 |---|---|---|---|
-| **R01** | **Unit Price Discrepancy** | `WARNING` | Invoice Unit Price $\neq$ Purchase Order Unit Price. *(e.g. dossier-002: 120 MAD vs 140 MAD)* |
-| **R02** | **Quantity Overbilling** | `CRITICAL` | Invoiced Quantity $>$ Received and Accepted Quantity on Goods Receipt. |
-| **R03** | **Logistics Over-delivery** | `WARNING` | Received Quantity on Receipt $>$ Ordered Quantity on Purchase Order. |
-| **R04** | **Unordered Product Line** | `CRITICAL` | Item line present on Invoice or Receipt but absent from Purchase Order. |
-| **R05** | **Internal Invoice Inconsistency** | `CRITICAL` | Total Net + VAT $\neq$ Gross Total, or Sum of line items $\neq$ Net Total. |
-| **R06** | **Duplicate Invoice Suspicion** | `CRITICAL` | Identical invoice number and supplier ICE, or identical SHA-256 fingerprint. |
-| **R07** | **Missing Mandatory Document** | `CRITICAL` | Absence of at least one required piece (PO, Goods Receipt, or Invoice). |
-| **F06** | **Missing Product Reference** | `INFO` | Item line missing catalog product code. |
+| **R01** | Unit Price Discrepancy | `WARNING` | Invoiced unit price differs from Purchase Order unit price (`0.00 MAD` tolerance). |
+| **R02** | Quantity Overbilling | `CRITICAL` | Cumulative invoiced quantity exceeds cumulative accepted quantity on Goods Receipts. |
+| **R03** | Logistics Over-delivery | `WARNING` | Received quantity on Goods Receipt exceeds ordered quantity on Purchase Order. |
+| **R04** | Unordered Item | `CRITICAL` | Item billed or received does not exist on any attached Purchase Order. |
+| **R05** | Internal Arithmetic Error | `CRITICAL` | Sum of line amounts $\neq$ Net Total, or Net + VAT $\neq$ Gross Total (`0.05 MAD` tolerance). |
+| **R06** | Duplicate Invoice | `CRITICAL` | Matching invoice number + supplier ICE, or identical binary `SHA-256` hash across dossiers. |
+| **R07** | Missing Mandatory Document | `CRITICAL` | Missing Purchase Order, Goods Receipt, or Supplier Invoice. |
+| **F06** | Missing Product Reference | `INFO` | Document line item has no catalog SKU/reference code. |
 
 ---
 
-## 🚀 Step-by-Step Getting Started Guide
+## Repository Structure
 
-### 1. Clone Repository & Setup Environment
+```text
+AchatClair/
+├── achatclair/                     # Core domain models, 3-way matching engine & MinIO S3 client
+│   ├── models/                     # Pydantic v2 domain models (DossierAchat, Document, ReconciliationResult)
+│   ├── reconciliation/engine.py    # Deterministic Decimal implementation of R01-R07 & F06
+│   └── storage/s3.py               # MinIO Python SDK wrapper (raw & processed buckets)
+├── airflow/                        # Event-driven MinIO orchestration
+│   ├── dags/
+│   │   ├── achatclair_minio_trigger.py # Airflow 3 DAG polling MinIO & running the pipeline
+│   │   ├── minio_logic.py          # Quiet period, truth.json exclusion & SHA-256 fingerprint logic
+│   │   └── metrics_store.py        # Stores run duration, token usage & API cost in metrics.*
+│   └── tests/test_minio_logic.py   # Unit tests for trigger & idempotency logic
+├── corpus_final/                   # Evaluation metadata (manifest.csv, splits.json, sample cases)
+├── docker/                         # Dockerfiles & PostgreSQL schema initialization
+│   ├── airflow/                    # Airflow 3.1.8 image + isolated pipeline virtualenv
+│   ├── app/                        # FastAPI service Dockerfile
+│   ├── postgres/init.sql           # Initializes prod.* (10 tables) and bench.* (5 tables)
+│   └── streamlit/                  # Streamlit dashboard Dockerfile
+├── docs/                           # Architecture diagram & documentation screenshots
+├── scripts/
+│   ├── pipeline_orchestrator.py    # End-to-end orchestrator (MinIO -> Router -> AI -> Matching -> DB)
+│   ├── db.py                       # Transactional PostgreSQL persistence helpers
+│   ├── run_pipeline.py             # Reconciliation & persistence runner
+│   ├── load_bench.py               # Loads ground truth (truth.json) into bench.*
+│   ├── compare_bench_prod.py       # P3 SQL benchmark evaluator (prod.* vs bench.*)
+│   ├── email_notifications.py      # SMTP alert notifications for new warning/critical alerts
+│   ├── sync_minio.py               # CLI helper to push/list/pull dossiers in MinIO
+│   ├── upload_test_dossier.py      # Simulates dossier upload to test Airflow triggers
+│   ├── LLM/                        # Markdown conversion & Gemini/Ollama text extraction
+│   └── vlm/                        # PyMuPDF detector, 200 DPI rasterizer & Gemini VLM extractor
+├── ui/app.py                       # Streamlit dashboard (PostgreSQL-backed inspection & validation)
+├── docker-compose.yml              # 9-service stack (Postgres, MinIO, API, Streamlit, Airflow 3)
+├── .env.example                    # Environment configuration template
+└── requirements.txt                # Core Python dependencies
+```
+
+---
+
+## Quick Start
+
+### 1. Clone & Configure Environment
 
 ```powershell
-# Clone the repository
 git clone https://github.com/Yousra-khallou/AchatClair.git
 cd AchatClair
-
-# Create and activate a Python virtual environment
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-
-# Install project dependencies
-pip install -r requirements.txt
-```
-
-### 2. Configure Environment Variables (`.env`)
-
-Copy `.env.example` to `.env`:
-```powershell
 cp .env.example .env
 ```
-Ensure your Gemini API key is provided:
+
+Edit `.env` and fill in at minimum:
 ```env
+POSTGRES_PASSWORD=your_local_password
+MINIO_ROOT_PASSWORD=your_local_password
+AIRFLOW_SECRET_KEY=your_long_random_secret
 GEMINI_API_KEY=your_google_ai_studio_api_key
 GEMINI_MODEL=gemini-3.5-flash
+
+# Native path LLM (Markdown -> JSON)
+NATIVE_ENGINE=local
+NATIVE_LLM_PROVIDER=gemini
+NATIVE_LLM_MODEL=gemini-3.1-flash-lite
 ```
 
----
+*(Optional: set `PIPELINE_DRY_RUN=false` in `.env` when ready for Airflow to persist to `prod.*`, and configure `SMTP_*` / `ALERT_EMAIL_RECIPIENTS` for automated alert emails.)*
 
-### 3. Start Docker Infrastructure (PostgreSQL & MinIO S3)
+### 2. Build & Start the Docker Stack
+
+Build the Airflow image first so `achatclair-airflow:local` is available locally for all Airflow services, then start the stack:
 
 ```powershell
-# Start database, MinIO object storage, and bucket auto-initialization
-docker compose up -d postgres minio minio-init
+docker compose build airflow-init
+docker compose build api streamlit
+docker compose up -d
 ```
 
-Verify that containers are up and healthy:
+Verify running services:
 ```powershell
 docker compose ps
 ```
-- **PostgreSQL**: `localhost:5432` (`prod.*` and `bench.*` schemas automatically initialized via `docker/postgres/init.sql`).
-- **MinIO S3 API**: `localhost:9000`
-- **MinIO Web Console**: `localhost:9001` (login: `minioadmin` / `minioadmin`)
-- **Default Buckets**: `achats-raw`, `achats-processed`, `achats-reports`
 
----
+| Service | URL / Port | Credentials / Notes |
+|---|---|---|
+| **Streamlit Dashboard** | `http://localhost:8501` | Side-by-side document & alert audit UI |
+| **Airflow UI** | `http://localhost:8081` | User `admin` (generated password in `/opt/airflow/logs/simple_auth_passwords.json`) |
+| **MinIO Console / S3 API** | `http://localhost:9001` / `:9000` | `minioadmin` / `$MINIO_ROOT_PASSWORD` (`achats-raw`, `achats-processed`, `achats-reports`) |
+| **FastAPI Docs** | `http://localhost:8000/docs` | Core API endpoints |
+| **PostgreSQL 16** | `localhost:5432` | Schemas `prod.*`, `bench.*`, and `metrics.*` |
 
-### 4. Upload Purchase Dossiers to MinIO S3 (Landing Zone)
+### 3. Populate MinIO & Load Ground Truth (`bench.*`)
 
-Populate the object storage bucket with the raw incoming documents:
 ```powershell
-# Push all 30 purchase dossiers to MinIO 'achats-raw'
+# Push dossiers to MinIO 'achats-raw'
 python scripts/sync_minio.py push
-
-# Verify the list of dossiers stored in MinIO
 python scripts/sync_minio.py list
-```
 
----
-
-### 5. Load Ground Truth into PostgreSQL (`bench.*`)
-
-Load the 30 annotated benchmark cases into the benchmark relational schema:
-```powershell
+# Load ground truth into PostgreSQL bench.*
 python scripts/load_bench.py --host localhost
 ```
-*Expected output: 30 dossiers, 94 documents, 158 lines, 61 handwritten traces, and 24 expected alerts loaded.*
 
----
+### 4. Run the Pipeline Directly (CLI)
 
-### 6. Run the End-to-End Pipeline Orchestrator
+To run `scripts/pipeline_orchestrator.py` using the pre-configured container virtualenv:
 
-The [`scripts/pipeline_orchestrator.py`](file:///c:/Users/hp/Desktop/AchatClair/scripts/pipeline_orchestrator.py) script automates the complete pipeline: **MinIO ('achats-raw') $\rightarrow$ Router $\rightarrow$ VLM/Native $\rightarrow$ 3-Way Matching $\rightarrow$ MinIO ('achats-processed') $\rightarrow$ PostgreSQL ('prod.*')**.
-
-#### A. In-Memory Simulation Mode (`--dry-run`):
-Inspects, extracts, and computes rules in memory without modifying the database or S3:
 ```powershell
-python scripts/pipeline_orchestrator.py --dossier dossier-002 --source minio --dry-run
+# Simulation mode (no DB/MinIO writes)
+docker run --rm --network achatclair_network --entrypoint=/home/airflow/pipeline-venv/bin/python --env-file .env -v "${PWD}:/opt/airflow/project" -w /opt/airflow/project achatclair-airflow:local -u scripts/pipeline_orchestrator.py --dossier dossier-002 --source minio --host postgres --dry-run
+
+# Production mode (persists JSON to achats-processed and records to PostgreSQL prod.*)
+docker run --rm --network achatclair_network --entrypoint=/home/airflow/pipeline-venv/bin/python --env-file .env -v "${PWD}:/opt/airflow/project" -w /opt/airflow/project achatclair-airflow:local -u scripts/pipeline_orchestrator.py --dossier dossier-002 --source minio --host postgres
 ```
 
-#### B. Production Run (Full Persistence):
-Streams documents from MinIO, extracts content via Gemini Vision, computes 3-way matching rules, uploads extracted JSON to MinIO, and persists relational records to PostgreSQL:
+*(If running directly on your host Python environment after `pip install -r docker/airflow/requirements-pipeline.txt`, pass `--host localhost` and set `MINIO_ENDPOINT=localhost:9000`.)*
+
+### 5. Run Benchmark Evaluation (P3: `prod.*` vs `bench.*`)
+
+Compare extracted production records against ground truth and generate `benchmark_db_summary.json` and CSV reports:
+
 ```powershell
-python scripts/pipeline_orchestrator.py --dossier dossier-002 --source minio --host localhost
+python scripts/compare_bench_prod.py
 ```
 
----
-
-### 7. Launch the Streamlit Web Interface
+### 6. Run Tests
 
 ```powershell
-streamlit run ui/app.py
-```
-Open **[http://localhost:8501](http://localhost:8501)** in your browser to inspect documents side-by-side, review detected alerts (e.g., R01 on dossier-002), and record human audit validation decisions.
+# Airflow MinIO trigger logic unit tests
+python -m pytest airflow/tests/test_minio_logic.py -v
 
----
-
-### 8. Run Unit & Schema Tests
-
-Validate Pydantic models, handwritten trace handling, and PDF-to-image rasterization:
-```powershell
+# VLM schema, rasterization & trace handling tests
 python scripts/test_vlm_pipeline.py
 ```
-
----
-
-## 👥 Team Responsibilities
-
-- **Yousra Khallou**: Architecture of the Multimodal VLM Ingestion Pipeline (Google Gemini), Autonomous Scan/Mixed Document Classifier, Crossed-out Values / Handwritten Trace Extraction, MinIO S3 Integration, and Master Pipeline Orchestrator.
-- **Amina Dourdi**: Document Image Quality Control (Laplacian blur score, deskewing, resolution checks).
-- **Firdawss Elhaddouchi**: Initial VLM Benchmarks and Local Vision LLM Exploration (Ollama).
-- **Omaima El Ghalbouni**: Markdown Text Pipeline, PostgreSQL Relational Persistence (`prod.*` / `bench.*`), and Evaluation Benchmark Metrics (P3).
